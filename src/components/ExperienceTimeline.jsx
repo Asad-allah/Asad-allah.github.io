@@ -25,7 +25,7 @@ const experiences = [
         period: "2025 — Oct 2025",
         role: "Marketing & AI Business Analyst",
         company: "Cogent Softech",
-        details: "Redefining automation. 800% social growth via n8n workflows. Agentic RAG implementation."
+        details: "Business Analyst and QA on DIVPOS, a restaurant management system, now KarazPOS (karazpos.com). Redefining automation. 800% social growth via n8n workflows. Agentic RAG implementation."
     },
     {
         period: "2024 — 2025",

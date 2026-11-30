@@ -31,7 +31,7 @@ const documents = [
     {
         title: "DIVPOS Technical Docs",
         type: "Technical Documentation",
-        description: "Technical reference and user manual for the DIVPOS system, covering installation, configuration, and troubleshooting.",
+        description: "Technical reference and user manual for DIVPOS, a restaurant management system built at Cogent Softech, now KarazPOS (karazpos.com). Covers installation, configuration, and troubleshooting.",
         tags: ["Manual", "POS", "Retail"],
         icon: <FileJson size={20} />,
         file: "/documents/Cogent_DIVPOS_Docs.pdf"
