@@ -10,9 +10,11 @@ const skillCategories = [
             "Backlog Prioritization",
             "User Stories & Acceptance Criteria",
             "PRD / Functional Specifications",
+            "LLD / HLD",
             "Requirements Gathering & Elicitation",
             "Workflow & Gap Analysis",
-            "Stakeholder Alignment",
+            "RCA",
+            "Stakeholder Communication",
             "UAT Coordination",
             "Agile & Scrum",
             "Jira"
