@@ -1,4 +1,4 @@
-import SwipeRow from "./SwipeRow";
+import SwipeRow, { PinScope } from "./SwipeRow";
 
 import { useRef } from "react";
 import { motion as Motion, useScroll, useTransform, useSpring } from "framer-motion";
@@ -369,7 +369,8 @@ const ProjectsPinned = () => {
  * PHONES: the three works as a swipe row instead of a tall pinned scroll.
  */
 const MobileWorks = () => (
-  <section className="md:hidden bg-[#FAFAFA] px-4 py-12">
+  <section className="md:hidden bg-[#FAFAFA] px-4">
+    <PinScope steps={works.length}>
     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-5">
       04 / Selected Works
     </span>
@@ -402,6 +403,7 @@ const MobileWorks = () => (
         </article>
       ))}
     </SwipeRow>
+    </PinScope>
   </section>
 );
 

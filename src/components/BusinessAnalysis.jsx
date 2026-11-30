@@ -1,4 +1,4 @@
-import SwipeRow from "./SwipeRow";
+import SwipeRow, { PinScope } from "./SwipeRow";
 import { useRef, useState, useEffect } from "react";
 import { useScroll, useTransform, useMotionValueEvent, motion, animate } from "framer-motion";
 import { FileText, FileJson, Workflow, GitMerge, FileSpreadsheet, Database, Download, Eye, ArrowUpRight } from "lucide-react";
@@ -204,8 +204,9 @@ const BusinessAnalysis = () => {
                     // VISUAL DEPRIVATION: Color drains out (Grayscale) as soon as we enter the void.
                     filter: useTransform(scrollYProgress, R([0.40, 0.70, 0.90]), ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
                 }}
-                className="container max-w-7xl mx-auto relative z-10 py-16 md:py-32"
+                className="container max-w-7xl mx-auto relative z-10 py-0 md:py-32"
             >
+                <PinScope steps={documents.length}>
                 {/* HEADLINE */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -229,6 +230,7 @@ const BusinessAnalysis = () => {
                         <DocumentCard key={index} doc={doc} index={index} />
                     ))}
                 </SwipeRow>
+                </PinScope>
             </motion.div>
 
              {/* 

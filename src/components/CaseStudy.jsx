@@ -1,4 +1,4 @@
-import SwipeRow from "./SwipeRow";
+import SwipeRow, { PinScope } from "./SwipeRow";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Target, UserRound, Search, Route, TrendingUp, FileText } from "lucide-react";
@@ -600,7 +600,7 @@ const CaseStudy = () => {
 
     return (
         <section id="case-studies" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
-            <div className="container max-w-7xl mx-auto">
+            <PinScope steps={cases.length} disabled={!!openId} className="container max-w-7xl mx-auto">
                 {/* Section heading — same style as Experience, Education & Skills */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -710,7 +710,7 @@ const CaseStudy = () => {
                     })}
 
                 </SwipeRow>
-            </div>
+            </PinScope>
         </section>
     );
 };
