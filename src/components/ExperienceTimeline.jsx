@@ -89,7 +89,7 @@ const ExperienceTimeline = () => {
                 </motion.div>
 
                 {/* MAIN SPINE */}
-                <div className="absolute left-6 md:left-1/2 top-40 bottom-40 w-[1px] bg-gray-200 -translate-x-1/2">
+                <div className="absolute left-[5px] md:left-1/2 top-24 md:top-40 bottom-24 md:bottom-40 w-[1px] bg-gray-200 -translate-x-1/2">
                     <motion.div
                         style={{ scaleY, originY: 0 }}
                         className="w-full h-full bg-gray-900"
@@ -125,7 +125,7 @@ const TimelineCard = ({ item, isEven }) => {
                 whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                 viewport={{ margin: "-25% 0px -25% 0px", once: false }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className={`flex-1 ${isEven ? "md:text-left" : "md:text-right"} pl-9 md:pl-0`}
+                className={`flex-1 ${isEven ? "md:text-left" : "md:text-right"} pl-5 md:pl-0`}
             >
                 <div className="mb-2 md:mb-4">
                     <span className="text-xs md:text-sm font-mono font-bold text-gray-500 uppercase tracking-widest bg-gray-50 px-2 md:px-3 py-1">
@@ -144,7 +144,7 @@ const TimelineCard = ({ item, isEven }) => {
             </motion.div>
 
             {/* NODE */}
-            <div className="absolute left-6 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-4 border-gray-900 z-10" />
+            <div className="absolute left-[5px] md:left-1/2 -translate-x-1/2 w-2.5 h-2.5 md:w-4 md:h-4 md:rounded-full bg-white border-2 md:border-4 border-gray-900 z-10" />
 
             {/* SPACER */}
             <div className="flex-1 hidden md:block" />
