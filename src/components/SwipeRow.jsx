@@ -1,6 +1,7 @@
 import { Children, createContext, useContext, useRef, useState, useCallback, useEffect, useMemo } from "react";
 
 const PinCtx = createContext(null);
+const MAX_ZOOM = 1.32; // pinned screens grow (text and width) to fill the phone, never past this
 const STEP_VH = 42; // scroll runway per item-to-item move, in vh
 
 /**
@@ -57,15 +58,16 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
     // If a pinned screen is taller than the phone, scale it down a little so nothing is cut off.
     useEffect(() => {
         const box = fit.current, host = inner.current;
-        if (!active || !box || !host) { if (box) { box.style.transform = ""; box.style.width = ""; } return undefined; }
+        if (!active || !box || !host) { if (box) { box.style.transform = ""; box.style.width = ""; box.style.maxWidth = ""; box.style.marginLeft = ""; box.style.marginRight = ""; } return undefined; }
         const apply = () => {
-            box.style.transform = ""; box.style.width = "";
+            box.style.transform = ""; box.style.width = ""; box.style.maxWidth = ""; box.style.marginLeft = ""; box.style.marginRight = "";
             const natural = box.offsetHeight, avail = host.clientHeight - 12;
-            const sc = Math.max(0.72, Math.min(1, avail / natural));
+            const sc = Math.max(0.72, Math.min(MAX_ZOOM, avail / natural));
             const off = Math.max(0, (host.clientHeight - natural * sc) / 2);
             box.style.transformOrigin = "top left";
-            box.style.width = sc < 1 ? `${100 / sc}%` : "";
-            box.style.transform = `translateY(${off}px)${sc < 1 ? ` scale(${sc})` : ""}`;
+            box.style.width = sc !== 1 ? `${100 / sc}%` : "";
+            box.style.maxWidth = sc !== 1 ? "none" : ""; box.style.marginLeft = sc !== 1 ? "0" : ""; box.style.marginRight = sc !== 1 ? "0" : "";
+            box.style.transform = `translateY(${off}px)${sc !== 1 ? ` scale(${sc})` : ""}`;
         };
         apply();
         const ro = new ResizeObserver(apply);
@@ -194,34 +196,62 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         return () => { unsub(); cancelAnimationFrame(S.raf); S.raf = 0; };
     }, [pinned, items.length]);
 
-    // Touch fallback: only a real sideways drag on the track (the track itself scrolls sideways)
-    // moves the page scroll. Vertical touches and flings never reach this path.
-    const onPinnedScroll = () => {
-        const el = ref.current, S = st.current;
-        if (!el) return;
-        if (!S.drag) {
-            if (Math.abs(el.scrollLeft - (S.last ?? 0)) < 4 || !S.down) return; // our own paint, not the finger
-            S.drag = 1; S.startLeft = S.last ?? 0;
-        }
-        const w = (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
-        const pos = Math.max(0, Math.min(items.length - 1, el.scrollLeft / w));
-        const k = Math.min(Math.floor(pos), items.length - 2);
-        S.cur = el.scrollLeft;
-        pin.scrollToProgress((k + 0.2 + 0.6 * (pos - k)) / (items.length - 1));
-    };
-    const touching = (v) => () => {
-        const S = st.current, el = ref.current;
-        if (v) { S.down = 1; return; }
-        S.down = 0;
-        if (!S.drag) return; // plain vertical touch or fling: do nothing, the page owns it
-        S.drag = 0;
-        const w = (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
-        const pos = el.scrollLeft / w, dirn = el.scrollLeft - (S.startLeft || 0);
-        const n = items.length;
-        const idx = Math.max(0, Math.min(n - 1, dirn > 0 ? Math.ceil(pos - 0.3) : Math.floor(pos + 0.3)));
-        S.cur = el.scrollLeft;
-        pin.scrollToProgress(idx / (n - 1));
-    };
+    // Direct swipe on the track (pinned mode). touch-action: pan-y hands every sideways move to us,
+    // so the track follows the finger 1:1 with no native scroll fighting the page scroll.
+    // Vertical touches are ignored here and stay with the page.
+    useEffect(() => {
+        const el = ref.current;
+        if (!pinned || !el) return undefined;
+        const n = items.length, S = st.current;
+        const stepW = () => (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
+        const fade = (cur, w) => {
+            for (const child of el.children) {
+                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - 16 - cur) / w);
+                child.style.opacity = String(1 - 0.85 * dd);
+                child.style.transform = `scale(${1 - 0.03 * dd})`;
+            }
+        };
+        const start = (e) => {
+            const t = e.touches[0];
+            S.tx = t.clientX; S.ty = t.clientY; S.axis = 0; S.base = el.scrollLeft; S.cur = el.scrollLeft;
+            S.vx = 0; S.lt = performance.now(); S.lx = t.clientX;
+        };
+        const move = (e) => {
+            const t = e.touches[0];
+            const dx = t.clientX - S.tx, dy = t.clientY - S.ty;
+            if (!S.axis) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+                S.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "h" : "v";
+                if (S.axis === "h") { S.drag = 1; S.startIdx = Math.round(S.base / stepW()); }
+            }
+            if (S.axis !== "h") return;
+            if (e.cancelable) e.preventDefault();
+            const now = performance.now();
+            const inst = (t.clientX - S.lx) / Math.max(1, now - S.lt);
+            S.vx = S.vx * 0.6 + inst * 0.4; S.lt = now; S.lx = t.clientX;
+            const w = stepW();
+            S.cur = Math.max(0, Math.min(maxLeft(), S.base - dx));
+            el.scrollLeft = S.cur; S.last = el.scrollLeft;
+            fade(S.cur, w);
+            setActive(Math.max(0, Math.min(n - 1, Math.round(S.cur / w))));
+            const pos = S.cur / w, k = Math.min(Math.floor(pos), n - 2);
+            pin.scrollToProgress((k + 0.2 + 0.6 * (pos - k)) / (n - 1));
+        };
+        const end = () => {
+            if (S.axis !== "h") { S.axis = 0; return; }
+            S.axis = 0; S.drag = 0;
+            const w = stepW();
+            let idx = Math.round(S.cur / w);
+            if (Math.abs(S.vx) > 0.35) idx = S.startIdx + (S.vx < 0 ? 1 : -1);
+            idx = Math.max(0, Math.min(n - 1, Math.max(S.startIdx - 1, Math.min(S.startIdx + 1, idx))));
+            pin.scrollToProgress(idx / (n - 1));
+        };
+        el.addEventListener("touchstart", start, { passive: true });
+        el.addEventListener("touchmove", move, { passive: false });
+        el.addEventListener("touchend", end, { passive: true });
+        el.addEventListener("touchcancel", end, { passive: true });
+        return () => { el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move); el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end); };
+    }, [pinned, items.length]);
 
     const goTo = (i) => {
         const el = ref.current;
@@ -232,12 +262,12 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
     const base = disabled
         ? "block md:block"
         : pinned
-        ? "flex gap-4 overflow-x-auto overflow-y-hidden -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:pb-0 md:overflow-visible"
+        ? "flex gap-4 overflow-x-auto overflow-y-hidden touch-pan-y -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:pb-0 md:overflow-visible"
         : "flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-px-4 -mx-4 px-4 pb-1 overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:snap-none";
 
     return (
         <>
-            <div ref={ref} onScroll={disabled ? undefined : pinned ? onPinnedScroll : onScroll} onTouchStart={pinned ? touching(true) : undefined} onTouchEnd={pinned ? touching(false) : undefined} onTouchCancel={pinned ? touching(false) : undefined} style={height ? { height, transition: "height 250ms ease" } : undefined} className={`${base} items-start md:items-stretch ${className}`}>
+            <div ref={ref} onScroll={disabled || pinned ? undefined : onScroll} style={height ? { height, transition: "height 250ms ease" } : undefined} className={`${base} items-start md:items-stretch ${className}`}>
                 {items.map((child, i) => (
                     <div
                         key={child.key ?? i}
