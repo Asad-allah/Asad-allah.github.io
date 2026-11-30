@@ -25,11 +25,10 @@ const Hero = () => {
             >
                 <div>
                     <p>Damascus, Syria</p>
-                    <p>33.5138° N, 36.2765° E</p>
                 </div>
                 <div className="text-right">
-                    <p>AI Engineer</p>
-                    <p>Business Intelligence</p>
+                    <p>Product Owner</p>
+                    <p>Business Analyst</p>
                 </div>
             </motion.div>
 
@@ -85,7 +84,7 @@ const Hero = () => {
             {/* SCROLL REVEAL TEXT - "ABOUT ME" */}
             <div className="relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
                 <ScrollRevealText
-                    content="I architect the bridge between *Abstract_Intelligence* and *Tangible_Impact*. As a *Visionary_Engineer*, I design *Self-Evolving_Systems* and *Agentic_Workflows* that redefine efficiency. My code is not just logic; it is *Art*—sculpted for scalability, optimized for speed, and poised to *Transform_the_Future*."
+                    content="I turn *unclear_business_needs* into *clear_requirements*, scope, and priorities that teams can actually build."
                 />
             </div>
 
