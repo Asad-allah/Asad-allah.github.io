@@ -65,6 +65,20 @@ const skillCategories = [
             "POS (High Expertise)",
             "Food & Restaurant (Good Knowledge)"
         ]
+    },
+    {
+        id: "sales",
+        title: "Software Sales & Market Insight",
+        subtitle: "05",
+        skills: [
+            "Market Research & Competitor Analysis",
+            "Lead Generation",
+            "Lead Qualification & Scoring",
+            "Pain-Point Discovery (Business, End Users, Management)",
+            "Compelling Presentations",
+            "Solution Positioning & Value Proposition",
+            "Pipeline & CRM Management"
+        ]
     }
 ];
 
@@ -115,7 +129,7 @@ const SkillsMatrix = () => {
 
     return (
         <section id="skills" className="py-10 md:py-40 px-4 md:px-12 bg-[#FAFAFA] relative">
-            <PinScope steps={4} className="container max-w-7xl mx-auto">
+            <PinScope steps={skillCategories.length} className="container max-w-7xl mx-auto">
 
                 {/* MAGAZINE HEADER */}
                 <motion.div
@@ -135,7 +149,7 @@ const SkillsMatrix = () => {
                 {/* THE EDITORIAL GRID */}
                 <SwipeRow className="md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-0 border-t border-gray-200">
                     {skillCategories.map((cat, i) => (
-                        <div key={cat.id} className={`relative group border-gray-200 pt-6 md:pt-12 ${i === skillCategories.length - 1 ? "" : "md:border-r"} ${i === 0 ? "md:pl-0" : "md:pl-12"} ${i === skillCategories.length - 1 ? "md:pr-0" : "md:pr-12"}`}>
+                        <div key={cat.id} className={`relative group border-gray-200 pt-6 md:pt-12 ${i % 2 === 0 && i !== skillCategories.length - 1 ? "md:border-r" : ""} ${i % 4 === 3 ? "lg:border-r-0" : i !== skillCategories.length - 1 ? "lg:border-r" : ""} ${i % 2 === 0 ? "md:pl-0 md:pr-12" : "md:pl-12 md:pr-0"} ${i % 4 === 0 ? "lg:pl-0 lg:pr-12" : i % 4 === 3 || i === skillCategories.length - 1 ? "lg:pl-12 lg:pr-0" : "lg:pl-12 lg:pr-12"} ${i >= 2 ? "md:border-t md:mt-12" : ""} ${i >= 4 ? "lg:border-t lg:mt-12" : i >= 2 ? "lg:border-t-0 lg:mt-0" : ""}`}>
 
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
@@ -182,7 +196,7 @@ const SkillsMatrix = () => {
                                                     {skill}
                                                 </span>
                                             </button>
-                                            {openSkill === skill && (
+                                            {openSkill === skill && skillNotes[skill] && (
                                                 <p className="text-xs md:text-sm text-gray-400 leading-relaxed pl-6 pt-2 pr-2">
                                                     {skillNotes[skill]}
                                                 </p>
