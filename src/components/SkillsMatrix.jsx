@@ -1,4 +1,4 @@
-import SwipeRow from "./SwipeRow";
+import SwipeRow, { PinScope } from "./SwipeRow";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
@@ -115,7 +115,7 @@ const SkillsMatrix = () => {
 
     return (
         <section id="skills" className="py-10 md:py-40 px-4 md:px-12 bg-[#FAFAFA] relative">
-            <div className="container max-w-7xl mx-auto">
+            <PinScope steps={4} className="container max-w-7xl mx-auto">
 
                 {/* MAGAZINE HEADER */}
                 <motion.div
@@ -197,7 +197,7 @@ const SkillsMatrix = () => {
 
                 {/* Bottom Line */}
                 <div className="w-full h-px bg-gray-200 mt-6 block md:hidden" />
-            </div>
+            </PinScope>
         </section>
     );
 };

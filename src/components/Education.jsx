@@ -1,4 +1,4 @@
-import SwipeRow from "./SwipeRow";
+import SwipeRow, { PinScope } from "./SwipeRow";
 import { motion, AnimatePresence } from "framer-motion";
 import { GraduationCap, Award, ExternalLink, Calendar, X, ZoomIn } from "lucide-react";
 import { useState } from "react";
@@ -71,8 +71,8 @@ const Education = () => {
     const [selectedCert, setSelectedCert] = useState(null);
 
     return (
-        <section id="education" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-hidden relative">
-            <div className="container max-w-7xl mx-auto">
+        <section id="education" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
+            <PinScope steps={3} className="container max-w-7xl mx-auto">
                 {/* Header - Matches Experience & Skills */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -255,7 +255,7 @@ const Education = () => {
                         </div>
                     </SwipeRow>
                 </div>
-            </div>
+            </PinScope>
 
             {/* CERTIFICATE MODAL */}
             <AnimatePresence>
