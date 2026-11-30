@@ -106,14 +106,37 @@ const Hero = () => {
                 >
                     Product Owner <span className="text-gray-400 font-light">&amp;</span> Business Analyst
                 </motion.p>
-                <ScrollRevealText
-                    content="I turn *unclear_business_needs* into *clear_requirements*, scope, and priorities that teams can actually build."
-                />
+                {[
+                    "The *bridge* between your needs and the *complexity_of_code*.",
+                    "I *lead_system_builds* with teams of any size, or solo on individual projects.",
+                    "Whatever you need, your project is a story we tell together.",
+                ].map((line, i) => (
+                    <StaticLine
+                        key={i}
+                        content={line}
+                        className={i === 0
+                            ? "text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"
+                            : "mt-4 md:mt-5 text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"}
+                    />
+                ))}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
+                    className="mt-10 flex justify-center"
+                >
+                    <a
+                        href="#contact"
+                        className="group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 shadow-[4px_4px_0_0_#111827] hover:bg-gray-900 hover:text-yellow-300 hover:shadow-none active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all duration-200 w-[263px] md:w-[282px]"
+                    >
+                        Book a consultation <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                    </a>
+                </motion.div>
                 <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
-                    className="md:hidden mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+                    className="md:hidden mt-6 flex flex-col sm:flex-row items-center justify-center gap-4"
                 >
                     <a
                         href="#work"
@@ -147,7 +170,27 @@ const Hero = () => {
 
 export default Hero;
 
-const ScrollRevealText = ({ content }) => {
+const StaticLine = ({ content, className }) => (
+    <p className={className}>
+        {content.split(" ").map((word, i) => {
+            const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
+            if (m) {
+                return (
+                    <span key={i} className="whitespace-nowrap">
+                        <span className="relative inline-block font-serif italic font-bold text-black px-1">
+                            <span className="relative z-10">{m[1].replace(/_/g, "\u00a0")}</span>
+                            <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm -z-0 origin-left" />
+                        </span>
+                        {m[2]}
+                    </span>
+                );
+            }
+            return <span key={i}>{word.replace(/_/g, " ")}</span>;
+        })}
+    </p>
+);
+
+const ScrollRevealText = ({ content, className }) => {
     // Split by space to get words
     const words = content.split(" ");
     const containerRef = useRef(null);
@@ -159,7 +202,7 @@ const ScrollRevealText = ({ content }) => {
     });
 
     return (
-        <p ref={containerRef} className="text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-400 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans">
+        <p ref={containerRef} className={className}>
             {words.map((word, i) => {
                 // Map the 0-1 scroll progress to a specific range for each word
                 // Each word animates over a small chunk of the scroll
