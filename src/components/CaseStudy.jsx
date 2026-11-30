@@ -247,6 +247,26 @@ const cases = [
                             it would be entered into the system.
                         </p>
                         <p>
+                            The company thought they just needed{" "}
+                            <strong className="font-semibold text-gray-900">a tester or a fixer</strong>. But the reality was
+                            deeper:{" "}
+                            <strong className="font-semibold text-gray-900">
+                                the entire flow did not match real life
+                            </strong>
+                            , and it left{" "}
+                            <strong className="font-semibold text-gray-900">a lot of use cases unsolved</strong>.
+                        </p>
+                        <p>
+                            The hardest part was not the normal case — it was{" "}
+                            <strong className="font-semibold text-gray-900">the twisted case</strong>: commissions, taxes, and
+                            inventory tracking. Would you really stop a repair because the data says the inventory of this part
+                            is finished? Do you really want to track every product? Or is there no rule at all — or can a user{" "}
+                            <strong className="font-semibold text-gray-900">allow negative stock</strong>, so it becomes a
+                            question of <strong className="font-semibold text-gray-900">permission</strong>? And much more
+                            besides. Pricing was the same question: would you really just type cost and price in by hand, or do
+                            you need <strong className="font-semibold text-gray-900">a pricing matrix</strong>?
+                        </p>
+                        <p>
                             I came into{" "}
                             <strong className="font-semibold text-gray-900">
                                 a market, a trade, data providers, and regulations I did not know
@@ -284,6 +304,16 @@ const cases = [
                         <li className="border-l-2 border-gray-100 pl-4">
                             I extracted the flow, features, rules, and data providers, and laid them out clearly and simply as
                             story mapping on the board.
+                        </li>
+                        <li className="border-l-2 border-gray-100 pl-4">
+                            I surfaced the edge cases the MVP had left unsolved —{" "}
+                            <strong className="font-semibold text-gray-900">
+                                commissions, taxes, and inventory tracking
+                            </strong>
+                            : what happens when the data says a part is out of stock, whether every product should be tracked,
+                            and whether a user can allow negative stock under permission. Pricing needed the same treatment:{" "}
+                            <strong className="font-semibold text-gray-900">a pricing matrix</strong>, not just manually entered
+                            cost and price.
                         </li>
                         <li className="border-l-2 border-gray-100 pl-4">
                             I built a new storyboard from one principle:{" "}
