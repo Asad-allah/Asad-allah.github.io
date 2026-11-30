@@ -7,6 +7,7 @@ const navItems = [
     { id: "education", label: "Academic", href: "#education" },
     { id: "skills", label: "Skills", href: "#skills" },
     { id: "work", label: "Work", href: "#work" },
+    { id: "case-studies", label: "Case Studies", href: "#case-studies" },
     { id: "contact", label: "Contact", href: "#contact" },
 ];
 
