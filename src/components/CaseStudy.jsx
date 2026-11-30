@@ -662,23 +662,19 @@ const CaseStudy = () => {
                                         <span className="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
                                             {caseItem.label}
                                         </span>
-                                        <span
-                                            className={`text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border ${
-                                                caseItem.statusTone === "yellow"
-                                                    ? "bg-yellow-300 border-yellow-300 text-gray-900"
-                                                    : "border-gray-900 text-gray-900"
-                                            }`}
-                                        >
-                                            {caseItem.status}
-                                        </span>
+                                        {caseItem.statusTone !== "yellow" && (
+                                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border border-gray-900 text-gray-900">
+                                                {caseItem.status}
+                                            </span>
+                                        )}
                                     </span>
                                     <span className="block text-xl md:text-3xl font-serif italic text-gray-900 leading-tight mb-2 md:mb-4 group-hover:underline decoration-1 underline-offset-4">
                                         {caseItem.title}
                                     </span>
-                                    <span className="block text-gray-500 text-[13px] md:text-sm leading-snug md:leading-relaxed mb-3 md:mb-6 border-l-2 border-gray-100 pl-3 md:pl-4">{caseItem.summary}</span>
-                                    <span className="block mb-2 md:mb-6"><span className="bg-yellow-300 px-2 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-bold uppercase tracking-wider text-gray-900 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+                                    <span className="block text-gray-500 text-[13px] md:text-sm leading-snug md:leading-relaxed mb-4 md:mb-6 border-l-2 border-gray-100 pl-3 md:pl-4">{caseItem.summary}</span>
+                                    <span className="block mb-4 md:mb-6 border-t border-gray-200 pt-4"><span className="bg-yellow-200/70 px-2 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-bold uppercase tracking-wider text-gray-900 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
 {caseItem.highlight}</span></span>
-                                    <span className="flex flex-wrap gap-1 md:gap-2 mb-3 md:mb-8">
+                                    <span className="hidden md:flex flex-wrap gap-1 md:gap-2 mb-3 md:mb-8">
                                         {caseItem.tags.map((tag) => (
                                             <span
                                                 key={tag}
