@@ -323,6 +323,7 @@ const ProjectsPinned = () => {
 
         {/* Header */}
         <div className="absolute top-0 left-0 right-0 z-50 px-6 md:px-12 pt-8 pb-4">
+          <div className="container max-w-7xl mx-auto">
            <div className="flex justify-between items-start">
              <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
                 03 / Selected Works
@@ -333,6 +334,7 @@ const ProjectsPinned = () => {
               ))}
             </div>
            </div>
+          </div>
         </div>
 
         {/* CARDS CONTAINER */}
