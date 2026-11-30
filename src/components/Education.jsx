@@ -1,3 +1,4 @@
+import SwipeRow from "./SwipeRow";
 import { motion, AnimatePresence } from "framer-motion";
 import { GraduationCap, Award, ExternalLink, Calendar, X, ZoomIn } from "lucide-react";
 import { useState } from "react";
@@ -70,7 +71,7 @@ const Education = () => {
     const [selectedCert, setSelectedCert] = useState(null);
 
     return (
-        <section id="education" className="py-14 md:py-32 px-6 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-hidden relative">
+        <section id="education" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-hidden relative">
             <div className="container max-w-7xl mx-auto">
                 {/* Header - Matches Experience & Skills */}
                 <motion.div
@@ -83,15 +84,13 @@ const Education = () => {
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
                             02 / The Foundation
                         </span>
-                        <h2 className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
+                        <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
                             <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Academic & Professional</span>
                         </h2>
                     </div>
                 </motion.div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-32">
-
-                    {/* LEFT COLUMN: ACADEMIC */}
+                <div className="hidden md:grid md:grid-cols-1 lg:grid-cols-2 md:gap-12 lg:gap-32">
                     <div className="space-y-8 md:space-y-16">
                         <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-8 border-b border-gray-100 pb-2 inline-block">
                             Degrees
@@ -155,8 +154,6 @@ const Education = () => {
                             </div>
                         </motion.div>
                     </div>
-
-                    {/* RIGHT COLUMN: CERTIFICATIONS */}
                     <div>
                         <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-12 border-b border-gray-100 pb-2 inline-block">
                             Certifications
@@ -172,6 +169,91 @@ const Education = () => {
                             ))}
                         </div>
                     </div>
+                </div>
+
+                {/* PHONES: degrees, then certificates in two pages, swiped side to side */}
+                <div className="md:hidden">
+                    <SwipeRow labels={["Degrees", "Certificates", "Certificates"]}>
+                    <div className="space-y-8 md:space-y-16">
+                        <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-8 border-b border-gray-100 pb-2 inline-block">
+                            Degrees
+                        </h3>
+
+                        {/* Master's */}
+                        <motion.div
+                            initial={{ opacity: 0, x: -20, filter: "blur(5px)" }}
+                            whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8 }}
+                            className="group"
+                        >
+                            <div className="flex items-start gap-3 md:gap-4 mb-2 md:mb-4">
+                                <div className="p-3 bg-gray-100 text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
+                                    <GraduationCap size={24} strokeWidth={1.5} />
+                                </div>
+                                <div className="flex-1">
+                                    <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
+                                        2023 — Present
+                                    </span>
+                                    <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
+                                        Master in Web Science
+                                    </h4>
+                                    <p className="text-base md:text-lg text-gray-500 font-medium">
+                                        Syrian Virtual University
+                                    </p>
+                                    <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
+                                        Damascus, Syria
+                                    </p>
+                                </div>
+                            </div>
+                        </motion.div>
+
+                        {/* Bachelor's */}
+                        <motion.div
+                            initial={{ opacity: 0, x: -20, filter: "blur(5px)" }}
+                            whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.2 }}
+                            className="group"
+                        >
+                            <div className="flex items-start gap-3 md:gap-4 mb-2 md:mb-4">
+                                <div className="p-3 bg-gray-100 text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
+                                    <GraduationCap size={24} strokeWidth={1.5} />
+                                </div>
+                                <div className="flex-1">
+                                    <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
+                                        2016 — 2022
+                                    </span>
+                                    <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
+                                        Bachelor of Information Technology Engineering
+                                    </h4>
+                                    <p className="text-base md:text-lg text-gray-500 font-medium">
+                                        AI Specialist
+                                    </p>
+                                    <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
+                                        Damascus University
+                                    </p>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                        <div>
+                            <h3 className="text-xl font-serif italic text-gray-400 mb-3 border-b border-gray-100 pb-2 inline-block">Certifications <span className="text-gray-300">1 / 2</span></h3>
+                            <div className="space-y-1">
+                                {certifications.slice(0, 4).map((cert, index) => (
+                                    <CertCard key={index} cert={cert} index={index} onClick={() => setSelectedCert(cert)} />
+                                ))}
+                            </div>
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-serif italic text-gray-400 mb-3 border-b border-gray-100 pb-2 inline-block">Certifications <span className="text-gray-300">2 / 2</span></h3>
+                            <div className="space-y-1">
+                                {certifications.slice(4).map((cert, index) => (
+                                    <CertCard key={index} cert={cert} index={index} onClick={() => setSelectedCert(cert)} />
+                                ))}
+                            </div>
+                        </div>
+                    </SwipeRow>
                 </div>
             </div>
 
@@ -279,7 +361,7 @@ const CertCard = ({ cert, index, onClick }) => {
 
             <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-baseline mb-1">
-                    <h4 className="text-base md:text-lg font-bold text-gray-900 pr-3 leading-snug">
+                    <h4 className="text-[15px] md:text-lg font-bold text-gray-900 pr-3 leading-snug">
                         {cert.title}
                     </h4>
                     <span className="text-xs font-mono text-gray-400 flex-shrink-0">

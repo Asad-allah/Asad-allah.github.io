@@ -76,7 +76,7 @@ const ProjectsBentoEnhanced = () => {
             </span>
           </LineReveal>
           
-          <h2 className="text-2xl md:text-6xl font-bold text-gray-200 mt-4 tracking-tight uppercase">
+          <h2 className="text-xl md:text-6xl font-bold text-gray-200 mt-4 tracking-tight uppercase">
             <WordReveal text="Selected Works" staggerDelay={0.1} />
           </h2>
         </motion.div>
