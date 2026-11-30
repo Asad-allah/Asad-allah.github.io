@@ -84,7 +84,7 @@ const ExperienceTimeline = () => {
                         transition={{ duration: 0.8 }}
                         className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase"
                     >
-                        <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Professional Journey</span>
+                        Professional Journey
                     </motion.h2>
                 </motion.div>
 

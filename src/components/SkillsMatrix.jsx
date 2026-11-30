@@ -128,7 +128,7 @@ const SkillsMatrix = () => {
                         03 / Core Skills
                     </span>
                     <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
-                        <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Core Skills</span>
+                        Core Skills
                     </h2>
                 </motion.div>
 

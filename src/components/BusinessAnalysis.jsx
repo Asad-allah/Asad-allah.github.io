@@ -219,7 +219,7 @@ const BusinessAnalysis = () => {
                             06 / The Blueprint
                         </span>
                         <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-normal xl:whitespace-nowrap">
-                            <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">System Analysis &amp; Documentation</span>
+                            System Analysis &amp; Documentation
                         </h2>
                     </div>
                 </motion.div>
