@@ -59,7 +59,9 @@ const skillCategories = [
             "Financial Knowledge (Accessible)",
             "SaaS (Strong Experience)",
             "LMS & Online Teaching (Good Experience)",
-            "Government Domain (Expert)"
+            "Government Domain (Expert)",
+            "POS (High Expertise)",
+            "Food & Restaurant (Good Knowledge)"
         ]
     }
 ];
