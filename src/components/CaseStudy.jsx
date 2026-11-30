@@ -1,5 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Target, UserRound, Search, Route, TrendingUp, FileText } from "lucide-react";
+
+const sectionIcons = {
+    "Problem & Goal": Target,
+    "My Role": UserRound,
+    "Discovery & Analysis": Search,
+    "Solution & Execution": Route,
+    "Impact & Metrics": TrendingUp,
+};
 
 /* Key "wow" moments are bolded and darkened inside the narratives. */
 
@@ -395,6 +404,166 @@ const cases = [
     },
 ];
 
+const SectionIcon = ({ label }) => {
+    const Icon = sectionIcons[label] || FileText;
+    return (
+        <span className="flex items-center justify-center w-10 h-10 border border-gray-200 bg-white text-gray-900">
+            <Icon size={18} strokeWidth={1.5} />
+        </span>
+    );
+};
+
+/* Expanded case: sticky section index + reading progress, comfortable line length. */
+const ExpandedCase = ({ caseId, caseLabel, sections }) => {
+    const rootRef = useRef(null);
+    const [active, setActive] = useState(0);
+    const [progress, setProgress] = useState(0);
+    const [minutes, setMinutes] = useState(null);
+
+    useEffect(() => {
+        const words = (rootRef.current?.textContent || "").trim().split(/\s+/).length;
+        setMinutes(Math.max(1, Math.round(words / 200)));
+    }, []);
+
+    useEffect(() => {
+        const update = () => {
+            const root = rootRef.current;
+            if (!root) return;
+            const rect = root.getBoundingClientRect();
+            const total = rect.height - window.innerHeight * 0.6;
+            const done = Math.min(Math.max(-rect.top + window.innerHeight * 0.3, 0), total);
+            setProgress(total > 0 ? done / total : 0);
+            let current = 0;
+            sections.forEach((_, i) => {
+                const el = document.getElementById(`${caseId}-section-${i}`);
+                if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) current = i;
+            });
+            setActive(current);
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, [caseId, sections]);
+
+    const goTo = useCallback(
+        (i) => {
+            const el = document.getElementById(`${caseId}-section-${i}`);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+        [caseId]
+    );
+
+    return (
+        <div ref={rootRef} className="px-6 md:px-10 pb-8 md:pb-14">
+            {/* Mobile: sticky chip bar with progress */}
+            <div className="md:hidden sticky top-0 z-30 -mx-6 px-6 bg-white/95 backdrop-blur border-y border-gray-200">
+                <div className="flex gap-2 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {sections.map((section, i) => (
+                        <button
+                            key={section.label}
+                            type="button"
+                            onClick={() => goTo(i)}
+                            className={`shrink-0 text-[10px] font-mono font-bold uppercase tracking-widest px-3 py-2 border transition-colors ${
+                                active === i
+                                    ? "bg-gray-900 text-white border-gray-900"
+                                    : "text-gray-500 border-gray-200"
+                            }`}
+                        >
+                            {String(i + 1).padStart(2, "0")} {section.label}
+                        </button>
+                    ))}
+                </div>
+                <div className="absolute left-0 bottom-0 h-[2px] bg-yellow-300" style={{ width: `${progress * 100}%` }} />
+            </div>
+
+            {/* Case-file strip */}
+            <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-y border-gray-900 py-3 mt-2 md:mt-0 mb-2 text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900">
+                <span>Case file / {caseLabel.replace("Case ", "No. 0")}</span>
+                <span className="text-gray-500">{sections.length} sections{minutes ? ` / ~${minutes} min read` : ""}</span>
+            </div>
+
+            <div className="md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-14">
+                {/* Desktop: sticky index */}
+                <aside className="hidden md:block">
+                    <nav className="sticky top-8 pt-10" aria-label="Case study sections">
+                        <span className="block text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-5">
+                            Contents
+                        </span>
+                        <ol className="relative border-l border-gray-200">
+                            <span
+                                className="absolute -left-px top-0 w-[2px] bg-yellow-300 transition-[height] duration-150"
+                                style={{ height: `${progress * 100}%` }}
+                            />
+                            {sections.map((section, i) => (
+                                <li key={section.label}>
+                                    <button
+                                        type="button"
+                                        onClick={() => goTo(i)}
+                                        className={`flex items-baseline gap-3 w-full text-left pl-4 py-2.5 text-[11px] font-mono uppercase tracking-widest transition-colors ${
+                                            active === i ? "text-gray-900 font-bold" : "text-gray-400 hover:text-gray-700"
+                                        }`}
+                                    >
+                                        <span className={active === i ? "text-gray-900" : ""}>{String(i + 1).padStart(2, "0")}</span>
+                                        {section.label}
+                                    </button>
+                                </li>
+                            ))}
+                        </ol>
+                        <span className="block mt-5 text-[10px] font-mono text-gray-400 uppercase tracking-widest">
+                            File read: {Math.round(progress * 100)}%
+                        </span>
+                    </nav>
+                </aside>
+
+                <div>
+                    {sections.map((section, i) => (
+                        <motion.section
+                            key={section.label}
+                            id={`${caseId}-section-${i}`}
+                            initial={{ opacity: 0, y: 24 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
+                            className="relative scroll-mt-20 md:scroll-mt-8 py-10 md:py-14"
+                        >
+                            <motion.span
+                                aria-hidden="true"
+                                initial={{ scaleX: 0 }}
+                                whileInView={{ scaleX: 1 }}
+                                viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                                transition={{ duration: 0.9, ease: "easeOut" }}
+                                className={`absolute top-0 left-0 w-full h-px bg-gray-300 origin-left ${i === 0 ? "hidden" : ""}`}
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none select-none absolute right-0 top-6 md:top-8 font-serif italic text-7xl md:text-8xl leading-none text-gray-100"
+                            >
+                                {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <span className="relative flex items-center gap-4 mb-6">
+                                <SectionIcon label={section.label} />
+                                <span className="text-[10px] font-mono font-bold text-gray-500 uppercase tracking-[0.3em]">
+                                    &sect; {String(i + 1).padStart(2, "0")} / {section.label}
+                                </span>
+                            </span>
+                            <h3 className="relative text-2xl md:text-3xl font-serif italic text-gray-900 leading-snug mb-6 max-w-[34ch]">
+                                {section.heading}
+                            </h3>
+                            <div className="relative space-y-5 text-base md:text-[17px] text-gray-600 leading-[1.8] max-w-[66ch] [&_strong]:font-semibold [&_strong]:text-gray-900 [&_strong]:[background:linear-gradient(transparent_74%,rgba(253,224,71,0.55)_74%)]">
+                                {section.body}
+                            </div>
+                        </motion.section>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const CaseStudy = () => {
     const [openId, setOpenId] = useState(null);
 
@@ -403,7 +572,7 @@ const CaseStudy = () => {
     };
 
     return (
-        <section id="case-studies" className="py-20 md:py-32 px-6 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-hidden relative">
+        <section id="case-studies" className="py-20 md:py-32 px-6 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
             <div className="container max-w-7xl mx-auto">
                 {/* Section heading — same style as Experience, Education & Skills */}
                 <motion.div
@@ -443,7 +612,7 @@ const CaseStudy = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.05, duration: 0.5 }}
-                                className={`group relative bg-white border overflow-hidden transition-colors duration-500 ${isOpen ? "md:col-span-2 border-gray-300" : "border-gray-100 hover:border-gray-300"}`}
+                                className={`group relative bg-white border overflow-clip transition-colors duration-500 ${isOpen ? "md:col-span-2 border-gray-300" : "border-gray-100 hover:border-gray-300"}`}
                             >
                                 {/* Accent line, same as the Blueprint cards */}
                                 <div className={`absolute top-0 left-0 w-full h-[2px] bg-black origin-left transition-transform duration-500 ${isOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
@@ -455,15 +624,16 @@ const CaseStudy = () => {
                                     className="block w-full text-left p-6 md:p-10 cursor-pointer"
                                 >
                                     <span className="flex flex-wrap items-center justify-between gap-3 mb-8">
-                                        <span className="text-[10px] font-mono font-bold text-blue-600 uppercase tracking-[0.3em]">
+                                        <span className="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
                                             {caseItem.label}
                                         </span>
-                                        <span className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-gray-500">
-                                            <span
-                                                className={`inline-block w-2 h-2 ${
-                                                    caseItem.statusTone === "yellow" ? "bg-yellow-300" : "bg-gray-900"
-                                                }`}
-                                            />
+                                        <span
+                                            className={`text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border ${
+                                                caseItem.statusTone === "yellow"
+                                                    ? "bg-yellow-300 border-yellow-300 text-gray-900"
+                                                    : "border-gray-900 text-gray-900"
+                                            }`}
+                                        >
                                             {caseItem.status}
                                         </span>
                                     </span>
@@ -477,7 +647,7 @@ const CaseStudy = () => {
                                         {caseItem.tags.map((tag) => (
                                             <span
                                                 key={tag}
-                                                className="text-[10px] uppercase tracking-wider text-gray-400 border border-gray-100 px-2 py-1 rounded-full group-hover:border-gray-300 transition-colors"
+                                                className="text-[10px] uppercase tracking-wider text-gray-400 border border-gray-100 px-2 py-1 group-hover:border-gray-300 transition-colors"
                                             >
                                                 {tag}
                                             </span>
@@ -502,26 +672,9 @@ const CaseStudy = () => {
                                             animate={{ height: "auto", opacity: 1 }}
                                             exit={{ height: 0, opacity: 0 }}
                                             transition={{ duration: 0.4, ease: "easeInOut" }}
-                                            className="overflow-hidden"
+                                            className="overflow-clip"
                                         >
-                                            <div className="px-6 md:px-10 pb-8 md:pb-12">
-                                                {caseItem.sections.map((section, sectionIndex) => (
-                                                    <div key={section.label} className="border-t border-gray-200 py-8 md:grid md:grid-cols-[200px_1fr] md:gap-10">
-                                                        <span className="flex items-start gap-3 text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 md:mb-0 md:pt-2">
-                                                            <span className="text-blue-600">{String(sectionIndex + 1).padStart(2, "0")}</span>
-                                                            {section.label}
-                                                        </span>
-                                                        <div>
-                                                        <h3 className="text-xl md:text-2xl font-serif italic text-gray-900 leading-snug mb-4">
-                                                            {section.heading}
-                                                        </h3>
-                                                        <div className="space-y-4 text-gray-600 leading-relaxed max-w-3xl">
-                                                            {section.body}
-                                                        </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
+                                            <ExpandedCase caseId={caseItem.id} caseLabel={caseItem.label} sections={caseItem.sections} />
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
