@@ -15,6 +15,7 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
     const outer = useRef(null);
     const inner = useRef(null);
     const subs = useRef(new Set());
+    const measurers = useRef(new Set());
     const [phone, setPhone] = useState(false);
 
     useEffect(() => {
@@ -45,32 +46,78 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
             const p = Math.max(0, Math.min(1, (window.scrollY - g.top - g.a) / g.run));
             subs.current.forEach((f) => f(p));
         };
-        const kick = () => { if (!raf) raf = requestAnimationFrame(calc); };
+        // Never rest between two cards: once scrolling stops (and no finger is down), if the
+        // carousel is mid-move, finish the move to the nearest card.
+        let idle = 0, down = 0;
+        const settle = () => {
+            const g = geometry();
+            if (!g || down || steps < 2) return;
+            const p = (window.scrollY - g.top - g.a) / g.run;
+            if (p <= 0 || p >= 1) return;
+            const x = p * (steps - 1), k = Math.min(Math.floor(x), steps - 2), f = x - k;
+            if (f <= 0.2 || f >= 0.8) return; // already resting on a card
+            const to = (k + (f < 0.5 ? 0 : 1)) / (steps - 1);
+            window.scrollTo({ top: g.top + g.a + to * g.run, behavior: "smooth" });
+        };
+        const kick = () => { if (!raf) raf = requestAnimationFrame(calc); clearTimeout(idle); idle = setTimeout(settle, 140); };
+        const dn = () => { down = 1; clearTimeout(idle); };
+        const up = () => { down = 0; clearTimeout(idle); idle = setTimeout(settle, 140); };
+        window.addEventListener("touchstart", dn, { passive: true });
+        window.addEventListener("touchend", up, { passive: true });
+        window.addEventListener("touchcancel", up, { passive: true });
         window.addEventListener("scroll", kick, { passive: true });
         window.addEventListener("resize", kick);
         calc();
-        return () => { window.removeEventListener("scroll", kick); window.removeEventListener("resize", kick); if (raf) cancelAnimationFrame(raf); };
-    }, [active, geometry]);
+        return () => { clearTimeout(idle); window.removeEventListener("touchstart", dn); window.removeEventListener("touchend", up); window.removeEventListener("touchcancel", up); window.removeEventListener("scroll", kick); window.removeEventListener("resize", kick); if (raf) cancelAnimationFrame(raf); };
+    }, [active, geometry, steps]);
 
     const ctx = useMemo(() => ({
         subscribe: (f) => { subs.current.add(f); return () => subs.current.delete(f); },
+        measurers: measurers.current,
         scrollToProgress: (p) => { const g = geometry(); if (g) window.scrollTo({ top: g.top + g.a + p * g.run, behavior: "instant" }); },
     }), [geometry]);
 
     const fit = useRef(null);
+    const pinCtx = useMemo(() => ({ measurers: measurers.current }), []);
     // If a pinned screen is taller than the phone, scale it down a little so nothing is cut off.
     useEffect(() => {
         const box = fit.current, host = inner.current;
         if (!active || !box || !host) { if (box) { box.style.transform = ""; box.style.width = ""; box.style.maxWidth = ""; box.style.marginLeft = ""; box.style.marginRight = ""; } return undefined; }
-        const apply = () => {
-            box.style.transform = ""; box.style.width = ""; box.style.maxWidth = ""; box.style.marginLeft = ""; box.style.marginRight = "";
-            const natural = box.offsetHeight, avail = host.clientHeight - 12;
-            const sc = Math.max(0.72, Math.min(MAX_ZOOM, avail / natural));
-            const off = Math.max(0, (host.clientHeight - natural * sc) / 2);
-            box.style.transformOrigin = "top left";
+        // Solve for the zoom: the largest scale where the pinned screen, laid out at width/scale, still
+        // fits. Text re-wraps as the width changes, so this is a fixed-point search (not a one-shot
+        // measure), done synchronously so nothing animates or feeds back into the observers.
+        let cur = 0, busy = false;
+        const reset = () => { box.style.transform = ""; box.style.width = ""; box.style.maxWidth = ""; box.style.marginLeft = ""; box.style.marginRight = ""; };
+        const layout = (sc) => {
             box.style.width = sc !== 1 ? `${100 / sc}%` : "";
             box.style.maxWidth = sc !== 1 ? "none" : ""; box.style.marginLeft = sc !== 1 ? "0" : ""; box.style.marginRight = sc !== 1 ? "0" : "";
+            pinCtx.measurers.forEach((m) => m());
+            return box.offsetHeight;
+        };
+        const paint = (sc, h, avail) => {
+            const off = Math.max(0, (host.clientHeight - h * sc) / 2);
+            box.style.transformOrigin = "top left";
             box.style.transform = `translateY(${off}px)${sc !== 1 ? ` scale(${sc})` : ""}`;
+        };
+        const apply = () => {
+            if (busy) return;
+            busy = true;
+            reset();
+            const avail = host.clientHeight - 12;
+            let lo = 0.72, hi = MAX_ZOOM, best = lo, bestH = layout(lo);
+            if (layout(hi) * hi <= avail) { best = hi; bestH = layout(hi); }
+            else {
+                for (let k = 0; k < 9; k++) {
+                    const mid = (lo + hi) / 2, h = layout(mid);
+                    if (h * mid <= avail) { lo = mid; best = mid; bestH = h; } else hi = mid;
+                }
+            }
+            best = Math.round(best * 200) / 200;
+            if (cur && Math.abs(best - cur) < 0.011) best = cur; // ignore tiny differences
+            cur = best;
+            bestH = layout(best);
+            paint(best, bestH, avail);
+            busy = false;
         };
         apply();
         const ro = new ResizeObserver(apply);
@@ -129,13 +176,16 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         const measure = () => {
             if (window.innerWidth >= 768) { setHeight(null); return; }
             // Pinned: one fixed height (tallest panel) so nothing below or above ever moves.
-            setHeight((pinned ? Math.max(...kids.map((k) => k.offsetHeight)) : panel.offsetHeight) + 4);
+            const h = (pinned ? Math.max(...kids.map((k) => k.offsetHeight)) : panel.offsetHeight) + 4;
+            if (pinned) el.style.height = `${h}px`; // sync, so the zoom solver sees it at once
+            setHeight(h);
         };
         measure();
+        if (pinned) pin.measurers.add(measure);
         const ro = new ResizeObserver(measure);
         (pinned ? kids : [panel]).forEach((k) => ro.observe(k));
         window.addEventListener("resize", measure);
-        return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+        return () => { ro.disconnect(); if (pinned) pin.measurers.delete(measure); window.removeEventListener("resize", measure); };
     }, [pinned ? 0 : active, disabled, pinned]);
 
     const onScroll = useCallback(() => {
@@ -271,7 +321,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
 
     return (
         <>
-            <div ref={ref} onScroll={disabled || pinned ? undefined : onScroll} style={height ? { height, transition: "height 250ms ease" } : undefined} className={`${base} items-start md:items-stretch ${className}`}>
+            <div ref={ref} onScroll={disabled || pinned ? undefined : onScroll} style={height ? (pinned ? { height } : { height, transition: "height 250ms ease" }) : undefined} className={`${base} items-start md:items-stretch ${className}`}>
                 {items.map((child, i) => (
                     <div
                         key={child.key ?? i}
