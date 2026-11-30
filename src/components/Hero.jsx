@@ -116,7 +116,7 @@ const Hero = () => {
                         content={line}
                         className={i === 0
                             ? "text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"
-                            : "mt-4 md:mt-5 text-[4.2vw] md:text-[1.45vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"}
+                            : "mt-4 md:mt-5 text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"}
                     />
                 ))}
                 <motion.div
@@ -127,7 +127,7 @@ const Hero = () => {
                 >
                     <a
                         href="#contact"
-                        className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-yellow-300 text-black text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
+                        className="group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 shadow-[4px_4px_0_0_#111827] hover:bg-gray-900 hover:text-yellow-300 hover:shadow-none active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all duration-200 w-[263px] md:w-[282px]"
                     >
                         Book a consultation <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
                     </a>
