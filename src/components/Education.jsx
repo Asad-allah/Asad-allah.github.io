@@ -4,17 +4,17 @@ import { useState } from "react";
 
 const certifications = [
     {
-        title: "IBM RAG & Agentic AI Professional",
+        title: "Agentic AI with LangChain and LangGraph",
         issuer: "IBM",
-        date: "2024",
+        date: "2025",
         link: "#",
         icon: "I",
         file: "/documents/certs/IBM_RAG_Agentic_AI.pdf"
     },
     {
-        title: "Customer Service with Generative AI",
-        issuer: "LinkedIn Learning",
-        date: "2024",
+        title: "Customer Service in the Age of Generative AI",
+        issuer: "University of Virginia Darden School Foundation",
+        date: "2025",
         link: "#",
         icon: "L",
         file: "/documents/certs/Generative_AI_Customer_Service.pdf"
@@ -22,10 +22,26 @@ const certifications = [
     {
         title: "Adobe Content Creator",
         issuer: "Adobe",
-        date: "2023",
+        date: "2025",
         link: "#",
         icon: "A",
         file: "/documents/certs/Adobe_Content_Creator.pdf"
+    },
+    {
+        title: "AI For Everyone",
+        issuer: "DeepLearning.AI",
+        date: "2025",
+        link: "#",
+        icon: "D",
+        file: "/documents/certs/AI For Everyone.pdf"
+    },
+    {
+        title: "Advertising in the Age of Generative AI",
+        issuer: "University of Virginia Darden School Foundation",
+        date: "2025",
+        link: "#",
+        icon: "U",
+        file: "/documents/certs/Advertising in the Age of Generative AI.pdf"
     },
     {
         title: "AI Agents in LangGraph",
