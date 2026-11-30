@@ -186,7 +186,7 @@ const FloatingObject = ({ type, color, baseX, baseY, animateX, animateY, duratio
 /**
  * INDIVIDUAL PROJECT CARD LAYER
  */
-const ProjectCardLayer = ({ work, index, totalProgress }) => {
+const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
   const layerProgress = useTransform(totalProgress, (v) => v - index);
   // Extneded range for rendering safety
   const display = useTransform(layerProgress, (v) => (v > -2 && v < 2 ? "flex" : "none"));
@@ -199,11 +199,11 @@ const ProjectCardLayer = ({ work, index, totalProgress }) => {
   // Enter: [-0.4 -> -0.1]
   // Active Hold: [-0.1 -> 0.5]
   // Exit: [0.5 -> 0.7]
-  const opacity = useTransform(layerProgress, [-0.4, -0.1, 0.5, 0.7], [0, 1, 1, 0]);
+  const opacity = useTransform(layerProgress, isLast ? [-0.4, -0.1, 1] : [-0.4, -0.1, 0.5, 0.7], isLast ? [0, 1, 1] : [0, 1, 1, 0]);
   
   // Scale
-  const scale = useTransform(layerProgress, [-0.4, 0, 0.7], [0.92, 1, 0.92]);
-  const y = useTransform(layerProgress, [-0.4, 0, 0.7], [100, 0, -100]); 
+  const scale = useTransform(layerProgress, isLast ? [-0.4, 0, 1] : [-0.4, 0, 0.7], isLast ? [0.92, 1, 1] : [0.92, 1, 0.92]);
+  const y = useTransform(layerProgress, isLast ? [-0.4, 0, 1] : [-0.4, 0, 0.7], isLast ? [100, 0, 0] : [100, 0, -100]); 
 
   // Content Intro Animations
   const contentY = useTransform(layerProgress, [-0.15, 0], [40, 0]);
@@ -293,7 +293,7 @@ const ProgressDot = ({ index, totalProgress }) => {
  */
 const ProjectsPinned = () => {
   const containerRef = useRef(null);
-  const SCROLL_PER_PROJECT = 2.0; // Aggressively reduced for fast travel
+  const SCROLL_PER_PROJECT = 1.4; // Aggressively reduced for fast travel
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -345,6 +345,7 @@ const ProjectsPinned = () => {
               work={work}
               index={index}
               totalProgress={totalProgress}
+              isLast={index === works.length - 1}
             />
           ))}
         </div>
