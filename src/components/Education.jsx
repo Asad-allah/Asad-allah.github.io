@@ -276,7 +276,7 @@ const Education = () => {
                         >
                             <button
                                 onClick={() => setSelectedCert(null)}
-                                className="absolute top-4 right-4 p-2 bg-gray-100 hover:bg-gray-200 transition-colors z-10"
+                                aria-label="Close" className="absolute top-3 right-3 md:top-4 md:right-4 p-3 md:p-2 bg-gray-100 hover:bg-gray-200 transition-colors z-30 touch-manipulation"
                             >
                                 <X size={20} className="text-gray-600" />
                             </button>
