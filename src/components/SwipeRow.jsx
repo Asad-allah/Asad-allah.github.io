@@ -2,6 +2,8 @@ import { Children, createContext, useContext, useRef, useState, useCallback, use
 
 const PinCtx = createContext(null);
 const MAX_ZOOM = 1.32; // pinned screens grow (text and width) to fill the phone, never past this
+const HOLD_START_VH = 18; // the first item rests pinned for a moment before the carousel moves
+const HOLD_END_VH = 55; // the last item stays pinned so it can be read before the page continues
 const STEP_VH = 42; // scroll runway per item-to-item move, in vh
 
 /**
@@ -29,7 +31,8 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
         const o = outer.current, i = inner.current;
         if (!o || !i) return null;
         const top = o.getBoundingClientRect().top + window.scrollY;
-        return { top, run: Math.max(1, o.offsetHeight - i.offsetHeight) };
+        const a = i.offsetHeight * HOLD_START_VH / 100, z = i.offsetHeight * HOLD_END_VH / 100;
+        return { top, a, run: Math.max(1, o.offsetHeight - i.offsetHeight - a - z) };
     }, []);
 
     useEffect(() => {
@@ -39,7 +42,7 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
             raf = 0;
             const g = geometry();
             if (!g) return;
-            const p = Math.max(0, Math.min(1, (window.scrollY - g.top) / g.run));
+            const p = Math.max(0, Math.min(1, (window.scrollY - g.top - g.a) / g.run));
             subs.current.forEach((f) => f(p));
         };
         const kick = () => { if (!raf) raf = requestAnimationFrame(calc); };
@@ -51,7 +54,7 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
 
     const ctx = useMemo(() => ({
         subscribe: (f) => { subs.current.add(f); return () => subs.current.delete(f); },
-        scrollToProgress: (p) => { const g = geometry(); if (g) window.scrollTo({ top: g.top + p * g.run, behavior: "instant" }); },
+        scrollToProgress: (p) => { const g = geometry(); if (g) window.scrollTo({ top: g.top + g.a + p * g.run, behavior: "instant" }); },
     }), [geometry]);
 
     const fit = useRef(null);
@@ -79,7 +82,7 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
 
     return (
         <PinCtx.Provider value={active ? ctx : null}>
-            <div ref={outer} style={{ "--pin-h": `calc(100svh + ${Math.max(0, steps - 1) * STEP_VH}vh)` }} className="h-[var(--pin-h)] md:contents">
+            <div ref={outer} style={{ "--pin-h": `calc(100svh + ${Math.max(0, steps - 1) * STEP_VH + HOLD_START_VH + HOLD_END_VH}vh)` }} className="h-[var(--pin-h)] md:contents">
                 <div ref={inner} className="sticky top-0 h-[100svh] overflow-hidden md:static md:block md:h-auto md:overflow-visible md:contents">
                     <div ref={fit} className={className}>
                         {children}
@@ -180,7 +183,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
                 child.style.opacity = String(1 - 0.85 * dd);
                 child.style.transform = `scale(${1 - 0.03 * dd})`;
             }
-            setActive(Math.max(0, Math.min(n - 1, Math.round(S.cur / w))));
+            setActive(S.cur >= maxLeft() - 2 ? n - 1 : Math.max(0, Math.min(n - 1, Math.round(S.cur / w))));
             if (S.cur === S.target) { S.raf = 0; S.t = 0; } else S.raf = requestAnimationFrame(paint);
         };
         const unsub = pin.subscribe((p) => {
