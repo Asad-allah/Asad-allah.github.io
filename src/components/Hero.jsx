@@ -170,25 +170,46 @@ const Hero = () => {
 
 export default Hero;
 
-const StaticLine = ({ content, className }) => (
-    <p className={className}>
-        {content.split(" ").map((word, i) => {
-            const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
-            if (m) {
-                return (
-                    <span key={i} className="whitespace-nowrap">
-                        <span className="relative inline-block font-serif italic font-bold text-black px-1">
-                            <span className="relative z-10">{m[1].replace(/_/g, "\u00a0")}</span>
-                            <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm -z-0 origin-left" />
+// Tagline: each word comes in with the scroll (grey to ink, rises a little), highlights draw in.
+// Same text, sizes and highlights as before; only the scroll link is back. Nothing runs while idle.
+const RevealWord = ({ progress, start, end, highlight, children }) => {
+    const opacity = useTransform(progress, [start, end], [0, 1]);
+    const y = useTransform(progress, [start, end], [20, 0]);
+    const color = useTransform(progress, [start, end], ["#9CA3AF", "#111827"]);
+    if (highlight) {
+        return (
+            <motion.span style={{ opacity, y }} className="relative inline-block font-serif italic font-bold text-black px-1">
+                <span className="relative z-10">{children}</span>
+                <motion.span style={{ scaleX: opacity }} className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm -z-0 origin-left" />
+            </motion.span>
+        );
+    }
+    return <motion.span style={{ opacity, y, color }} className="inline-block">{children}</motion.span>;
+};
+
+const StaticLine = ({ content, className }) => {
+    const ref = useRef(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.6"] });
+    const words = content.split(" ");
+    const step = 1 / (words.length + 1); // last word finishes exactly at progress 1
+    return (
+        <p ref={ref} className={className}>
+            {words.map((word, i) => {
+                const start = i * step, end = start + step * 2;
+                const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
+                if (m) {
+                    return (
+                        <span key={i} className="whitespace-nowrap">
+                            <RevealWord progress={scrollYProgress} start={start} end={end} highlight>{m[1].replace(/_/g, "\u00a0")}</RevealWord>
+                            {m[2]}
                         </span>
-                        {m[2]}
-                    </span>
-                );
-            }
-            return <span key={i}>{word.replace(/_/g, " ")}</span>;
-        })}
-    </p>
-);
+                    );
+                }
+                return <RevealWord key={i} progress={scrollYProgress} start={start} end={end}>{word.replace(/_/g, " ")}</RevealWord>;
+            })}
+        </p>
+    );
+};
 
 const ScrollRevealText = ({ content, className }) => {
     // Split by space to get words
@@ -206,7 +227,7 @@ const ScrollRevealText = ({ content, className }) => {
             {words.map((word, i) => {
                 // Map the 0-1 scroll progress to a specific range for each word
                 // Each word animates over a small chunk of the scroll
-                const step = 1 / words.length;
+                const step = 1 / (words.length + 1); // last word finishes exactly at progress 1
                 const start = i * step;
                 const end = start + (step * 2); // Overlap slightly for smoothness
 
