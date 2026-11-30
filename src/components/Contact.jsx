@@ -38,9 +38,9 @@ const Contact = () => {
                         <span className="text-xs font-mono font-bold text-gray-500 uppercase tracking-[0.3em] mb-4 block">
                             05 / Contact
                         </span>
-                        <h2 className="text-6xl md:text-8xl font-serif italic tracking-tighter leading-[0.8] text-gray-900">
-                            <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Start the <br />
-                            <span className="font-sans font-bold not-italic">Dialogue.</span></span>
+                        <h2 className="text-6xl md:text-8xl font-serif italic tracking-tighter leading-[0.8]">
+                            Start the <br />
+                            <span className="font-sans font-bold not-italic text-white">Dialogue.</span>
                         </h2>
                     </div>
                 </div>

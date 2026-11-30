@@ -189,7 +189,7 @@ const BusinessAnalysis = () => {
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
                             04 / The Blueprint
                         </span>
-                        <h2 className="font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-nowrap text-[clamp(1rem,4.2vw,3.75rem)]">
+                        <h2 className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-normal xl:whitespace-nowrap">
                             <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">System Analysis &amp; Documentation</span>
                         </h2>
                     </div>
