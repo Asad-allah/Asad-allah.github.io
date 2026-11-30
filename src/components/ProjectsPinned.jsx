@@ -53,10 +53,10 @@ const RevealWord = ({ word, i, step, range, progress }) => {
   const start = range[0] + i * step;
   const end = start + step * 2;
   const opacity = useTransform(progress, [start, end], [0.15, 1]);
-  const y = useTransform(progress, [start, end], [12, 0]);
+  
   
   return (
-    <Motion.span style={{ opacity, y }} className="relative inline-block">
+    <Motion.span style={{ opacity }} className="relative inline">
       {word}
     </Motion.span>
   );
@@ -148,7 +148,7 @@ const ProjectBackgroundSet = ({ work, index, totalProgress }) => {
 
   return (
     <Motion.div 
-      className="absolute inset-0 will-change-transform" 
+      className="hidden md:block absolute inset-0 will-change-transform" 
       style={{ 
         opacity, 
         scale, 
@@ -215,17 +215,17 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
       className="absolute inset-0 flex items-center justify-center pointer-events-none will-change-transform" 
     >
       {/* Card Content */}
-      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[72rem] md:h-[75vh] bg-white/95 backdrop-blur-2xl rounded-[2rem] md:rounded-[2.5rem] shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
+      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[72rem] md:h-[75vh] bg-white/95 backdrop-blur-2xl  shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
         
         {/* TOP: IMAGE (Mobile) / LEFT: IMAGE (Desktop) */}
         <div className="w-full md:w-[48%] h-[38%] md:h-full relative overflow-hidden bg-gray-50 p-2 md:p-3">
-           <div className="w-full h-full rounded-[1.5rem] md:rounded-[2rem] overflow-hidden relative shadow-sm">
+           <div className="w-full h-full  overflow-hidden relative shadow-sm">
              <img 
                src={work.image} 
                alt={work.name} 
                className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700 ease-out will-change-transform"
               />
-             <div className="absolute inset-0 border border-black/5 rounded-[1.5rem] md:rounded-[2rem] pointer-events-none" />
+             <div className="absolute inset-0 border border-black/5  pointer-events-none" />
            </div>
         </div>
 
@@ -238,7 +238,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
 
           <Motion.div style={{ y: contentY, opacity: contentOpacity }}>
             <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-6">
-               <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full" style={{ backgroundColor: work.color }} />
+               <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-yellow-300" />
                <span className="font-mono text-[10px] md:text-sm font-bold uppercase tracking-wider text-gray-500">
                  {work.cat} — {work.year}
                </span>
@@ -255,14 +255,14 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
 
             <div className="flex flex-wrap gap-2 mb-6 md:mb-12">
               {work.tags.map(tag => (
-                <span key={tag} className="px-2 py-1 md:px-3 md:py-1 bg-gray-100 text-gray-600 rounded-md text-[10px] md:text-xs font-semibold uppercase tracking-wide">
+                <span key={tag} className="px-2 py-1 md:px-3 md:py-1 bg-gray-100 text-gray-600 text-[10px] md:text-xs font-semibold uppercase tracking-wide">
                   {tag}
                 </span>
               ))}
             </div>
 
             <a href={work.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 md:gap-4 group cursor-pointer">
-              <div className="w-10 h-10 md:w-14 md:h-14 rounded-full bg-gray-900 text-white flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FBBF24] group-hover:text-black shadow-xl">
+              <div className="w-10 h-10 md:w-14 md:h-14 bg-gray-900 text-white flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FBBF24] group-hover:text-black shadow-xl">
                 <ArrowUpRight className="w-4 h-4 md:w-6 md:h-6" />
               </div>
               <span className="font-bold text-xs md:text-sm uppercase tracking-widest text-gray-900 border-b border-transparent group-hover:border-black transition-colors">

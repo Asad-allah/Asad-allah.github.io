@@ -69,13 +69,18 @@ const BusinessAnalysis = () => {
     // Phones: the cards stack tall, so the "content ends" point is much later than on desktop (0.30).
     // Remap every scroll keyframe so the fade/gray/portal effects start only after the last card.
     const [contentEnd, setContentEnd] = useState(0.30);
+    const contentEndRef = useRef(0.30);
     useEffect(() => {
         const measure = () => {
             const el = containerRef.current;
             if (!el) return;
-            if (window.innerWidth >= 768) { setContentEnd(0.30); return; }
+            // Progress at which the last card's bottom reaches the bottom of the viewport.
+            // Every dark/gray/fade/portal effect and the auto-scroll start only after this point.
             const h = el.offsetHeight;
-            setContentEnd(Math.min(0.9, Math.max(0.3, (h - window.innerHeight) / h)));
+            const runway = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+            const v = Math.min(0.9, Math.max(0.3, (h - runway) / h));
+            contentEndRef.current = v;
+            setContentEnd(v);
         };
         measure();
         window.addEventListener("resize", measure);
@@ -127,16 +132,19 @@ const BusinessAnalysis = () => {
     useMotionValueEvent(scrollYProgress, "change", (latest) => {
         if (isLocked) return;
         if (window.innerWidth < 768) return; // never hijack touch scrolling on phones
+        const ce = contentEndRef.current;
+        const T_DOWN = ce + (0.75 - 0.30) * (1 - ce) / 0.70;
+        const T_UP = ce + (0.92 - 0.30) * (1 - ce) / 0.70;
         
         const previous = scrollYProgress.getPrevious();
         if (previous === undefined) return;
         
         // Crossing 0.75 DOWNWARD -> Go to Contact (75% reading zone)
-        if (previous < 0.75 && latest >= 0.75) {
+        if (previous < T_DOWN && latest >= T_DOWN) {
             lockAndAnimateTo('contact');
         }
         // Crossing 0.92 UPWARD -> Go back to Analysis (just a little scroll from footer)
-        if (previous > 0.92 && latest <= 0.92) {
+        if (previous > T_UP && latest <= T_UP) {
             lockAndAnimateTo('analysis-top');
         }
     });
@@ -194,14 +202,14 @@ const BusinessAnalysis = () => {
                     // VISUAL DEPRIVATION: Color drains out (Grayscale) as soon as we enter the void.
                     filter: useTransform(scrollYProgress, R([0.40, 0.70, 0.90]), ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
                 }}
-                className="container max-w-7xl mx-auto relative z-10 py-32"
+                className="container max-w-7xl mx-auto relative z-10 py-16 md:py-32"
             >
                 {/* HEADLINE */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="mb-24 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-200 pb-8"
+                    className="mb-10 md:mb-24 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-200 pb-8"
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
@@ -276,7 +284,7 @@ const DocumentCard = ({ doc, index }) => {
             <div className="absolute top-0 left-0 w-full h-[2px] bg-black scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
 
             <div className="flex justify-between items-start mb-8">
-                <div className="p-3 bg-gray-50 rounded-full text-gray-400 group-hover:text-black group-hover:bg-white border border-transparent group-hover:border-gray-200 transition-all duration-300">
+                <div className="p-3 bg-gray-50 text-gray-400 group-hover:text-black group-hover:bg-white border border-transparent group-hover:border-gray-200 transition-all duration-300">
                     {doc.icon}
                 </div>
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -285,7 +293,7 @@ const DocumentCard = ({ doc, index }) => {
             </div>
 
             <div className="mb-6">
-                <span className="text-[10px] font-mono font-bold text-blue-600 uppercase tracking-widest mb-2 block">
+                <span className="text-[10px] font-mono font-bold text-gray-900 uppercase tracking-widest mb-2 block">
                     {doc.type}
                 </span>
                 <h3 className="text-2xl font-serif text-gray-900 italic leading-tight group-hover:underline decoration-1 underline-offset-4">
@@ -299,7 +307,7 @@ const DocumentCard = ({ doc, index }) => {
 
             <div className="flex flex-wrap gap-2 mt-auto">
                 {doc.tags.map(tag => (
-                    <span key={tag} className="text-[10px] uppercase tracking-wider text-gray-400 border border-gray-100 px-2 py-1 rounded-full group-hover:border-gray-300 transition-colors">
+                    <span key={tag} className="text-[10px] uppercase tracking-wider text-gray-400 border border-gray-100 px-2 py-1 group-hover:border-gray-300 transition-colors">
                         {tag}
                     </span>
                 ))}
