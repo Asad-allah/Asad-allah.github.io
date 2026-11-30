@@ -102,17 +102,17 @@ const Hero = () => {
                 >
                     <a
                         href="#work"
-                        className="px-7 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold tracking-wide hover:bg-black transition-colors"
+                        className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-gray-900 text-white text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300"
                     >
-                        View My Work
+                        View My Work <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
                     </a>
                     <a
                         href="/Assad_Allah_CV.pdf"
                         target="_blank"
                         rel="noreferrer"
-                        className="px-7 py-3 rounded-full border border-gray-900 text-gray-900 text-sm font-semibold tracking-wide hover:bg-gray-900 hover:text-white transition-colors"
+                        className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-transparent text-gray-900 text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
                     >
-                        Download CV
+                        Download CV <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
                     </a>
                 </motion.div>
             </div>

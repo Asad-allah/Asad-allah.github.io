@@ -443,47 +443,47 @@ const CaseStudy = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.05, duration: 0.5 }}
-                                className={`bg-white border border-gray-100 ${isOpen ? "md:col-span-2 border-gray-300" : "hover:border-gray-300"} transition-colors`}
+                                className={`group relative bg-white border overflow-hidden transition-colors duration-500 ${isOpen ? "md:col-span-2 border-gray-300" : "border-gray-100 hover:border-gray-300"}`}
                             >
+                                {/* Accent line, same as the Blueprint cards */}
+                                <div className={`absolute top-0 left-0 w-full h-[2px] bg-black origin-left transition-transform duration-500 ${isOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
                                 {/* Collapsed card header — click to expand */}
                                 <button
                                     type="button"
                                     onClick={() => toggleCase(caseItem.id)}
                                     aria-expanded={isOpen}
-                                    className="block w-full text-left p-6 md:p-8 cursor-pointer"
+                                    className="block w-full text-left p-6 md:p-10 cursor-pointer"
                                 >
-                                    <span className="flex flex-wrap items-center gap-3 mb-4">
-                                        <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
+                                    <span className="flex flex-wrap items-center justify-between gap-3 mb-8">
+                                        <span className="text-[10px] font-mono font-bold text-blue-600 uppercase tracking-[0.3em]">
                                             {caseItem.label}
                                         </span>
-                                        <span
-                                            className={`inline-block px-3 py-1 text-xs font-mono font-bold rounded-full ${
-                                                caseItem.statusTone === "yellow"
-                                                    ? "bg-yellow-300 text-black"
-                                                    : "bg-gray-900 text-white"
-                                            }`}
-                                        >
+                                        <span className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-gray-500">
+                                            <span
+                                                className={`inline-block w-2 h-2 ${
+                                                    caseItem.statusTone === "yellow" ? "bg-yellow-300" : "bg-gray-900"
+                                                }`}
+                                            />
                                             {caseItem.status}
                                         </span>
                                     </span>
-                                    <span className="block text-xl md:text-2xl font-bold text-gray-900 leading-tight tracking-tight mb-3">
+                                    <span className="block text-2xl md:text-3xl font-serif italic text-gray-900 leading-tight mb-4 group-hover:underline decoration-1 underline-offset-4">
                                         {caseItem.title}
                                     </span>
-                                    <span className="block text-gray-500 leading-relaxed mb-4">{caseItem.summary}</span>
-                                    <span className="block text-sm font-bold text-gray-900 border-l-2 border-yellow-300 pl-3 mb-5">
-                                        {caseItem.highlight}
-                                    </span>
-                                    <span className="flex flex-wrap gap-2 mb-5">
+                                    <span className="block text-gray-500 text-sm leading-relaxed mb-6 border-l-2 border-gray-100 pl-4">{caseItem.summary}</span>
+                                    <span className="block mb-6"><span className="bg-yellow-300 px-2 py-1 text-xs font-mono font-bold uppercase tracking-wider text-gray-900 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+{caseItem.highlight}</span></span>
+                                    <span className="flex flex-wrap gap-2 mb-8">
                                         {caseItem.tags.map((tag) => (
                                             <span
                                                 key={tag}
-                                                className="text-[10px] uppercase tracking-wider text-gray-400 border border-gray-200 px-2 py-1 rounded-full"
+                                                className="text-[10px] uppercase tracking-wider text-gray-400 border border-gray-100 px-2 py-1 rounded-full group-hover:border-gray-300 transition-colors"
                                             >
                                                 {tag}
                                             </span>
                                         ))}
                                     </span>
-                                    <span className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-[0.2em] text-gray-900">
+                                    <span className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-t border-gray-100 pt-5">
                                         {isOpen ? "Close case study" : "Read the case study"}
                                         <span
                                             className={`inline-block transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
@@ -504,18 +504,20 @@ const CaseStudy = () => {
                                             transition={{ duration: 0.4, ease: "easeInOut" }}
                                             className="overflow-hidden"
                                         >
-                                            <div className="px-6 md:px-8 pb-8 md:pb-10">
-                                                {caseItem.sections.map((section) => (
-                                                    <div key={section.label} className="border-t border-gray-200 py-8">
-                                                        <span className="flex items-center gap-2 text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-3">
-                                                            <span className="w-2 h-2 bg-yellow-300 inline-block" />
+                                            <div className="px-6 md:px-10 pb-8 md:pb-12">
+                                                {caseItem.sections.map((section, sectionIndex) => (
+                                                    <div key={section.label} className="border-t border-gray-200 py-8 md:grid md:grid-cols-[200px_1fr] md:gap-10">
+                                                        <span className="flex items-start gap-3 text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 md:mb-0 md:pt-2">
+                                                            <span className="text-blue-600">{String(sectionIndex + 1).padStart(2, "0")}</span>
                                                             {section.label}
                                                         </span>
-                                                        <h3 className="text-lg md:text-xl font-bold text-gray-900 leading-tight mb-4">
+                                                        <div>
+                                                        <h3 className="text-xl md:text-2xl font-serif italic text-gray-900 leading-snug mb-4">
                                                             {section.heading}
                                                         </h3>
                                                         <div className="space-y-4 text-gray-600 leading-relaxed max-w-3xl">
                                                             {section.body}
+                                                        </div>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -538,7 +540,7 @@ const CaseStudy = () => {
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-3">
                             More to come
                         </span>
-                        <span className="text-xl md:text-2xl font-bold text-gray-300 leading-tight">
+                        <span className="text-2xl md:text-3xl font-serif italic text-gray-300 leading-tight">
                             A fourth case study will take this place.
                         </span>
                     </motion.div>
