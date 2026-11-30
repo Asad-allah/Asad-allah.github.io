@@ -53,13 +53,35 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
         scrollToProgress: (p) => { const g = geometry(); if (g) window.scrollTo({ top: g.top + p * g.run, behavior: "instant" }); },
     }), [geometry]);
 
+    const fit = useRef(null);
+    // If a pinned screen is taller than the phone, scale it down a little so nothing is cut off.
+    useEffect(() => {
+        const box = fit.current, host = inner.current;
+        if (!active || !box || !host) { if (box) { box.style.transform = ""; box.style.width = ""; } return undefined; }
+        const apply = () => {
+            box.style.transform = ""; box.style.width = "";
+            const natural = box.offsetHeight, avail = host.clientHeight - 12;
+            const sc = Math.max(0.72, Math.min(1, avail / natural));
+            const off = Math.max(0, (host.clientHeight - natural * sc) / 2);
+            box.style.transformOrigin = "top left";
+            box.style.width = sc < 1 ? `${100 / sc}%` : "";
+            box.style.transform = `translateY(${off}px)${sc < 1 ? ` scale(${sc})` : ""}`;
+        };
+        apply();
+        const ro = new ResizeObserver(apply);
+        ro.observe(box); ro.observe(host);
+        return () => ro.disconnect();
+    }, [active]);
+
     if (disabled) return <div className={className}>{children}</div>;
 
     return (
         <PinCtx.Provider value={active ? ctx : null}>
             <div ref={outer} style={{ "--pin-h": `calc(100svh + ${Math.max(0, steps - 1) * STEP_VH}vh)` }} className="h-[var(--pin-h)] md:contents">
-                <div ref={inner} className={`sticky top-0 h-[100svh] flex flex-col justify-start pt-8 overflow-hidden md:static md:block md:h-auto md:overflow-visible ${className}`}>
-                    {children}
+                <div ref={inner} className="sticky top-0 h-[100svh] overflow-hidden md:static md:block md:h-auto md:overflow-visible md:contents">
+                    <div ref={fit} className={className}>
+                        {children}
+                    </div>
                 </div>
             </div>
         </PinCtx.Provider>
@@ -96,18 +118,20 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
     useEffect(() => {
         const el = ref.current;
         if (disabled || !el) { setHeight(null); return undefined; }
-        const panel = el.children[active];
+        const kids = [...el.children];
+        const panel = kids[active];
         if (!panel) return undefined;
         const measure = () => {
             if (window.innerWidth >= 768) { setHeight(null); return; }
-            setHeight(panel.offsetHeight + 4);
+            // Pinned: one fixed height (tallest panel) so nothing below or above ever moves.
+            setHeight((pinned ? Math.max(...kids.map((k) => k.offsetHeight)) : panel.offsetHeight) + 4);
         };
         measure();
         const ro = new ResizeObserver(measure);
-        ro.observe(panel);
+        (pinned ? kids : [panel]).forEach((k) => ro.observe(k));
         window.addEventListener("resize", measure);
         return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
-    }, [active, disabled]);
+    }, [pinned ? 0 : active, disabled, pinned]);
 
     const onScroll = useCallback(() => {
         const el = ref.current;
@@ -137,21 +161,25 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         if (!pinned) return undefined;
         const n = items.length;
         const S = st.current;
-        const paint = () => {
+        const paint = (now) => {
             const el = ref.current;
             if (!el) return;
-            const d = S.target - S.cur;
-            if (S.touch) { S.cur = el.scrollLeft; S.raf = requestAnimationFrame(paint); return; }
-            S.cur = Math.abs(d) < 0.4 ? S.target : S.cur + d * 0.16;
-            el.scrollLeft = S.cur; if (el.scrollTop) el.scrollTop = 0;
+            const dt = Math.min(0.05, ((now || performance.now()) - (S.t || (now || performance.now()) - 16)) / 1000);
+            S.t = now || performance.now();
+            if (S.drag) { S.cur = el.scrollLeft; S.last = el.scrollLeft; S.raf = requestAnimationFrame(paint); return; }
             const w = (el.firstElementChild.getBoundingClientRect().width + 16) || 1;
+            const d = S.target - S.cur;
+            // eased follow, capped to about 2.4 panels per second so a fast fling never blinks past panels
+            const step = Math.min(Math.abs(d) * (1 - Math.exp(-dt * 9)), w * 2.4 * dt);
+            S.cur = Math.abs(d) < 0.5 ? S.target : S.cur + Math.sign(d) * step;
+            el.scrollLeft = S.cur; S.last = el.scrollLeft; if (el.scrollTop) el.scrollTop = 0;
             for (const child of el.children) {
                 const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - 16 - S.cur) / w);
-                child.style.opacity = String(1 - 0.45 * dd);
+                child.style.opacity = String(1 - 0.85 * dd);
                 child.style.transform = `scale(${1 - 0.03 * dd})`;
             }
             setActive(Math.max(0, Math.min(n - 1, Math.round(S.cur / w))));
-            S.raf = S.cur === S.target ? 0 : requestAnimationFrame(paint);
+            if (S.cur === S.target) { S.raf = 0; S.t = 0; } else S.raf = requestAnimationFrame(paint);
         };
         const unsub = pin.subscribe((p) => {
             if (!ref.current) return;
@@ -166,26 +194,31 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         return () => { unsub(); cancelAnimationFrame(S.raf); S.raf = 0; };
     }, [pinned, items.length]);
 
-    // Touch fallback: a sideways swipe moves the page scroll to the matching spot.
+    // Touch fallback: only a real sideways drag on the track (the track itself scrolls sideways)
+    // moves the page scroll. Vertical touches and flings never reach this path.
     const onPinnedScroll = () => {
         const el = ref.current, S = st.current;
-        if (!el || Math.abs(el.scrollLeft - S.cur) < 3 || !S.touch) return;
+        if (!el) return;
+        if (!S.drag) {
+            if (Math.abs(el.scrollLeft - (S.last ?? 0)) < 4 || !S.down) return; // our own paint, not the finger
+            S.drag = 1; S.startLeft = S.last ?? 0;
+        }
         const w = (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
         const pos = Math.max(0, Math.min(items.length - 1, el.scrollLeft / w));
         const k = Math.min(Math.floor(pos), items.length - 2);
-        const e = pos - k;
         S.cur = el.scrollLeft;
-        pin.scrollToProgress((k + 0.2 + 0.6 * e) / (items.length - 1));
+        pin.scrollToProgress((k + 0.2 + 0.6 * (pos - k)) / (items.length - 1));
     };
     const touching = (v) => () => {
         const S = st.current, el = ref.current;
-        if (v) { S.touch = 1; S.startLeft = el.scrollLeft; return; }
-        S.touch = 0;
-        // release: settle on the nearest panel in the direction of the drag
+        if (v) { S.down = 1; return; }
+        S.down = 0;
+        if (!S.drag) return; // plain vertical touch or fling: do nothing, the page owns it
+        S.drag = 0;
         const w = (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
-        const pos = el.scrollLeft / w, dir = el.scrollLeft - (S.startLeft || 0);
+        const pos = el.scrollLeft / w, dirn = el.scrollLeft - (S.startLeft || 0);
         const n = items.length;
-        const idx = Math.max(0, Math.min(n - 1, dir > 0 ? Math.ceil(pos - 0.3) : dir < 0 ? Math.floor(pos + 0.3) : Math.round(pos)));
+        const idx = Math.max(0, Math.min(n - 1, dirn > 0 ? Math.ceil(pos - 0.3) : Math.floor(pos + 0.3)));
         S.cur = el.scrollLeft;
         pin.scrollToProgress(idx / (n - 1));
     };
