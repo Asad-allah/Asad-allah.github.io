@@ -177,7 +177,7 @@ const SkillsMatrix = () => {
                                                 aria-expanded={openSkill === skill}
                                                 className="flex items-center gap-3 md:gap-4 w-full text-left cursor-pointer"
                                             >
-                                                <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-gray-200 group-hover/item:bg-gray-900 transition-colors duration-300" />
+                                                <span className="w-1.5 h-1.5 shrink-0 rounded-none md:rounded-full bg-gray-200 group-hover/item:bg-gray-900 transition-colors duration-300" />
                                                 <span className="text-[13px] md:text-base font-medium text-gray-500 group-hover/item:text-gray-900 transition-colors duration-300 tracking-wide">
                                                     {skill}
                                                 </span>

@@ -70,7 +70,7 @@ const Contact = () => {
                             </div>
 
                             {/* ARROW ICON */}
-                            <div className="relative z-10 p-3 md:p-4 shrink-0 ml-3 border rounded-full border-white/20 text-white group-hover:border-black group-hover:text-black group-hover:rotate-45 transition-all duration-500">
+                            <div className="relative z-10 p-3 md:p-4 shrink-0 ml-3 border rounded-none md:rounded-full border-white/20 text-white group-hover:border-black group-hover:text-black group-hover:rotate-45 transition-all duration-500">
                                 <ArrowUpRight size={24} />
                             </div>
                         </motion.a>
