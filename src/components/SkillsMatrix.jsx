@@ -58,7 +58,8 @@ const skillCategories = [
             "Telecom Domain (Good Knowledge)",
             "Financial Knowledge (Accessible)",
             "SaaS (Strong Experience)",
-            "LMS & Online Teaching (Good Experience)"
+            "LMS & Online Teaching (Good Experience)",
+            "Government Domain (Expert)"
         ]
     }
 ];
