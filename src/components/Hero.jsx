@@ -81,11 +81,40 @@ const Hero = () => {
 
             </div>
 
-            {/* SCROLL REVEAL TEXT - "ABOUT ME" */}
+            {/* ROLE HEADLINE, VALUE PROP & CTAS */}
             <div className="relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
+                <motion.p
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
+                    className="text-xl md:text-2xl font-bold tracking-tight text-gray-900 mb-6"
+                >
+                    Product Owner <span className="text-gray-400 font-light">&amp;</span> Business Analyst
+                </motion.p>
                 <ScrollRevealText
                     content="I turn *unclear_business_needs* into *clear_requirements*, scope, and priorities that teams can actually build."
                 />
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
+                    className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+                >
+                    <a
+                        href="#work"
+                        className="px-7 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold tracking-wide hover:bg-black transition-colors"
+                    >
+                        View My Work
+                    </a>
+                    <a
+                        href="/Assad_Allah_CV.pdf"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-7 py-3 rounded-full border border-gray-900 text-gray-900 text-sm font-semibold tracking-wide hover:bg-gray-900 hover:text-white transition-colors"
+                    >
+                        Download CV
+                    </a>
+                </motion.div>
             </div>
 
             {/* Bottom Scroll Indicator */}
