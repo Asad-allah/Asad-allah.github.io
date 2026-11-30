@@ -31,7 +31,7 @@ const experiences = [
         period: "2024 — 2025",
         role: "Business Intelligence Analyst",
         company: "WAFA Telecom",
-        details: "Signal in the noise. Real-time Power BI observability for massive telecom datasets. 20% efficiency gain in SSIS."
+        details: "Signal in the noise. Real-time reporting dashboards for massive telecom datasets. 20% efficiency gain in SSIS."
     },
     {
         period: "2023 — 2024",
@@ -49,7 +49,7 @@ const experiences = [
         period: "2019 — May 2024",
         role: "Business Analyst",
         company: "OTI-DAWOD",
-        details: "Enhanced project management efficiency by 35% via Power BI. Reduced operational costs by 20%."
+        details: "Enhanced project management efficiency by 35% via BI reporting. Reduced operational costs by 20%."
     }
 ];
 
