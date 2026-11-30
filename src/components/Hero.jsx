@@ -13,7 +13,7 @@ const Hero = () => {
     const metaY = useTransform(scrollY, [0, 800], [0, -50]); // Slide up slightly
 
     return (
-        <section className="relative min-h-[110vh] md:min-h-screen w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-12 md:pt-[88px] pb-24 md:pb-16 px-6 md:px-12 overflow-hidden">
+        <section className="relative min-h-0 md:min-h-screen w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
@@ -21,7 +21,7 @@ const Hero = () => {
             {/* Top Metadata - NOW FIXED/STICKY */}
             <motion.div
                 style={{ opacity: metaOpacity, y: metaY }} // Bind scroll transforms
-                className="absolute md:fixed top-12 left-0 right-0 px-6 md:px-12 flex justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
+                className="hidden md:flex md:fixed top-12 left-0 right-0 px-6 md:px-12 justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
             >
                 <div>
                     <p>Damascus, Syria</p>
@@ -35,7 +35,7 @@ const Hero = () => {
 
 
             {/* Massive Typography & IMAGE - CENTERED STACK w/ OVERLAP */}
-            <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-32 md:mt-0">
+            <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-0">
 
                 {/* TEXT GROUP (Background Layer) */}
                 <div className="flex flex-col items-center justify-center z-10 pointer-events-none mix-blend-darken relative">
