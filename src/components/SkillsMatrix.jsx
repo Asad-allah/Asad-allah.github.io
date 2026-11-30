@@ -2,46 +2,48 @@ import { motion } from "framer-motion";
 
 const skillCategories = [
     {
-        id: "ai",
-        title: "Agentic Intelligence",
+        id: "product",
+        title: "Product Ownership & Business Analysis",
         subtitle: "01",
         skills: [
-            "Context Engineering & Optimization",
-            "Model Context Protocol (MCP)",
-            "BMAD & Multi-Agent Systems",
-            "Long-term Memory & RAG",
-            "LangGraph & LangChain",
-            "Prompt Engineering",
-            "Vector Embeddings",
-            "Local LLMs (Ollama)"
+            "Product Roadmapping",
+            "Backlog Prioritization",
+            "User Stories & Acceptance Criteria",
+            "PRD / Functional Specifications",
+            "Requirements Gathering & Elicitation",
+            "Workflow & Gap Analysis",
+            "Stakeholder Alignment",
+            "UAT Coordination",
+            "Agile & Scrum",
+            "Jira"
         ]
     },
     {
         id: "data",
-        title: "Data Architecture",
+        title: "Data & Analysis",
         subtitle: "02",
         skills: [
             "SQL Server / T-SQL (Expert)",
-            "Power BI & DAX",
             "Data Warehousing",
             "ETL Architecture (SSIS)",
-            "Vector Databases (Chroma)",
-            "Elasticsearch",
-            "Oracle Administration"
+            "Elasticsearch"
         ]
     },
     {
-        id: "eng",
-        title: "Engineering Core",
+        id: "tech",
+        title: "Technology & AI",
         subtitle: "03",
         skills: [
-            "Vibe Coding (Cursor / Claude)",
-            "Claude Code & AI Workflows",
+            "Oracle Expert (4 years)",
+            "Data Modeling",
+            "Vector Databases",
+            "RAG & Agentic AI",
+            "LangGraph & LangChain",
             "Python (Advanced)",
-            "Flutter Mobile Dev",
             "React & TypeScript",
-            "n8n Automation",
-            "Docker / CI/CD"
+            "Flutter",
+            "Git",
+            "CI/CD"
         ]
     }
 ];
@@ -59,10 +61,10 @@ const SkillsMatrix = () => {
                     className="mb-24 text-center"
                 >
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-6">
-                        04 / Technical Report
+                        04 / Core Skills
                     </span>
                     <h2 className="text-2xl md:text-6xl font-bold text-gray-200 mt-4 tracking-tight uppercase">
-                        The Arsenal
+                        Core Skills
                     </h2>
                 </motion.div>
 
