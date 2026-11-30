@@ -121,7 +121,7 @@ const SkillsMatrix = () => {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="mb-24 text-center"
+                    className="mb-24 text-left"
                 >
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-6">
                         04 / Core Skills
