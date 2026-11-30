@@ -15,6 +15,7 @@ import ExperienceTimeline from "@/components/ExperienceTimeline";
 import Education from "@/components/Education";
 import SkillsMatrix from "@/components/SkillsMatrix";
 import ProjectsPinned from "@/components/ProjectsPinned";
+import CaseStudy from "@/components/CaseStudy";
 import BusinessAnalysis from "@/components/BusinessAnalysis";
 import Contact from "@/components/Contact";
 
@@ -108,6 +109,7 @@ function App() {
             <Education />
             <SkillsMatrix />
             <ProjectsPinned />
+            <CaseStudy />
             <BusinessAnalysis />
             <Contact />
           </div>
