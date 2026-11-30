@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 
 const skillCategories = [
@@ -66,7 +67,51 @@ const skillCategories = [
     }
 ];
 
+// Where & why — one short note per skill, hidden until clicked.
+// Notes are written for the portfolio; facts come from Assad's own notes.
+const skillNotes = {
+    "Product Roadmapping": "Learned at Damascus Governorate during legacy reverse-engineering, and in planning a repair-shop product.",
+    "Backlog Prioritization": "Learned managing a team at Damascus Governorate and building a complete repair-shop project, as the only human in a five-agent AI team.",
+    "User Stories & Acceptance Criteria": "Learned at WAFA Telecom, gathering department requirements from software vendors and receiving the delivered project.",
+    "PRD / Functional Specifications": "Written at WAFA Telecom and Cogent Softech, for WAFA requirements work and DIVPOS / KarazPOS.",
+    "LLD / HLD": "Learned at WAFA Telecom, on the self-service kiosk project.",
+    "Requirements Gathering & Elicitation": "Practised at WAFA Telecom, and in current private work on the repair-shop project.",
+    "Workflow & Gap Analysis": "Learned at WAFA Telecom, where every gap was followed by a change request, so avoiding gaps was part of the negotiation.",
+    "RCA": "Learned on a private-school project, tracing why an event or error occurred in a system built by a single developer over a year.",
+    "Stakeholder Communication": "Practised everywhere: Damascus Governorate, WAFA Telecom, and freelance work.",
+    "UAT Coordination": "Learned receiving a telecom project from a vendor on his own responsibility, and delivering a SaaS repair-shop project in the US.",
+    "Agile & Scrum": "Practised at WAFA Telecom, with the team at Damascus Governorate, and with an AI-agents team on private projects.",
+    "Jira": "Familiar only — none of the teams he worked with needed it seriously.",
+    "SQL Server / T-SQL (Expert)": "Learned at Damascus Governorate, on complex projects built around the database.",
+    "Data Warehousing": "Early-phase work on Project 66, at Damascus Governorate, and for the WAFA Telecom BI pipeline.",
+    "ETL Architecture (SSIS)": "Early-phase sample work at WAFA Telecom, on the BI pipeline.",
+    "Elasticsearch": "Early-phase work at Cogent Softech, on DIVPOS semantic search; familiar.",
+    "Oracle Expert (4 years)": "Four years of Oracle DBA work at OTI-DAWOD and Damascus Governorate.",
+    "Data Modeling": "Learned at Damascus Governorate and on Project 66, with private study and early-phase WAFA Telecom BI work.",
+    "Vector Databases": "Learned through project study for RAG and semantic search.",
+    "RAG & Agentic AI": "Learned from certified courses, including IBM Agentic AI, and in practice on VocabMaster.",
+    "LangGraph & LangChain": "Learned from the same courses, and in practice on VocabMaster.",
+    "Python (Advanced)": "Used throughout his career, from university to the present.",
+    "React & TypeScript": "Learned building freelance projects; good knowledge is mandatory for any client project, even when code is AI-written.",
+    "Flutter": "Learned on private projects: Backup POS, Sheikh Al Jabal, and the clinic management system.",
+    "Git": "Used throughout all projects and GitHub work.",
+    "CI/CD": "Used throughout all projects and deployment work.",
+    "ERP Business (Mid-High Expertise)": "Learned at WAFA Telecom and Damascus Governorate, within OTI-DAWOD work.",
+    "E-commerce (Strong Understanding)": "Learned from his private project, Sheikh Al Jabal.",
+    "Telecom Domain (Good Knowledge)": "Learned at WAFA Telecom.",
+    "Financial Knowledge (Accessible)": "Learned from his own study at Souccar, applying ERPNext and replacing Al-Amin accounting.",
+    "SaaS (Strong Experience)": "Learned from DIVPOS at Cogent, the clinic system, VocabMaster, and ORC at Souccar.",
+    "LMS & Online Teaching (Good Experience)": "Learned from his SVU Master's and VocabMaster work.",
+    "Government Domain (Expert)": "Learned at Damascus Governorate, on legacy reverse-engineering and migration.",
+    "POS (High Expertise)": "Learned at Cogent Softech, on DIVPOS / KarazPOS.",
+    "Food & Restaurant (Good Knowledge)": "Learned at Cogent Softech, on DIVPOS / KarazPOS."
+};
+
 const SkillsMatrix = () => {
+    // Accordion: only one note open at a time; click again to close.
+    const [openSkill, setOpenSkill] = useState(null);
+    const toggleSkill = (skill) => setOpenSkill(openSkill === skill ? null : skill);
+
     return (
         <section id="skills" className="py-24 md:py-40 px-6 md:px-12 bg-[#FAFAFA] relative">
             <div className="container max-w-7xl mx-auto">
@@ -123,12 +168,24 @@ const SkillsMatrix = () => {
                                                 hidden: { opacity: 0, y: 10, filter: "blur(5px)" },
                                                 visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5 } }
                                             }}
-                                            className="flex items-center gap-4 group/item"
+                                            className="group/item"
                                         >
-                                            <span className="w-1.5 h-1.5 rounded-full bg-gray-200 group-hover/item:bg-gray-900 transition-colors duration-300" />
-                                            <span className="text-sm md:text-base font-medium text-gray-500 group-hover/item:text-gray-900 transition-colors duration-300 tracking-wide">
-                                                {skill}
-                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSkill(skill)}
+                                                aria-expanded={openSkill === skill}
+                                                className="flex items-center gap-4 w-full text-left cursor-pointer"
+                                            >
+                                                <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-gray-200 group-hover/item:bg-gray-900 transition-colors duration-300" />
+                                                <span className="text-sm md:text-base font-medium text-gray-500 group-hover/item:text-gray-900 transition-colors duration-300 tracking-wide">
+                                                    {skill}
+                                                </span>
+                                            </button>
+                                            {openSkill === skill && (
+                                                <p className="text-xs md:text-sm text-gray-400 leading-relaxed pl-6 pt-2 pr-2">
+                                                    {skillNotes[skill]}
+                                                </p>
+                                            )}
                                         </motion.li>
                                     ))}
                                 </motion.ul>
