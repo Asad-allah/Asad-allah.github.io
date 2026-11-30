@@ -108,7 +108,7 @@ const Hero = () => {
                 </motion.p>
                 {[
                     "The *bridge* between your needs and the *complexity_of_code*.",
-                    "I lead system builds with teams of any size, or solo on individual projects.",
+                    "I *lead_system_builds* with teams of any size, or solo on individual projects.",
                     "Whatever you need, your project is a story we tell together.",
                 ].map((line, i) => (
                     <StaticLine
@@ -173,17 +173,19 @@ export default Hero;
 const StaticLine = ({ content, className }) => (
     <p className={className}>
         {content.split(" ").map((word, i) => {
-            const isHighlight = word.startsWith("*") && word.endsWith("*");
-            const cleanWord = word.replace(/\*/g, "").replace(/_/g, " ");
-            if (isHighlight) {
+            const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
+            if (m) {
                 return (
-                    <span key={i} className="relative inline-block font-serif italic font-bold text-black px-1">
-                        <span className="relative z-10">{cleanWord}</span>
-                        <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm -z-0 origin-left" />
+                    <span key={i} className="whitespace-nowrap">
+                        <span className="relative inline-block font-serif italic font-bold text-black px-1">
+                            <span className="relative z-10">{m[1].replace(/_/g, "\u00a0")}</span>
+                            <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm -z-0 origin-left" />
+                        </span>
+                        {m[2]}
                     </span>
                 );
             }
-            return <span key={i}>{cleanWord}</span>;
+            return <span key={i}>{word.replace(/_/g, " ")}</span>;
         })}
     </p>
 );
