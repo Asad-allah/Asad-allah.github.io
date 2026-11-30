@@ -13,7 +13,7 @@ const Hero = () => {
     const metaY = useTransform(scrollY, [0, 800], [0, -50]); // Slide up slightly
 
     return (
-        <section className="relative min-h-[110vh] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-12 pb-24 px-6 md:px-12 overflow-hidden">
+        <section className="relative min-h-[110vh] md:min-h-screen w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-12 md:pt-28 pb-24 md:pb-12 px-6 md:px-12 overflow-hidden">
 
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
@@ -35,16 +35,16 @@ const Hero = () => {
 
 
             {/* Massive Typography & IMAGE - CENTERED STACK w/ OVERLAP */}
-            <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-32 md:mt-10">
+            <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-32 md:mt-0 md:grid md:grid-cols-[1.15fr_0.85fr] md:grid-rows-[auto_1fr] md:gap-x-8 md:items-start md:max-w-[1400px] md:mx-auto">
 
                 {/* TEXT GROUP (Background Layer) */}
-                <div className="flex flex-col items-center justify-center z-10 pointer-events-none mix-blend-darken relative">
+                <div className="flex flex-col items-center md:items-start justify-center z-10 pointer-events-none mix-blend-darken relative md:col-start-1 md:row-start-1">
                     <motion.h1
                         style={{ y: yText }}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, ease: "easeOut" }}
-                        className="text-[10vw] md:text-[6vw] font-[800] tracking-[-0.04em] leading-[0.9] text-center text-gray-900 select-none whitespace-nowrap"
+                        className="text-[10vw] md:text-[5.2vw] font-[800] tracking-[-0.04em] leading-[0.9] text-center md:text-left text-gray-900 select-none whitespace-nowrap"
                     >
                         ASSAD ALLAH
                     </motion.h1>
@@ -53,7 +53,7 @@ const Hero = () => {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
-                        className="text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] text-center uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-gray-600 to-gray-300"
+                        className="text-[11vw] md:text-[6vw] font-[800] tracking-[-0.04em] leading-[0.8] text-center md:text-left uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-gray-600 to-gray-300"
                     >
                         ALEBRAHIM
                     </motion.h1>
@@ -65,12 +65,12 @@ const Hero = () => {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 1.2, ease: "easeOut" }}
-                    className="relative w-[85%] md:w-[45%] max-w-[600px] z-20 mt-0 md:-mt-[6vh] overflow-visible" // Mobile: Wider image, less negative margin
+                    className="relative w-[85%] md:w-full max-w-[600px] md:max-w-[460px] z-20 mt-0 overflow-visible md:col-start-2 md:row-start-1 md:row-span-2 md:justify-self-center md:self-start" // Mobile: Wider image, less negative margin
                 >
                     <img
                         src={heroImage}
                         alt="Assad Allah Portraits"
-                        className="w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110"
+                        className="w-full h-auto md:max-h-[72vh] md:w-auto md:mx-auto drop-shadow-2xl grayscale-[5%] contrast-110"
                         style={{
                             // Soft Fade on Bottom AND Sides to prevent "Cut Lines"
                             maskImage: 'radial-gradient(circle at center top, black 70%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)',
@@ -79,15 +79,13 @@ const Hero = () => {
                     />
                 </motion.div>
 
-            </div>
-
             {/* ROLE HEADLINE, VALUE PROP & CTAS */}
-            <div className="relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
+            <div className="relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center md:text-left md:max-w-none md:mx-0 md:mt-8 md:px-0 md:col-start-1 md:row-start-2 md:self-start">
                 <motion.p
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-                    className="text-xl md:text-2xl font-bold tracking-tight text-gray-900 mb-6"
+                    className="text-xl md:text-xl font-bold tracking-tight text-gray-900 mb-4 md:mb-5"
                 >
                     Product Owner <span className="text-gray-400 font-light">&amp;</span> Business Analyst
                 </motion.p>
@@ -98,7 +96,7 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
-                    className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
+                    className="mt-10 md:mt-7 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4"
                 >
                     <a
                         href="#work"
@@ -116,11 +114,12 @@ const Hero = () => {
                     </a>
                 </motion.div>
             </div>
+            </div>
 
             {/* Bottom Scroll Indicator */}
             <motion.div
                 style={{ opacity }}
-                className="flex flex-col items-center gap-2 z-30 mt-24"
+                className="flex flex-col items-center gap-2 z-30 mt-24 md:mt-6"
             >
                 <div className="w-[1px] h-12 bg-gradient-to-b from-gray-200 to-black/50" />
                 <span className="text-[10px] uppercase tracking-widest text-gray-400">Scroll</span>
@@ -140,11 +139,11 @@ const ScrollRevealText = ({ content }) => {
     // Track scroll progress RELATIVE to this element
     const { scrollYProgress } = useScroll({
         target: containerRef,
-        offset: ["start 0.9", "end 0.6"] // Start animating when top of text hits 90% of viewport height
+        offset: ["start 0.75", "end 0.35"] // Start animating when top of text hits 90% of viewport height
     });
 
     return (
-        <p ref={containerRef} className="text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-400 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans">
+        <p ref={containerRef} className="text-[5vw] md:text-[clamp(1.25rem,1.9vw,1.75rem)] font-light leading-[1.5] text-gray-400 flex flex-wrap justify-center md:justify-start gap-x-[0.35em] gap-y-[0.1em] font-sans">
             {words.map((word, i) => {
                 // Map the 0-1 scroll progress to a specific range for each word
                 // Each word animates over a small chunk of the scroll
@@ -152,11 +151,11 @@ const ScrollRevealText = ({ content }) => {
                 const start = i * step;
                 const end = start + (step * 2); // Overlap slightly for smoothness
 
-                const opacity = useTransform(scrollYProgress, [start, end], [0, 1]);
-                const y = useTransform(scrollYProgress, [start, end], [20, 0]);
+                const opacity = useTransform(scrollYProgress, [start, end], [0.55, 1]);
+                const y = useTransform(scrollYProgress, [start, end], [8, 0]);
 
                 // Color transition from gray to black
-                const color = useTransform(scrollYProgress, [start, end], ["#9CA3AF", "#111827"]);
+                const color = useTransform(scrollYProgress, [start, end], ["#6B7280", "#111827"]);
 
                 const isHighlight = word.startsWith("*") && word.endsWith("*");
                 const cleanWord = word.replace(/\*/g, "").replace(/_/g, " ");
