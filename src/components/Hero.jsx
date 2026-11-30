@@ -191,7 +191,7 @@ const StaticLine = ({ content, className }) => {
     const ref = useRef(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.6"] });
     const words = content.split(" ");
-    const step = 1 / words.length;
+    const step = 1 / (words.length + 1); // last word finishes exactly at progress 1
     return (
         <p ref={ref} className={className}>
             {words.map((word, i) => {
@@ -227,7 +227,7 @@ const ScrollRevealText = ({ content, className }) => {
             {words.map((word, i) => {
                 // Map the 0-1 scroll progress to a specific range for each word
                 // Each word animates over a small chunk of the scroll
-                const step = 1 / words.length;
+                const step = 1 / (words.length + 1); // last word finishes exactly at progress 1
                 const start = i * step;
                 const end = start + (step * 2); // Overlap slightly for smoothness
 
