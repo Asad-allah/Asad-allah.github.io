@@ -82,9 +82,9 @@ const ExperienceTimeline = () => {
                         initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
                         whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                         transition={{ duration: 0.8 }}
-                        className="text-2xl md:text-6xl font-bold text-gray-200 mt-4 tracking-tight uppercase"
+                        className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase"
                     >
-                        Professional Journey
+                        <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Professional Journey</span>
                     </motion.h2>
                 </motion.div>
 

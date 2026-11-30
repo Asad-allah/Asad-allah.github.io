@@ -83,8 +83,8 @@ const Education = () => {
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
                             02 / The Foundation
                         </span>
-                        <h2 className="text-2xl md:text-6xl font-bold text-gray-200 mt-4 tracking-tight uppercase">
-                            Academic & Professional
+                        <h2 className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
+                            <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Academic & Professional</span>
                         </h2>
                     </div>
                 </motion.div>
