@@ -96,57 +96,145 @@ const BusinessAnalysis = () => {
         offset: ["start end", "end end"]
     });
 
-    // "GRAVITY WELL" - Unstoppable Momentum Scroll
-    // Once crossing 0.75, the user is pulled to the destination.
-    // DELAYED to give 75% of section for reading documents.
-    // Direction at crossing determines target.
+    // "TIME BARRIER" CROSSING
+    // Once the reader passes the end of the documents, the page carries them to Contact on its own.
+    // About 1.3s, cannot be interrupted, works on phones and desktop. Black closes in gradually,
+    // stars multiply and stretch into lines as speed builds, then everything slows to a soft landing.
+    const lockedRef = useRef(false);
+    const warpRef = useRef(null);
+    const rafRef = useRef(0);
+
+    const unlock = () => {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.documentElement.style.touchAction = '';
+        lockedRef.current = false;
+        setIsLocked(false);
+        const cv = warpRef.current;
+        if (cv) cv.style.visibility = 'hidden';
+    };
+
     const lockAndAnimateTo = (target) => {
+        if (lockedRef.current) return;
+        const targetEl = target === 'contact'
+            ? document.getElementById('contact')
+            : containerRef.current;
+        if (!targetEl) return;
+        lockedRef.current = true;
         setIsLocked(true);
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
-        
-        const targetEl = target === 'contact' 
-            ? document.getElementById('contact')
-            : containerRef.current;
-        
-        if (!targetEl) {
-            setIsLocked(false);
-            document.documentElement.style.overflow = '';
-            document.body.style.overflow = '';
+        document.documentElement.style.touchAction = 'none';
+
+        const y0 = window.scrollY;
+        const y1 = targetEl.getBoundingClientRect().top + window.scrollY;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (target !== 'contact') {
+            // Going back up (desktop only): plain smooth glide.
+            animate(y0, y1, {
+                type: "tween", duration: 1.6, ease: "easeInOut",
+                onUpdate: (v) => window.scrollTo(0, v),
+                onComplete: () => { window.scrollTo(0, y1); unlock(); },
+            });
             return;
         }
-        
-        const targetY = targetEl.getBoundingClientRect().top + window.scrollY;
-        
-        animate(window.scrollY, targetY, {
-            type: "tween",
-            duration: 2.5, // SLOW and smooth
-            ease: "easeInOut",
-            onUpdate: (v) => window.scrollTo(0, v),
-            onComplete: () => {
-                document.documentElement.style.overflow = '';
-                document.body.style.overflow = '';
-                setIsLocked(false);
+        if (reduce) { window.scrollTo(0, y1); unlock(); return; }
+
+        const cv = warpRef.current;
+        const ctx = cv.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = window.innerWidth, H = window.innerHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cv.style.visibility = 'visible';
+
+        // Speed profile: builds up over the first third, then a long gentle slow-down (soft landing).
+        const N = 240, prof = [0];
+        for (let i = 1; i <= N; i++) {
+            const t = i / N;
+            prof.push(prof[i - 1] + Math.pow(t, 1.2) * Math.pow(1 - t, 2.4));
+        }
+        const tot = prof[N];
+        const E = (t) => {
+            const f = Math.min(1, Math.max(0, t)) * N, i = Math.floor(f);
+            if (i >= N) return 1;
+            return (prof[i] + (prof[i + 1] - prof[i]) * (f - i)) / tot;
+        };
+        const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+        const COUNT = 320;
+        const stars = Array.from({ length: COUNT }, (_, i) => ({
+            a: Math.random() * Math.PI * 2,
+            r0: 0.03 + Math.pow(Math.random(), 1.6) * 0.75,
+            f: 0.5 + Math.random(),
+            w: 0.6 + Math.random() * 1.4,
+            on: Math.pow(i / COUNT, 0.8),
+        }));
+        const R = Math.hypot(W, H) / 2;
+        const cx = W / 2, cy = H / 2;
+        const D = 1300;
+        const t0 = performance.now();
+
+        const frame = (now) => {
+            const t = Math.min(1, (now - t0) / D);
+            const e = E(t);
+            // Re-read the target every frame so late layout shifts cannot leave us short of Contact.
+            const yT = targetEl.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo(0, y0 + (yT - y0) * e);
+
+            ctx.clearRect(0, 0, W, H);
+            const dark = smooth(0, 0.38, t) * (1 - smooth(0.8, 1, t));
+            ctx.fillStyle = `rgba(5,5,5,${dark})`;
+            ctx.fillRect(0, 0, W, H);
+
+            const tail = E(t - 0.075);
+            const show = 0.15 + 0.85 * smooth(0, 0.45, t);
+            const speed = Math.min(1, (e - tail) * 7);
+            const fade = 1 - smooth(0.86, 1, t);
+            for (const st of stars) {
+                if (st.on > show) continue;
+                const rHead = st.r0 * R * (1 + 7 * e * st.f);
+                const rTail = st.r0 * R * (1 + 7 * tail * st.f);
+                if (rTail > R * 1.3) continue;
+                const cos = Math.cos(st.a), sin = Math.sin(st.a);
+                const alpha = Math.min(1, 0.35 + speed * 0.9) * fade * Math.min(1, dark * 2.2 + 0.1);
+                ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+                ctx.lineWidth = st.w * (0.8 + speed * 0.9);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx + cos * rTail, cy + sin * rTail);
+                ctx.lineTo(cx + cos * rHead + cos * 0.6, cy + sin * rHead + sin * 0.6);
+                ctx.stroke();
             }
-        });
+            if (t < 1) {
+                rafRef.current = requestAnimationFrame(frame);
+            } else {
+                window.scrollTo(0, targetEl.getBoundingClientRect().top + window.scrollY);
+                unlock();
+            }
+        };
+        rafRef.current = requestAnimationFrame(frame);
     };
 
+    useEffect(() => () => { cancelAnimationFrame(rafRef.current); unlock(); // eslint-disable-line react-hooks/exhaustive-deps
+    }, []);
+
     useMotionValueEvent(scrollYProgress, "change", (latest) => {
-        if (isLocked) return;
-        if (window.innerWidth < 768) return; // never hijack touch scrolling on phones
+        if (lockedRef.current) return;
         const ce = contentEndRef.current;
         const T_DOWN = ce + (0.75 - 0.30) * (1 - ce) / 0.70;
         const T_UP = ce + (0.92 - 0.30) * (1 - ce) / 0.70;
-        
+
         const previous = scrollYProgress.getPrevious();
         if (previous === undefined) return;
-        
-        // Crossing 0.75 DOWNWARD -> Go to Contact (75% reading zone)
+
+        // Crossing downward (phones and desktop): cross the barrier to Contact.
         if (previous < T_DOWN && latest >= T_DOWN) {
             lockAndAnimateTo('contact');
         }
-        // Crossing 0.92 UPWARD -> Go back to Analysis (just a little scroll from footer)
-        if (previous > T_UP && latest <= T_UP) {
+        // Going back up from the footer: desktop only, never hijack touch scrolling upward.
+        if (window.innerWidth >= 768 && previous > T_UP && latest <= T_UP) {
             lockAndAnimateTo('analysis-top');
         }
     });
@@ -270,6 +358,7 @@ const BusinessAnalysis = () => {
                 </div>
             </div>
 
+            <canvas ref={warpRef} aria-hidden="true" className="fixed inset-0 w-screen h-screen pointer-events-none z-[90]" style={{ visibility: 'hidden' }} />
         </motion.section>
     );
 };
