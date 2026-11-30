@@ -47,6 +47,19 @@ const skillCategories = [
             "Git",
             "CI/CD"
         ]
+    },
+    {
+        id: "domains",
+        title: "Domain Expertise",
+        subtitle: "04",
+        skills: [
+            "ERP Business (Mid-High Expertise)",
+            "E-commerce (Strong Understanding)",
+            "Telecom Domain (Good Knowledge)",
+            "Financial Knowledge (Accessible)",
+            "SaaS (Strong Experience)",
+            "LMS & Online Teaching (Good Experience)"
+        ]
     }
 ];
 
@@ -71,7 +84,7 @@ const SkillsMatrix = () => {
                 </motion.div>
 
                 {/* THE EDITORIAL GRID */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-0 border-t border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-0 border-t border-gray-200">
                     {skillCategories.map((cat, i) => (
                         <div key={cat.id} className="relative group md:border-r border-gray-200 last:border-0 pt-12 md:pl-12 md:pr-12 first:pl-0 last:pr-0">
 
