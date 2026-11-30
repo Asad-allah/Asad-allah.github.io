@@ -111,12 +111,12 @@ const Hero = () => {
                     "I lead system builds with teams of any size, or solo on individual projects.",
                     "Whatever you need, your project is a story we tell together.",
                 ].map((line, i) => (
-                    <ScrollRevealText
+                    <StaticLine
                         key={i}
                         content={line}
                         className={i === 0
-                            ? "text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-400 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"
-                            : "mt-4 md:mt-5 text-[4.2vw] md:text-[1.45vw] font-light leading-[1.6] text-gray-400 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"}
+                            ? "text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"
+                            : "mt-4 md:mt-5 text-[4.2vw] md:text-[1.45vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"}
                     />
                 ))}
                 <motion.div
@@ -169,6 +169,24 @@ const Hero = () => {
 };
 
 export default Hero;
+
+const StaticLine = ({ content, className }) => (
+    <p className={className}>
+        {content.split(" ").map((word, i) => {
+            const isHighlight = word.startsWith("*") && word.endsWith("*");
+            const cleanWord = word.replace(/\*/g, "").replace(/_/g, " ");
+            if (isHighlight) {
+                return (
+                    <span key={i} className="relative inline-block font-serif italic font-bold text-black px-1">
+                        <span className="relative z-10">{cleanWord}</span>
+                        <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm -z-0 origin-left" />
+                    </span>
+                );
+            }
+            return <span key={i}>{cleanWord}</span>;
+        })}
+    </p>
+);
 
 const ScrollRevealText = ({ content, className }) => {
     // Split by space to get words
