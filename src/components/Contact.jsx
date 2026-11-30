@@ -30,15 +30,15 @@ const socialLinks = [
 
 const Contact = () => {
     return (
-        <section id="contact" className="py-24 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
+        <section id="contact" className="py-14 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
             <div className="container max-w-7xl mx-auto relative z-10">
                 {/* HEADLINE */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-32 border-b border-white/20 pb-8">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-32 border-b border-white/20 pb-8">
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-500 uppercase tracking-[0.3em] mb-4 block">
                             07 / Contact
                         </span>
-                        <h2 className="text-6xl md:text-8xl font-serif italic tracking-tighter leading-[0.8]">
+                        <h2 className="text-5xl md:text-8xl font-serif italic tracking-tighter leading-[0.8]">
                             Start the <br />
                             <span className="font-sans font-bold not-italic text-white">Dialogue.</span>
                         </h2>
@@ -57,7 +57,7 @@ const Contact = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
-                            className="group relative flex items-center justify-between py-12 border-b border-white/20 hover:bg-white transition-colors duration-500 px-4 -mx-4 cursor-pointer"
+                            className="group relative flex items-center justify-between py-6 md:py-12 border-b border-white/20 hover:bg-white transition-colors duration-500 px-4 -mx-4 cursor-pointer"
                         >
                             {/* TEXT CONTENT */}
                             <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-12 relative z-10">
@@ -70,7 +70,7 @@ const Contact = () => {
                             </div>
 
                             {/* ARROW ICON */}
-                            <div className="relative z-10 p-4 border rounded-full border-white/20 text-white group-hover:border-black group-hover:text-black group-hover:rotate-45 transition-all duration-500">
+                            <div className="relative z-10 p-3 md:p-4 shrink-0 ml-3 border rounded-full border-white/20 text-white group-hover:border-black group-hover:text-black group-hover:rotate-45 transition-all duration-500">
                                 <ArrowUpRight size={24} />
                             </div>
                         </motion.a>
@@ -78,7 +78,7 @@ const Contact = () => {
                 </div>
 
                 {/* FOOTER */}
-                <div className="mt-40 pt-8 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-600 uppercase tracking-widest">
+                <div className="mt-12 md:mt-40 pt-8 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-600 uppercase tracking-widest">
                     <p>© 2026 Assad Allah Alebrahim</p>
                     <p>Designed in Damascus</p>
                 </div>

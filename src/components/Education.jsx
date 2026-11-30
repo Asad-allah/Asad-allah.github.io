@@ -70,14 +70,14 @@ const Education = () => {
     const [selectedCert, setSelectedCert] = useState(null);
 
     return (
-        <section id="education" className="py-20 md:py-32 px-6 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-hidden relative">
+        <section id="education" className="py-14 md:py-32 px-6 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-hidden relative">
             <div className="container max-w-7xl mx-auto">
                 {/* Header - Matches Experience & Skills */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="mb-24 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-200 pb-8"
+                    className="mb-12 md:mb-24 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-200 pb-8"
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
@@ -89,11 +89,11 @@ const Education = () => {
                     </div>
                 </motion.div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-32">
 
                     {/* LEFT COLUMN: ACADEMIC */}
-                    <div className="space-y-16">
-                        <h3 className="text-2xl font-serif italic text-gray-400 mb-8 border-b border-gray-100 pb-2 inline-block">
+                    <div className="space-y-8 md:space-y-16">
+                        <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-8 border-b border-gray-100 pb-2 inline-block">
                             Degrees
                         </h3>
 
@@ -105,18 +105,18 @@ const Education = () => {
                             transition={{ duration: 0.8 }}
                             className="group"
                         >
-                            <div className="flex items-start gap-4 mb-4">
-                                <div className="p-3 bg-gray-100 rounded-full text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
+                            <div className="flex items-start gap-3 md:gap-4 mb-2 md:mb-4">
+                                <div className="p-3 bg-gray-100 text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
                                     <GraduationCap size={24} strokeWidth={1.5} />
                                 </div>
                                 <div className="flex-1">
-                                    <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono rounded-full mb-3">
+                                    <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
                                         2023 — Present
                                     </span>
-                                    <h4 className="text-xl md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-blue-600 transition-colors">
+                                    <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
                                         Master in Web Science
                                     </h4>
-                                    <p className="text-lg text-gray-500 font-medium">
+                                    <p className="text-base md:text-lg text-gray-500 font-medium">
                                         Syrian Virtual University
                                     </p>
                                     <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
@@ -134,18 +134,18 @@ const Education = () => {
                             transition={{ duration: 0.8, delay: 0.2 }}
                             className="group"
                         >
-                            <div className="flex items-start gap-4 mb-4">
-                                <div className="p-3 bg-gray-100 rounded-full text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
+                            <div className="flex items-start gap-3 md:gap-4 mb-2 md:mb-4">
+                                <div className="p-3 bg-gray-100 text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
                                     <GraduationCap size={24} strokeWidth={1.5} />
                                 </div>
                                 <div className="flex-1">
-                                    <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono rounded-full mb-3">
+                                    <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
                                         2016 — 2022
                                     </span>
-                                    <h4 className="text-xl md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-blue-600 transition-colors">
+                                    <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
                                         Bachelor of Information Technology Engineering
                                     </h4>
-                                    <p className="text-lg text-gray-500 font-medium">
+                                    <p className="text-base md:text-lg text-gray-500 font-medium">
                                         AI Specialist
                                     </p>
                                     <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
@@ -158,10 +158,10 @@ const Education = () => {
 
                     {/* RIGHT COLUMN: CERTIFICATIONS */}
                     <div>
-                        <h3 className="text-2xl font-serif italic text-gray-400 mb-12 border-b border-gray-100 pb-2 inline-block">
+                        <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-12 border-b border-gray-100 pb-2 inline-block">
                             Certifications
                         </h3>
-                        <div className="space-y-6">
+                        <div className="space-y-1 md:space-y-6">
                             {certifications.map((cert, index) => (
                                 <CertCard
                                     key={index}
@@ -190,11 +190,11 @@ const Education = () => {
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 0.9, y: 20 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-lg overflow-hidden max-w-4xl w-full shadow-2xl relative"
+                            className="bg-white overflow-hidden max-w-4xl w-full shadow-2xl relative"
                         >
                             <button
                                 onClick={() => setSelectedCert(null)}
-                                className="absolute top-4 right-4 p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors z-10"
+                                className="absolute top-4 right-4 p-2 bg-gray-100 hover:bg-gray-200 transition-colors z-10"
                             >
                                 <X size={20} className="text-gray-600" />
                             </button>
@@ -214,7 +214,7 @@ const Education = () => {
                                                 View Document <ExternalLink size={16} />
                                             </button>
                                         ) : (
-                                            <p className="text-gray-500 font-mono text-sm uppercase tracking-widest border border-dashed border-gray-400 p-4 rounded">
+                                            <p className="text-gray-500 font-mono text-sm uppercase tracking-widest border border-dashed border-gray-400 p-4">
                                                 [ Verification Pending ]<br />
                                                 {selectedCert.title}
                                             </p>
@@ -226,7 +226,7 @@ const Education = () => {
 
                                 {/* Details Panel */}
                                 <div className="w-full md:w-1/3 p-8 flex flex-col justify-center bg-white border-l border-gray-100">
-                                    <span className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-4">
+                                    <span className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-4 bg-yellow-300 px-2 py-0.5 self-start">
                                         Issued By
                                     </span>
                                     <h3 className="text-2xl font-bold text-gray-900 mb-2">
@@ -248,7 +248,7 @@ const Education = () => {
                                             href={selectedCert.link}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-blue-600 transition-colors"
+                                            className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-gray-900 transition-colors"
                                         >
                                             Verify Credential <ExternalLink size={14} />
                                         </a>
@@ -266,33 +266,32 @@ const Education = () => {
 const CertCard = ({ cert, index, onClick }) => {
     return (
         <motion.div
-            initial={{ opacity: 0, x: 20, filter: "blur(5px)" }}
-            whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0, x: 12 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 * index }}
+            transition={{ duration: 0.4, delay: 0.04 * index }}
             onClick={onClick}
-            className="group flex items-center gap-6 p-4 -mx-4 rounded-xl hover:bg-white hover:shadow-lg hover:shadow-gray-200/50 transition-all duration-300 cursor-pointer border border-transparent hover:border-gray-100 relative"
+            className="group flex items-center gap-3 md:gap-6 py-3 md:p-4 md:-mx-4 md:hover:bg-white transition-colors duration-300 cursor-pointer border border-transparent md:hover:border-gray-900 relative"
         >
             <div className="flex-shrink-0 text-gray-300 group-hover:text-black transition-colors duration-300 relative">
-                <Award size={28} strokeWidth={1.5} />
-                <div className="absolute inset-0 bg-blue-500/20 blur-lg rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <Award size={24} strokeWidth={1.5} />
             </div>
 
             <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-baseline mb-1">
-                    <h4 className="text-lg font-bold text-gray-900 pr-4 group-hover:text-blue-600 transition-colors leading-tight">
+                    <h4 className="text-base md:text-lg font-bold text-gray-900 pr-3 leading-snug">
                         {cert.title}
                     </h4>
                     <span className="text-xs font-mono text-gray-400 flex-shrink-0">
                         {cert.date}
                     </span>
                 </div>
-                <p className="text-sm font-serif italic text-gray-500 group-hover:text-gray-700">
+                <p className="text-sm font-serif italic text-gray-500">
                     {cert.issuer}
                 </p>
             </div>
 
-            <div className="opacity-0 group-hover:opacity-100 transition-opacity -mr-2">
+            <div className="hidden md:block opacity-0 group-hover:opacity-100 transition-opacity -mr-2">
                 <ZoomIn size={16} className="text-gray-400" />
             </div>
         </motion.div>

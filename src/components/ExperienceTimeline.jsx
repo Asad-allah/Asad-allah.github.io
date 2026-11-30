@@ -66,14 +66,14 @@ const ExperienceTimeline = () => {
     const scaleY = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
     return (
-        <section id="experience" ref={containerRef} className="py-24 md:py-40 bg-[#FAFAFA] relative overflow-hidden">
+        <section id="experience" ref={containerRef} className="py-14 md:py-40 bg-[#FAFAFA] relative overflow-hidden">
             <div className="container max-w-7xl mx-auto px-6 relative">
 
                 {/* HEADER */}
                 <motion.div
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
-                    className="text-center mb-32"
+                    className="text-center mb-12 md:mb-32"
                 >
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
                         01 / The Path
@@ -97,7 +97,7 @@ const ExperienceTimeline = () => {
                 </div>
 
                 {/* ITEMS */}
-                <div className="space-y-32">
+                <div className="space-y-10 md:space-y-32">
                     {sortedExperiences.map((item, index) => {
                         const isEven = index % 2 === 0;
                         return (
@@ -125,20 +125,20 @@ const TimelineCard = ({ item, isEven }) => {
                 whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                 viewport={{ margin: "-25% 0px -25% 0px", once: false }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className={`flex-1 ${isEven ? "md:text-left" : "md:text-right"} pl-12 md:pl-0`}
+                className={`flex-1 ${isEven ? "md:text-left" : "md:text-right"} pl-9 md:pl-0`}
             >
-                <div className="mb-4">
-                    <span className="text-xs md:text-sm font-mono font-bold text-gray-500 uppercase tracking-widest bg-gray-50 px-3 py-1 rounded-full">
+                <div className="mb-2 md:mb-4">
+                    <span className="text-xs md:text-sm font-mono font-bold text-gray-500 uppercase tracking-widest bg-gray-50 px-2 md:px-3 py-1">
                         {item.period}
                     </span>
                 </div>
                 <h3 className="text-xl md:text-5xl font-serif font-medium text-gray-900 mb-2 md:mb-3 italic leading-tight">
                     {item.role}
                 </h3>
-                <h4 className="text-sm md:text-base text-gray-400 font-mono font-bold uppercase tracking-widest mb-6">
+                <h4 className="text-sm md:text-base text-gray-400 font-mono font-bold uppercase tracking-widest mb-3 md:mb-6">
                     {item.company}
                 </h4>
-                <p className="text-gray-600 font-medium leading-relaxed text-lg max-w-lg ml-auto mr-auto md:mr-0 md:ml-0">
+                <p className="text-gray-600 font-medium leading-relaxed text-base md:text-lg max-w-lg ml-auto mr-auto md:mr-0 md:ml-0">
                     {item.details}
                 </p>
             </motion.div>

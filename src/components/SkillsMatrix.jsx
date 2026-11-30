@@ -113,7 +113,7 @@ const SkillsMatrix = () => {
     const toggleSkill = (skill) => setOpenSkill(openSkill === skill ? null : skill);
 
     return (
-        <section id="skills" className="py-24 md:py-40 px-6 md:px-12 bg-[#FAFAFA] relative">
+        <section id="skills" className="py-14 md:py-40 px-6 md:px-12 bg-[#FAFAFA] relative">
             <div className="container max-w-7xl mx-auto">
 
                 {/* MAGAZINE HEADER */}
@@ -121,7 +121,7 @@ const SkillsMatrix = () => {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="mb-24 text-left"
+                    className="mb-8 md:mb-24 text-left"
                 >
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-6">
                         03 / Core Skills
@@ -132,9 +132,9 @@ const SkillsMatrix = () => {
                 </motion.div>
 
                 {/* THE EDITORIAL GRID */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-0 border-t border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 md:gap-0 border-t border-gray-200">
                     {skillCategories.map((cat, i) => (
-                        <div key={cat.id} className="relative group md:border-r border-gray-200 last:border-0 pt-12 md:pl-12 md:pr-12 first:pl-0 last:pr-0">
+                        <div key={cat.id} className="relative group md:border-r border-gray-200 last:border-0 pt-8 pb-6 md:pb-0 border-b border-gray-200 md:border-b-0 md:pt-12 md:pl-12 md:pr-12 first:pl-0 last:pr-0">
 
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
@@ -143,8 +143,8 @@ const SkillsMatrix = () => {
                                 transition={{ delay: i * 0.2, duration: 0.8 }}
                             >
                                 {/* Category Header */}
-                                <div className="flex items-baseline justify-between mb-10">
-                                    <h3 className="text-2xl font-serif text-gray-900 italic">
+                                <div className="flex items-baseline justify-between mb-4 md:mb-10">
+                                    <h3 className="text-xl md:text-2xl font-serif text-gray-900 italic">
                                         {cat.title}
                                     </h3>
                                     <span className="font-mono text-xs text-gray-400">
@@ -153,7 +153,7 @@ const SkillsMatrix = () => {
                                 </div>
 
                                 <motion.ul
-                                    className="space-y-4"
+                                    className="space-y-3 md:space-y-4"
                                     initial="hidden"
                                     whileInView="visible"
                                     viewport={{ once: true, margin: "-10%" }}
@@ -165,8 +165,8 @@ const SkillsMatrix = () => {
                                         <motion.li
                                             key={idx}
                                             variants={{
-                                                hidden: { opacity: 0, y: 10, filter: "blur(5px)" },
-                                                visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5 } }
+                                                hidden: { opacity: 0, y: 6 },
+                                                visible: { opacity: 1, y: 0, transition: { duration: 0.3 } }
                                             }}
                                             className="group/item"
                                         >
@@ -174,7 +174,7 @@ const SkillsMatrix = () => {
                                                 type="button"
                                                 onClick={() => toggleSkill(skill)}
                                                 aria-expanded={openSkill === skill}
-                                                className="flex items-center gap-4 w-full text-left cursor-pointer"
+                                                className="flex items-center gap-3 md:gap-4 w-full text-left cursor-pointer"
                                             >
                                                 <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-gray-200 group-hover/item:bg-gray-900 transition-colors duration-300" />
                                                 <span className="text-sm md:text-base font-medium text-gray-500 group-hover/item:text-gray-900 transition-colors duration-300 tracking-wide">
