@@ -4,6 +4,18 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 // Corrected Order: Newest to Oldest in source, reversed for display
 const experiences = [
     {
+        period: "2026 — Present",
+        role: "Software Sales Specialist",
+        company: "Souccar (souccar.com)",
+        details: "Discovery meetings with B2B prospects to map business needs to software capabilities, and structured feedback to technical teams to inform product improvements."
+    },
+    {
+        period: "Aug 2026 — Nov 2026",
+        role: "Software and AI Intern",
+        company: "Robotat (robotat.com)",
+        details: "Member of the first release team of NeonRadar, an open-source investigation tool built on Neo4j."
+    },
+    {
         period: "Oct 2025 — Present",
         role: "Full Stack AI Engineer & Architect",
         company: "Independent Consultant",
