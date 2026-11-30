@@ -30,7 +30,7 @@ const socialLinks = [
 
 const Contact = () => {
     return (
-        <section id="contact" className="py-14 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
+        <section id="contact" className="py-10 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
             <div className="container max-w-7xl mx-auto relative z-10">
                 {/* HEADLINE */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-32 border-b border-white/20 pb-8">

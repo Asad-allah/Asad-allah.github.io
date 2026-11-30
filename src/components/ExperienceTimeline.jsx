@@ -66,7 +66,7 @@ const ExperienceTimeline = () => {
     const scaleY = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
     return (
-        <section id="experience" ref={containerRef} className="py-14 md:py-40 bg-[#FAFAFA] relative overflow-hidden">
+        <section id="experience" ref={containerRef} className="py-10 md:py-40 bg-[#FAFAFA] relative overflow-hidden">
             <div className="container max-w-7xl mx-auto px-6 relative">
 
                 {/* HEADER */}
@@ -82,7 +82,7 @@ const ExperienceTimeline = () => {
                         initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
                         whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                         transition={{ duration: 0.8 }}
-                        className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase"
+                        className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase"
                     >
                         <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Professional Journey</span>
                     </motion.h2>
@@ -138,7 +138,7 @@ const TimelineCard = ({ item, isEven }) => {
                 <h4 className="text-sm md:text-base text-gray-400 font-mono font-bold uppercase tracking-widest mb-3 md:mb-6">
                     {item.company}
                 </h4>
-                <p className="text-gray-600 font-medium leading-relaxed text-base md:text-lg max-w-lg ml-auto mr-auto md:mr-0 md:ml-0">
+                <p className="text-gray-600 font-medium leading-relaxed text-[15px] md:text-lg max-w-lg ml-auto mr-auto md:mr-0 md:ml-0">
                     {item.details}
                 </p>
             </motion.div>

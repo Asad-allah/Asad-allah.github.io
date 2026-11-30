@@ -8,7 +8,7 @@ export default {
     theme: {
         container: {
             center: true,
-            padding: "2rem",
+            padding: { DEFAULT: "0rem", md: "2rem" }, // phones: no extra side gutter, sections own their px-4
             screens: {
                 "2xl": "1400px",
             },

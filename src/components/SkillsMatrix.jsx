@@ -1,3 +1,4 @@
+import SwipeRow from "./SwipeRow";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
@@ -113,7 +114,7 @@ const SkillsMatrix = () => {
     const toggleSkill = (skill) => setOpenSkill(openSkill === skill ? null : skill);
 
     return (
-        <section id="skills" className="py-14 md:py-40 px-6 md:px-12 bg-[#FAFAFA] relative">
+        <section id="skills" className="py-10 md:py-40 px-4 md:px-12 bg-[#FAFAFA] relative">
             <div className="container max-w-7xl mx-auto">
 
                 {/* MAGAZINE HEADER */}
@@ -126,15 +127,15 @@ const SkillsMatrix = () => {
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-6">
                         03 / Core Skills
                     </span>
-                    <h2 className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
+                    <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
                         <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Core Skills</span>
                     </h2>
                 </motion.div>
 
                 {/* THE EDITORIAL GRID */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 md:gap-0 border-t border-gray-200">
+                <SwipeRow className="md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-0 border-t border-gray-200">
                     {skillCategories.map((cat, i) => (
-                        <div key={cat.id} className="relative group md:border-r border-gray-200 last:border-0 pt-8 pb-6 md:pb-0 border-b border-gray-200 md:border-b-0 md:pt-12 md:pl-12 md:pr-12 first:pl-0 last:pr-0">
+                        <div key={cat.id} className={`relative group border-gray-200 pt-6 md:pt-12 ${i === skillCategories.length - 1 ? "" : "md:border-r"} ${i === 0 ? "md:pl-0" : "md:pl-12"} ${i === skillCategories.length - 1 ? "md:pr-0" : "md:pr-12"}`}>
 
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
@@ -177,7 +178,7 @@ const SkillsMatrix = () => {
                                                 className="flex items-center gap-3 md:gap-4 w-full text-left cursor-pointer"
                                             >
                                                 <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-gray-200 group-hover/item:bg-gray-900 transition-colors duration-300" />
-                                                <span className="text-sm md:text-base font-medium text-gray-500 group-hover/item:text-gray-900 transition-colors duration-300 tracking-wide">
+                                                <span className="text-[13px] md:text-base font-medium text-gray-500 group-hover/item:text-gray-900 transition-colors duration-300 tracking-wide">
                                                     {skill}
                                                 </span>
                                             </button>
@@ -192,10 +193,10 @@ const SkillsMatrix = () => {
                             </motion.div>
                         </div>
                     ))}
-                </div>
+                </SwipeRow>
 
                 {/* Bottom Line */}
-                <div className="w-full h-px bg-gray-200 mt-12 block md:hidden" />
+                <div className="w-full h-px bg-gray-200 mt-6 block md:hidden" />
             </div>
         </section>
     );

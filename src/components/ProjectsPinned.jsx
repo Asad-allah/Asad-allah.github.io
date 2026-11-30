@@ -1,3 +1,5 @@
+import SwipeRow from "./SwipeRow";
+
 import { useRef } from "react";
 import { motion as Motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -313,8 +315,7 @@ const ProjectsPinned = () => {
   return (
     <section 
       ref={containerRef} 
-      id="work"
-      className="relative bg-[#FAFAFA]"
+      className="relative bg-[#FAFAFA] hidden md:block"
       style={{ height: `${works.length * SCROLL_PER_PROJECT * 100}vh` }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center will-change-transform">
@@ -364,4 +365,51 @@ const ProjectsPinned = () => {
   );
 };
 
-export default ProjectsPinned;
+/**
+ * PHONES: the three works as a swipe row instead of a tall pinned scroll.
+ */
+const MobileWorks = () => (
+  <section className="md:hidden bg-[#FAFAFA] px-4 py-12">
+    <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-5">
+      04 / Selected Works
+    </span>
+    <SwipeRow peek labels={works.map((w) => w.name)}>
+      {works.map((work) => (
+        <article key={work.id} className="bg-white border border-gray-200 relative">
+          <div className="p-2 bg-gray-50">
+            <img src={work.image} alt={work.name} className="w-full aspect-[16/9] object-cover" />
+          </div>
+          <div className="p-4 relative">
+            <div className="absolute top-2 right-4 text-[4.5rem] font-bold text-gray-100 select-none leading-none -z-0">{work.id}</div>
+            <div className="relative">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="w-1.5 h-1.5 bg-yellow-300" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-gray-500">{work.cat} — {work.year}</span>
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight leading-tight">{work.name}</h3>
+              <p className="text-sm text-gray-600 leading-relaxed mb-3">{work.desc}</p>
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {work.tags.map((tag) => (
+                  <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold uppercase tracking-wide">{tag}</span>
+                ))}
+              </div>
+              <a href={work.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3">
+                <span className="w-9 h-9 bg-gray-900 text-white flex items-center justify-center"><ArrowUpRight className="w-4 h-4" /></span>
+                <span className="font-bold text-xs uppercase tracking-widest text-gray-900">View Case Study</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </SwipeRow>
+  </section>
+);
+
+const ProjectsPinnedWrapper = () => (
+  <div id="work">
+    <MobileWorks />
+    <ProjectsPinned />
+  </div>
+);
+
+export default ProjectsPinnedWrapper;

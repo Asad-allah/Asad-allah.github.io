@@ -1,3 +1,4 @@
+import SwipeRow from "./SwipeRow";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Target, UserRound, Search, Route, TrendingUp, FileText } from "lucide-react";
@@ -580,21 +581,38 @@ const CaseStudy = () => {
         setOpenId((current) => (current === id ? null : id));
     };
 
+    const emptySlot = (
+        <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.15, duration: 0.5 }}
+                        className="hidden md:flex border-2 border-dashed border-gray-200 p-6 md:p-8 flex-col items-start justify-center min-h-[240px]"
+                    >
+                        <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-3">
+                            More to come
+                        </span>
+                        <span className="text-2xl md:text-3xl font-serif italic text-gray-300 leading-tight">
+                            A fourth case study will take this place.
+                        </span>
+                    </motion.div>
+    );
+
     return (
-        <section id="case-studies" className="py-20 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
+        <section id="case-studies" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
             <div className="container max-w-7xl mx-auto">
                 {/* Section heading — same style as Experience, Education & Skills */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="mb-16 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-200 pb-8"
+                    className="mb-12 md:mb-16 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-200 pb-8"
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
                             05 / Case Studies
                         </span>
-                        <h2 className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
+                        <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
                             <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">Case Studies</span>
                         </h2>
                     </div>
@@ -604,14 +622,14 @@ const CaseStudy = () => {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="text-lg text-gray-500 leading-relaxed max-w-3xl -mt-8 mb-12"
+                    className="text-[15px] md:text-lg text-gray-500 leading-relaxed max-w-3xl -mt-8 mb-6 md:mb-12"
                 >
                     Three projects, three problems I had to think through before building. Click a case to read how I worked
                     through it.
                 </motion.p>
 
                 {/* 2 x 2 grid: 3 cases + 1 empty slot for a future case */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <SwipeRow peek disabled={!!openId} className="md:grid md:grid-cols-2 md:gap-6" labels={cases.map((c) => c.label)} desktopExtra={emptySlot}>
                     {cases.map((caseItem, index) => {
                         const isOpen = openId === caseItem.id;
                         return (
@@ -621,7 +639,7 @@ const CaseStudy = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.05, duration: 0.5 }}
-                                className={`group relative bg-white border overflow-clip transition-colors duration-500 ${isOpen ? "md:col-span-2 border-gray-300" : "border-gray-100 hover:border-gray-300"}`}
+                                className={`group relative bg-white border overflow-clip transition-colors duration-500 ${openId && !isOpen ? "hidden md:block" : ""} ${isOpen ? "md:col-span-2 border-gray-300" : "border-gray-100 hover:border-gray-300"}`}
                             >
                                 {/* Accent line, same as the Blueprint cards */}
                                 <div className={`absolute top-0 left-0 w-full h-[2px] bg-black origin-left transition-transform duration-500 ${isOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
@@ -691,22 +709,7 @@ const CaseStudy = () => {
                         );
                     })}
 
-                    {/* Empty slot — room for a future fourth case */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.15, duration: 0.5 }}
-                        className="border-2 border-dashed border-gray-200 p-6 md:p-8 flex flex-col items-start justify-center min-h-[240px]"
-                    >
-                        <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-3">
-                            More to come
-                        </span>
-                        <span className="text-2xl md:text-3xl font-serif italic text-gray-300 leading-tight">
-                            A fourth case study will take this place.
-                        </span>
-                    </motion.div>
-                </div>
+                </SwipeRow>
             </div>
         </section>
     );

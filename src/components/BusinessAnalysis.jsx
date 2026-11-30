@@ -1,3 +1,4 @@
+import SwipeRow from "./SwipeRow";
 import { useRef, useState, useEffect } from "react";
 import { useScroll, useTransform, useMotionValueEvent, motion, animate } from "framer-motion";
 import { FileText, FileJson, Workflow, GitMerge, FileSpreadsheet, Database, Download, Eye, ArrowUpRight } from "lucide-react";
@@ -78,7 +79,8 @@ const BusinessAnalysis = () => {
             // Every dark/gray/fade/portal effect and the auto-scroll start only after this point.
             const h = el.offsetHeight;
             const runway = parseFloat(getComputedStyle(el).paddingBottom) || 0;
-            const v = Math.min(0.9, Math.max(0.3, (h - runway) / h));
+            // Effects start once the last card row has fully scrolled past the top of the screen.
+            const v = Math.min(0.9, Math.max(0.3, (h - runway + window.innerHeight) / h));
             contentEndRef.current = v;
             setContentEnd(v);
         };
@@ -179,7 +181,7 @@ const BusinessAnalysis = () => {
             id="analysis" 
             ref={containerRef} 
             style={{ backgroundColor, color: textColor }}
-            className="relative w-full border-t border-gray-100 pb-[100vh] md:pb-[150vh] px-6 md:px-12" // EXTENDED RUNWAY (Physical Space)
+            className="relative w-full border-t border-gray-100 pb-[130vh] md:pb-[180vh] px-4 md:px-12" // EXTENDED RUNWAY (Physical Space)
         >
             {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             {/* Reveal stars earlier (0.40) to fill the empty space with life */ }
@@ -215,18 +217,18 @@ const BusinessAnalysis = () => {
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
                             06 / The Blueprint
                         </span>
-                        <h2 className="text-2xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-normal xl:whitespace-nowrap">
+                        <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-normal xl:whitespace-nowrap">
                             <span className="bg-yellow-300 px-3 py-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">System Analysis &amp; Documentation</span>
                         </h2>
                     </div>
                 </motion.div>
 
                 {/* PRO GRID */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <SwipeRow peek className="md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
                     {documents.map((doc, index) => (
                         <DocumentCard key={index} doc={doc} index={index} />
                     ))}
-                </div>
+                </SwipeRow>
             </motion.div>
 
              {/* 
