@@ -425,6 +425,8 @@ const ExpandedCase = ({ caseId, caseLabel, sections }) => {
         setMinutes(Math.max(1, Math.round(words / 200)));
     }, []);
 
+    const chipsRef = useRef(null);
+
     useEffect(() => {
         const update = () => {
             const root = rootRef.current;
@@ -449,6 +451,13 @@ const ExpandedCase = ({ caseId, caseLabel, sections }) => {
         };
     }, [caseId, sections]);
 
+    useEffect(() => {
+        const box = chipsRef.current;
+        const chip = box && box.children[active];
+        if (!chip) return;
+        box.scrollTo({ left: chip.offsetLeft - 20, behavior: "smooth" });
+    }, [active]);
+
     const goTo = useCallback(
         (i) => {
             const el = document.getElementById(`${caseId}-section-${i}`);
@@ -458,10 +467,10 @@ const ExpandedCase = ({ caseId, caseLabel, sections }) => {
     );
 
     return (
-        <div ref={rootRef} className="px-6 md:px-10 pb-8 md:pb-14">
+        <div ref={rootRef} className="px-5 md:px-10 pb-8 md:pb-14">
             {/* Mobile: sticky chip bar with progress */}
-            <div className="md:hidden sticky top-0 z-30 -mx-6 px-6 bg-white/95 backdrop-blur border-y border-gray-200">
-                <div className="flex gap-2 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="md:hidden sticky top-0 z-30 -mx-5 px-5 bg-white/95 backdrop-blur border-y border-gray-200">
+                <div ref={chipsRef} className="flex gap-2 overflow-x-auto py-3 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]">
                     {sections.map((section, i) => (
                         <button
                             key={section.label}
@@ -540,7 +549,7 @@ const ExpandedCase = ({ caseId, caseLabel, sections }) => {
                             />
                             <span
                                 aria-hidden="true"
-                                className="pointer-events-none select-none absolute right-0 top-6 md:top-8 font-serif italic text-7xl md:text-8xl leading-none text-gray-100"
+                                className="hidden md:block pointer-events-none select-none absolute right-0 top-6 md:top-8 font-serif italic text-7xl md:text-8xl leading-none text-gray-100"
                             >
                                 {String(i + 1).padStart(2, "0")}
                             </span>
@@ -572,7 +581,7 @@ const CaseStudy = () => {
     };
 
     return (
-        <section id="case-studies" className="py-20 md:py-32 px-6 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
+        <section id="case-studies" className="py-20 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
             <div className="container max-w-7xl mx-auto">
                 {/* Section heading — same style as Experience, Education & Skills */}
                 <motion.div
