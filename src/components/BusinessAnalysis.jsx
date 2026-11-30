@@ -153,7 +153,7 @@ const BusinessAnalysis = () => {
             id="analysis" 
             ref={containerRef} 
             style={{ backgroundColor, color: textColor }}
-            className="relative w-full border-t border-gray-100 pb-[150vh]" // EXTENDED RUNWAY (Physical Space)
+            className="relative w-full border-t border-gray-100 pb-[150vh] px-6 md:px-12" // EXTENDED RUNWAY (Physical Space)
         >
             {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             {/* Reveal stars earlier (0.40) to fill the empty space with life */ }
@@ -176,7 +176,7 @@ const BusinessAnalysis = () => {
                     // VISUAL DEPRIVATION: Color drains out (Grayscale) as soon as we enter the void.
                     filter: useTransform(scrollYProgress, [0.40, 0.70, 0.90], ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
                 }}
-                className="container max-w-7xl mx-auto relative z-10 py-32 px-6 md:px-12"
+                className="container max-w-7xl mx-auto relative z-10 py-32"
             >
                 {/* HEADLINE */}
                 <motion.div
