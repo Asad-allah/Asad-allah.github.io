@@ -92,11 +92,11 @@ const contactOptions = [
   {
     id: "01",
     title: "Call",
-    value: "+961 76 876 530",
+    value: "+963 992 397 741",
     subtitle: "Direct Line",
     desc: "A dedicated encrypted line for immediate communication.",
     action: "WhatsApp",
-    link: "https://wa.me/96176876530",
+    link: "https://wa.me/963992397741",
     shape: "signal",
     hoverColor: "#67E8F9", // Cyan-300
     icon: <Smartphone className="w-8 h-8 md:w-10 md:h-10 text-white stroke-[1.5]" />

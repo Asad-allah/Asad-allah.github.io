@@ -4,8 +4,8 @@ import { ArrowUpRight, Mail, Phone, Facebook, Linkedin, Twitter } from "lucide-r
 const socialLinks = [
     {
         name: "WhatsApp",
-        value: "+961 76876530",
-        href: "https://wa.me/96176876530",
+        value: "+963 992397741",
+        href: "https://wa.me/963992397741",
         icon: <Phone className="w-6 h-6" />
     },
     {
@@ -36,7 +36,7 @@ const Contact = () => {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-32 border-b border-white/20 pb-8">
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-500 uppercase tracking-[0.3em] mb-4 block">
-                            05 / Contact
+                            07 / Contact
                         </span>
                         <h2 className="text-6xl md:text-8xl font-serif italic tracking-tighter leading-[0.8]">
                             Start the <br />
