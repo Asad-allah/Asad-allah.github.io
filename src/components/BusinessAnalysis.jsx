@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useScroll, useTransform, useMotionValueEvent, motion, animate } from "framer-motion";
 import { FileText, FileJson, Workflow, GitMerge, FileSpreadsheet, Database, Download, Eye, ArrowUpRight } from "lucide-react";
 
@@ -66,6 +66,23 @@ const BusinessAnalysis = () => {
     // Scroll Logic for Portal
     const containerRef = useRef(null);
     const [isLocked, setIsLocked] = useState(false);
+    // Phones: the cards stack tall, so the "content ends" point is much later than on desktop (0.30).
+    // Remap every scroll keyframe so the fade/gray/portal effects start only after the last card.
+    const [contentEnd, setContentEnd] = useState(0.30);
+    useEffect(() => {
+        const measure = () => {
+            const el = containerRef.current;
+            if (!el) return;
+            if (window.innerWidth >= 768) { setContentEnd(0.30); return; }
+            const h = el.offsetHeight;
+            setContentEnd(Math.min(0.9, Math.max(0.3, (h - window.innerHeight) / h)));
+        };
+        measure();
+        window.addEventListener("resize", measure);
+        const t = setTimeout(measure, 1500);
+        return () => { window.removeEventListener("resize", measure); clearTimeout(t); };
+    }, []);
+    const R = (arr) => arr.map((x) => (x < 0.30 ? x : contentEnd + ((x - 0.30) * (1 - contentEnd)) / 0.70));
     
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -109,6 +126,7 @@ const BusinessAnalysis = () => {
 
     useMotionValueEvent(scrollYProgress, "change", (latest) => {
         if (isLocked) return;
+        if (window.innerWidth < 768) return; // never hijack touch scrolling on phones
         
         const previous = scrollYProgress.getPrevious();
         if (previous === undefined) return;
@@ -125,39 +143,39 @@ const BusinessAnalysis = () => {
 
     // "INSTANT SNAP" PHYSICS (Non-Linear)
     // Scale: Slow start -> EXPLOSIVE finish (Exponential)
-    const scale = useTransform(scrollYProgress, [0.85, 0.95, 1], [1, 5, 300]);
+    const scale = useTransform(scrollYProgress, R([0.85, 0.95, 1]), [1, 5, 300]);
     
     // Inverse Scale: Inner content shrinks to match
-    const inverseScale = useTransform(scrollYProgress, [0.85, 0.95, 1], [1, 0.2, 0.003]);
+    const inverseScale = useTransform(scrollYProgress, R([0.85, 0.95, 1]), [1, 0.2, 0.003]);
     
     // Opacity: Appears when glide begins
-    const opacity = useTransform(scrollYProgress, [0.85, 0.90], [0, 1]);
+    const opacity = useTransform(scrollYProgress, R([0.85, 0.90]), [0, 1]);
     
     // Label: Disappears instantly
-    const labelOpacity = useTransform(scrollYProgress, [0.85, 0.88], [1, 0]);
+    const labelOpacity = useTransform(scrollYProgress, R([0.85, 0.88]), [1, 0]);
 
     // "DAY TO NIGHT" TWILIGHT GRADIENT (Organic & Bidirectional)
     // Shifted MUCH EARLIER to eliminate "White Void".
     // 0.30 (End of content) -> 0.50 (Grey) -> 0.70 (Blue Hour) -> 0.90 (Void)
     const backgroundColor = useTransform(
         scrollYProgress, 
-        [0.30, 0.50, 0.70, 0.90], 
+        R([0.30, 0.50, 0.70, 0.90]), 
         ["#FAFAFA", "#E5E7EB", "#1e1b4b", "#050505"] // White -> Grey -> Midnight Blue -> Total Black
     );
     
     // Text needs to flip to white SOONER so it's readable against the Blue/Black sky.
-    const textColor = useTransform(scrollYProgress, [0.60, 0.75], ["#111827", "#ffffff"]);
+    const textColor = useTransform(scrollYProgress, R([0.60, 0.75]), ["#111827", "#ffffff"]);
 
     return (
         <motion.section 
             id="analysis" 
             ref={containerRef} 
             style={{ backgroundColor, color: textColor }}
-            className="relative w-full border-t border-gray-100 pb-[150vh] px-6 md:px-12" // EXTENDED RUNWAY (Physical Space)
+            className="relative w-full border-t border-gray-100 pb-[100vh] md:pb-[150vh] px-6 md:px-12" // EXTENDED RUNWAY (Physical Space)
         >
             {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             {/* Reveal stars earlier (0.40) to fill the empty space with life */ }
-            <motion.div style={{ opacity: useTransform(scrollYProgress, [0.40, 0.60], [0, 1]) }} className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
+            <motion.div style={{ opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [0, 1]) }} className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
                  <PortalBackground />
             </motion.div>
 
@@ -171,10 +189,10 @@ const BusinessAnalysis = () => {
             */}
             <motion.div 
                 style={{ 
-                    scale: useTransform(scrollYProgress, [0.85, 1], [1, 0.8]), // Subtle shrink at end
-                    opacity: useTransform(scrollYProgress, [0.70, 0.90], [1, 0]), // Fade out earlier
+                    scale: useTransform(scrollYProgress, R([0.85, 1]), [1, 0.8]), // Subtle shrink at end
+                    opacity: useTransform(scrollYProgress, R([0.70, 0.90]), [1, 0]), // Fade out earlier
                     // VISUAL DEPRIVATION: Color drains out (Grayscale) as soon as we enter the void.
-                    filter: useTransform(scrollYProgress, [0.40, 0.70, 0.90], ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
+                    filter: useTransform(scrollYProgress, R([0.40, 0.70, 0.90]), ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
                 }}
                 className="container max-w-7xl mx-auto relative z-10 py-32"
             >
@@ -213,7 +231,7 @@ const BusinessAnalysis = () => {
                      
                      {/* SHOCKWAVE RING (Pulses out) */}
                      <motion.div 
-                        style={{ scale: useTransform(scrollYProgress, [0.96, 1], [0.5, 3]), opacity: useTransform(scrollYProgress, [0.96, 1], [1, 0]) }}
+                        style={{ scale: useTransform(scrollYProgress, R([0.96, 1]), [0.5, 3]), opacity: useTransform(scrollYProgress, R([0.96, 1]), [1, 0]) }}
                         className="absolute w-[200px] h-[200px] border border-white/20 rounded-full z-10"
                      />
 
