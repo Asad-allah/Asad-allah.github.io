@@ -145,7 +145,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         setActive(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / w))));
         // Quiet depth cue: the panel you are leaving or approaching fades and settles back slightly.
         for (const child of el.children) {
-            const d = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - 16 - el.scrollLeft) / (w || 1));
+            const d = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - el.scrollLeft) / (w || 1));
             child.style.opacity = String(1 - 0.5 * d);
             child.style.transform = `scale(${1 - 0.03 * d})`;
         }
@@ -154,7 +154,8 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
     onScrollRef.current = onScroll;
 
     // ---- pinned mode: scroll progress -> eased sideways position ----
-    const leftOf = (i) => { const el = ref.current; return el.children[i].offsetLeft - el.offsetLeft - 16; };
+    const off = (c) => (peek ? Math.max(16, (ref.current.clientWidth - c.offsetWidth) / 2) : 16);
+    const leftOf = (i) => { const el = ref.current; return Math.max(0, el.children[i].offsetLeft - el.offsetLeft - off(el.children[i])); };
     const maxLeft = () => { const el = ref.current; return el.scrollWidth - el.clientWidth; };
     const posToLeft = (pos) => {
         const n = items.length;
@@ -179,7 +180,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
             S.cur = Math.abs(d) < 0.5 ? S.target : S.cur + Math.sign(d) * step;
             el.scrollLeft = S.cur; S.last = el.scrollLeft; if (el.scrollTop) el.scrollTop = 0;
             for (const child of el.children) {
-                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - 16 - S.cur) / w);
+                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - S.cur) / w);
                 child.style.opacity = String(1 - 0.85 * dd);
                 child.style.transform = `scale(${1 - 0.03 * dd})`;
             }
@@ -209,7 +210,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         const stepW = () => (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
         const fade = (cur, w) => {
             for (const child of el.children) {
-                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - 16 - cur) / w);
+                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - cur) / w);
                 child.style.opacity = String(1 - 0.85 * dd);
                 child.style.transform = `scale(${1 - 0.03 * dd})`;
             }
@@ -259,7 +260,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
     const goTo = (i) => {
         const el = ref.current;
         if (!el || !el.children[i]) return;
-        el.scrollTo({ left: el.children[i].offsetLeft - el.offsetLeft - 16, behavior: "smooth" });
+        el.scrollTo({ left: Math.max(0, el.children[i].offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - el.children[i].offsetWidth) / 2) : 16)), behavior: "smooth" });
     };
 
     const base = disabled
@@ -274,7 +275,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
                 {items.map((child, i) => (
                     <div
                         key={child.key ?? i}
-                        className={disabled ? "md:contents" : `${pinned ? "" : "snap-start snap-always"} shrink-0 origin-top will-change-transform ${peek ? "w-[90%]" : "w-full"} md:w-auto md:shrink md:contents`}
+                        className={disabled ? "md:contents" : `${pinned ? "" : peek ? "snap-center snap-always" : "snap-start snap-always"} ${peek && i === 0 ? "ml-[5%] md:ml-0" : ""} ${peek && i === items.length - 1 ? "mr-[5%] md:mr-0" : ""} shrink-0 origin-top will-change-transform ${peek ? "w-[90%]" : "w-full"} md:w-auto md:shrink md:contents`}
                     >
                         {child}
                     </div>
