@@ -53,7 +53,7 @@ const StickyNav = () => {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 1, duration: 0.8 }}
-            className="fixed left-6 md:left-12 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col gap-6 text-xs font-mono tracking-widest uppercase text-gray-400 mix-blend-difference"
+            className="fixed left-6 md:left-12 top-1/2 -translate-y-1/2 z-50 hidden min-[1700px]:flex flex-col gap-6 text-xs font-mono tracking-widest uppercase text-gray-400 mix-blend-difference"
         >
             {/* PROGRESS LINE */}
             <div className="absolute left-[-24px] top-0 bottom-0 w-[2px] bg-gray-200/20">

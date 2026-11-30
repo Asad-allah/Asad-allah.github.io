@@ -326,7 +326,7 @@ const ProjectsPinned = () => {
           <div className="container max-w-7xl mx-auto">
            <div className="flex justify-between items-start">
              <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
-                03 / Selected Works
+                04 / Selected Works
              </span>
              <div className="flex gap-2">
               {works.map((_, i) => (

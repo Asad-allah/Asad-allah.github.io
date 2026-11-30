@@ -65,7 +65,7 @@ const Hero = () => {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 1.2, ease: "easeOut" }}
-                    className="relative w-[85%] md:w-[45%] max-w-[600px] z-20 -mt-[12vh] md:-mt-[18vh] overflow-visible" // Mobile: Wider image, less negative margin
+                    className="relative w-[85%] md:w-[45%] max-w-[600px] z-20 mt-0 md:-mt-[6vh] overflow-visible" // Mobile: Wider image, less negative margin
                 >
                     <img
                         src={heroImage}
