@@ -15,7 +15,7 @@ const works = [
     desc: "AI language-learning platform with spaced repetition and live video classrooms. Scoped and built end to end with Django, React, Flutter, and LangGraph.",
     link: "https://github.com/Asad-allah/vocab-web",
     color: "#FDE047", 
-    image: "/images/vocab_showcase.png",
+    image: `${import.meta.env.BASE_URL}images/vocab_showcase.png`,
     year: "2024",
     tags: ["Python", "LangChain", "RAG", "React"],
     shapes: ["torus-knot", "sphere-grid", "helix"]
@@ -27,7 +27,7 @@ const works = [
     desc: "Retail operations suite: offline-capable POS for store staff, a real-time admin dashboard, and a customer app with semantic product search. Built with Flutter and Supabase.",
     link: "",
     color: "#3B82F6", 
-    image: "/images/tstore_showcase.png",
+    image: `${import.meta.env.BASE_URL}images/tstore_showcase.png`,
     year: "2024",
     tags: ["Flutter", "Dart", "Clean Arch"],
     shapes: ["pyramid-cluster", "cube-outline", "ring"]
@@ -39,7 +39,7 @@ const works = [
     desc: "Offline-first POS that keeps retail selling during network outages, so business continues when the connection drops.",
     link: "https://github.com/Asad-allah/Backup_POS",
     color: "#F97316", 
-    image: "/images/backup_pos_showcase.png",
+    image: `${import.meta.env.BASE_URL}images/backup_pos_showcase.png`,
     year: "2023",
     tags: ["Dart", "Flutter", "Offline-First"],
     shapes: ["dodecahedron", "cylinder-slice", "wave"]

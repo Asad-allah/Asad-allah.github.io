@@ -1,6 +1,12 @@
 import { Children, createContext, useContext, useRef, useState, useCallback, useEffect, useMemo } from "react";
 
 const PinCtx = createContext(null);
+// Right-to-left tracks: the browser counts scrollLeft backwards (0 at the right end, then negative).
+// These helpers give every position in "distance from the start edge", the same in both directions.
+const isRtl = (el) => getComputedStyle(el).direction === "rtl";
+const getSL = (el) => (isRtl(el) ? -el.scrollLeft : el.scrollLeft);
+const setSL = (el, v) => { el.scrollLeft = isRtl(el) ? -v : v; };
+const lpos = (el, c) => (isRtl(el) ? el.clientWidth - (c.offsetLeft - el.offsetLeft) - c.offsetWidth : c.offsetLeft - el.offsetLeft);
 const MAX_ZOOM = 1.32; // pinned screens grow (text and width) to fill the phone, never past this
 const HOLD_START_VH = 18; // the first item rests pinned for a moment before the carousel moves
 const HOLD_END_VH = 55; // the last item stays pinned so it can be read before the page continues
@@ -96,7 +102,7 @@ export const PinScope = ({ steps = 2, disabled = false, className = "", children
         };
         const paint = (sc, h, avail) => {
             const off = Math.max(0, (host.clientHeight - h * sc) / 2);
-            box.style.transformOrigin = "top left";
+            box.style.transformOrigin = getComputedStyle(box).direction === "rtl" ? "top right" : "top left";
             box.style.transform = `translateY(${off}px)${sc !== 1 ? ` scale(${sc})` : ""}`;
         };
         const apply = () => {
@@ -192,10 +198,10 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         const el = ref.current;
         if (!el || !el.firstElementChild) return;
         const w = el.firstElementChild.getBoundingClientRect().width + 16;
-        setActive(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / w))));
+        setActive(Math.max(0, Math.min(items.length - 1, Math.round(getSL(el) / w))));
         // Quiet depth cue: the panel you are leaving or approaching fades and settles back slightly.
         for (const child of el.children) {
-            const d = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - el.scrollLeft) / (w || 1));
+            const d = Math.min(1, Math.abs(lpos(el, child) - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - getSL(el)) / (w || 1));
             child.style.opacity = String(1 - 0.5 * d);
             child.style.transform = `scale(${1 - 0.03 * d})`;
         }
@@ -205,7 +211,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
 
     // ---- pinned mode: scroll progress -> eased sideways position ----
     const off = (c) => (peek ? Math.max(16, (ref.current.clientWidth - c.offsetWidth) / 2) : 16);
-    const leftOf = (i) => { const el = ref.current; return Math.max(0, el.children[i].offsetLeft - el.offsetLeft - off(el.children[i])); };
+    const leftOf = (i) => { const el = ref.current; return Math.max(0, lpos(el, el.children[i]) - off(el.children[i])); };
     const maxLeft = () => { const el = ref.current; return el.scrollWidth - el.clientWidth; };
     const posToLeft = (pos) => {
         const n = items.length;
@@ -222,15 +228,15 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
             if (!el) return;
             const dt = Math.min(0.05, ((now || performance.now()) - (S.t || (now || performance.now()) - 16)) / 1000);
             S.t = now || performance.now();
-            if (S.drag) { S.cur = el.scrollLeft; S.last = el.scrollLeft; S.raf = requestAnimationFrame(paint); return; }
+            if (S.drag) { S.cur = getSL(el); S.last = getSL(el); S.raf = requestAnimationFrame(paint); return; }
             const w = (el.firstElementChild.getBoundingClientRect().width + 16) || 1;
             const d = S.target - S.cur;
             // eased follow, capped to about 2.4 panels per second so a fast fling never blinks past panels
             const step = Math.min(Math.abs(d) * (1 - Math.exp(-dt * 9)), w * 2.4 * dt);
             S.cur = Math.abs(d) < 0.5 ? S.target : S.cur + Math.sign(d) * step;
-            el.scrollLeft = S.cur; S.last = el.scrollLeft; if (el.scrollTop) el.scrollTop = 0;
+            setSL(el, S.cur); S.last = getSL(el); if (el.scrollTop) el.scrollTop = 0;
             for (const child of el.children) {
-                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - S.cur) / w);
+                const dd = Math.min(1, Math.abs(lpos(el, child) - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - S.cur) / w);
                 child.style.opacity = String(1 - 0.85 * dd);
                 child.style.transform = `scale(${1 - 0.03 * dd})`;
             }
@@ -257,17 +263,17 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
         const el = ref.current;
         if (!pinned || !el) return undefined;
         const n = items.length, S = st.current;
-        const stepW = () => (el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
+        const stepW = () => Math.abs(el.children[1].offsetLeft - el.children[0].offsetLeft) || 1;
         const fade = (cur, w) => {
             for (const child of el.children) {
-                const dd = Math.min(1, Math.abs(child.offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - cur) / w);
+                const dd = Math.min(1, Math.abs(lpos(el, child) - (peek ? Math.max(16, (el.clientWidth - child.offsetWidth) / 2) : 16) - cur) / w);
                 child.style.opacity = String(1 - 0.85 * dd);
                 child.style.transform = `scale(${1 - 0.03 * dd})`;
             }
         };
         const start = (e) => {
             const t = e.touches[0];
-            S.tx = t.clientX; S.ty = t.clientY; S.axis = 0; S.base = el.scrollLeft; S.cur = el.scrollLeft;
+            S.tx = t.clientX; S.ty = t.clientY; S.axis = 0; S.base = getSL(el); S.cur = getSL(el); S.dir = isRtl(el) ? -1 : 1;
             S.vx = 0; S.lt = performance.now(); S.lx = t.clientX;
         };
         const move = (e) => {
@@ -284,8 +290,8 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
             const inst = (t.clientX - S.lx) / Math.max(1, now - S.lt);
             S.vx = S.vx * 0.6 + inst * 0.4; S.lt = now; S.lx = t.clientX;
             const w = stepW();
-            S.cur = Math.max(0, Math.min(maxLeft(), S.base - dx));
-            el.scrollLeft = S.cur; S.last = el.scrollLeft;
+            S.cur = Math.max(0, Math.min(maxLeft(), S.base - dx * S.dir));
+            setSL(el, S.cur); S.last = getSL(el);
             fade(S.cur, w);
             setActive(Math.max(0, Math.min(n - 1, Math.round(S.cur / w))));
             const pos = S.cur / w, k = Math.min(Math.floor(pos), n - 2);
@@ -296,7 +302,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
             S.axis = 0; S.drag = 0;
             const w = stepW();
             let idx = Math.round(S.cur / w);
-            if (Math.abs(S.vx) > 0.35) idx = S.startIdx + (S.vx < 0 ? 1 : -1);
+            if (Math.abs(S.vx) > 0.35) idx = S.startIdx + (S.vx * S.dir < 0 ? 1 : -1);
             idx = Math.max(0, Math.min(n - 1, Math.max(S.startIdx - 1, Math.min(S.startIdx + 1, idx))));
             pin.scrollToProgress(idx / (n - 1));
         };
@@ -310,7 +316,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
     const goTo = (i) => {
         const el = ref.current;
         if (!el || !el.children[i]) return;
-        el.scrollTo({ left: Math.max(0, el.children[i].offsetLeft - el.offsetLeft - (peek ? Math.max(16, (el.clientWidth - el.children[i].offsetWidth) / 2) : 16)), behavior: "smooth" });
+        { const v = Math.max(0, lpos(el, el.children[i]) - (peek ? Math.max(16, (el.clientWidth - el.children[i].offsetWidth) / 2) : 16)); el.scrollTo({ left: isRtl(el) ? -v : v, behavior: "smooth" }); }
     };
 
     const base = disabled
@@ -345,7 +351,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
                         />
                     ))}
                     <span className="ml-2 text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-gray-500">
-                        {String(active + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}{labels[active] ? ` · ${labels[active]}` : ""}
+                        <bdi dir="ltr">{String(active + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</bdi>{labels[active] ? ` · ${labels[active]}` : ""}
                     </span>
                 </div>
             )}

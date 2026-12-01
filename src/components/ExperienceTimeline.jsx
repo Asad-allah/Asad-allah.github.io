@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { useT } from "@/i18n/Localized";
 
 // Corrected Order: Newest to Oldest in source, reversed for display
 const experiences = [
@@ -54,9 +55,10 @@ const experiences = [
 ];
 
 // Sort: Oldest to Newest
-const sortedExperiences = [...experiences].reverse();
+const sortedExperiences = experiences.map((e, i) => ({ ...e, i })).reverse();
 
 const ExperienceTimeline = () => {
+    const { t, isAr } = useT("experience");
     const containerRef = useRef(null);
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -76,7 +78,7 @@ const ExperienceTimeline = () => {
                     className="text-center mb-12 md:mb-32"
                 >
                     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
-                        01 / The Path
+                        {isAr ? t("experience.label") : "01 / The Path"}
                     </span>
                     <motion.h2
                         initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
@@ -84,12 +86,12 @@ const ExperienceTimeline = () => {
                         transition={{ duration: 0.8 }}
                         className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase"
                     >
-                        Professional Journey
+                        {isAr ? t("experience.title") : "Professional Journey"}
                     </motion.h2>
                 </motion.div>
 
                 {/* MAIN SPINE */}
-                <div className="absolute left-[5px] md:left-1/2 top-24 md:top-40 bottom-24 md:bottom-40 w-[1px] bg-gray-200 -translate-x-1/2">
+                <div className="absolute left-[5px] rtl:left-auto rtl:right-[5px] md:left-1/2 md:rtl:left-1/2 md:rtl:right-auto top-24 md:top-40 bottom-24 md:bottom-40 w-[1px] bg-gray-200 -translate-x-1/2 rtl:translate-x-1/2 md:rtl:-translate-x-1/2">
                     <motion.div
                         style={{ scaleY, originY: 0 }}
                         className="w-full h-full bg-gray-900"
@@ -105,6 +107,8 @@ const ExperienceTimeline = () => {
                                 key={index}
                                 item={item}
                                 isEven={isEven}
+                                t={t}
+                                isAr={isAr}
                             />
                         );
                     })}
@@ -115,21 +119,24 @@ const ExperienceTimeline = () => {
     );
 };
 
-const TimelineCard = ({ item, isEven }) => {
+const TimelineCard = ({ item, isEven, t, isAr }) => {
+    const dir = isAr ? -1 : 1;
+    const period = isAr ? t(`experience.items.${item.i}.period`) : item.period;
+    const details = isAr ? t(`experience.items.${item.i}.details`) : item.details;
     return (
         <div className={`flex flex-col md:flex-row items-center gap-12 md:gap-24 relative ${isEven ? "md:flex-row-reverse" : ""}`}>
 
             {/* CONTENT */}
             <motion.div
-                initial={{ opacity: 0.2, x: isEven ? 50 : -50, filter: "blur(8px)" }}
+                initial={{ opacity: 0.2, x: (isEven ? 50 : -50) * dir, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                 viewport={{ margin: "-25% 0px -25% 0px", once: false }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className={`flex-1 ${isEven ? "md:text-left" : "md:text-right"} pl-5 md:pl-0`}
+                className={`flex-1 ${isEven ? "md:text-left md:rtl:text-right" : "md:text-right md:rtl:text-right"} pl-5 rtl:pl-0 rtl:pr-5 md:pl-0 md:rtl:pr-0`}
             >
                 <div className="mb-2 md:mb-4">
                     <span className="text-xs md:text-sm font-mono font-bold text-gray-500 uppercase tracking-widest bg-gray-50 px-2 md:px-3 py-1">
-                        {item.period}
+                        {isAr ? period.split(" — ").map((x, k) => (<React.Fragment key={k}>{k > 0 && " — "}<bdi>{x}</bdi></React.Fragment>)) : period}
                     </span>
                 </div>
                 <h3 className="text-xl md:text-5xl font-serif font-medium text-gray-900 mb-2 md:mb-3 italic leading-tight">
@@ -139,12 +146,12 @@ const TimelineCard = ({ item, isEven }) => {
                     {item.company}
                 </h4>
                 <p className="text-gray-600 font-medium leading-relaxed text-[15px] md:text-lg max-w-lg ml-auto mr-auto md:mr-0 md:ml-0">
-                    {item.details}
+                    {details}
                 </p>
             </motion.div>
 
             {/* NODE */}
-            <div className="absolute left-[5px] md:left-1/2 -translate-x-1/2 w-2.5 h-2.5 md:w-4 md:h-4 md:rounded-full bg-white border-2 md:border-4 border-gray-900 z-10" />
+            <div className="absolute left-[5px] rtl:left-auto rtl:right-[5px] md:left-1/2 md:rtl:left-1/2 md:rtl:right-auto -translate-x-1/2 rtl:translate-x-1/2 md:rtl:-translate-x-1/2 w-2.5 h-2.5 md:w-4 md:h-4 md:rounded-full bg-white border-2 md:border-4 border-gray-900 z-10" />
 
             {/* SPACER */}
             <div className="flex-1 hidden md:block" />

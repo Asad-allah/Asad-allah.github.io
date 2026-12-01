@@ -1,17 +1,19 @@
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useState, useEffect } from "react";
+import { useT } from "@/i18n/Localized";
 
 const navItems = [
-    { id: "hero", label: "Intro", href: "#" },
-    { id: "experience", label: "Timeline", href: "#experience" },
-    { id: "education", label: "Academic", href: "#education" },
-    { id: "skills", label: "Skills", href: "#skills" },
-    { id: "work", label: "Work", href: "#work" },
-    { id: "case-studies", label: "Case Studies", href: "#case-studies" },
-    { id: "contact", label: "Contact", href: "#contact" },
+    { id: "hero", label: "Intro", labelKey: "nav.intro", href: "#" },
+    { id: "experience", label: "Timeline", labelKey: "nav.timeline", href: "#experience" },
+    { id: "education", label: "Academic", labelKey: "nav.academic", href: "#education" },
+    { id: "skills", label: "Skills", labelKey: "nav.skills", href: "#skills" },
+    { id: "work", label: "Work", labelKey: "nav.work", href: "#work" },
+    { id: "case-studies", label: "Case Studies", labelKey: "nav.caseStudies", href: "#case-studies" },
+    { id: "contact", label: "Contact", labelKey: "nav.contact", href: "#contact" },
 ];
 
 const StickyNav = () => {
+    const { t } = useT("nav");
     const [activeSection, setActiveSection] = useState("hero");
 
     // Scroll progress bar
@@ -78,7 +80,7 @@ const StickyNav = () => {
                             className="w-1.5 h-1.5 bg-yellow-400 rounded-full"
                         />
                     )}
-                    {item.label}
+                    {t(item.labelKey)}
                 </a>
             ))}
 
@@ -89,7 +91,7 @@ const StickyNav = () => {
                 target="_blank"
                 className="font-bold text-white border-b border-white pb-1 hover:text-yellow-400 hover:border-yellow-400 transition-all hover:pb-2"
             >
-                CV Download
+                {t("nav.cv")}
             </a>
         </motion.div>
     );
