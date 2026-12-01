@@ -8,6 +8,9 @@ import ParticleField from "@/components/ui/ParticleField";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import GrainOverlay from "@/components/ui/GrainOverlay";
 import StickyNav from "@/components/ui/StickyNav";
+import LanguageToggle from "@/components/ui/LanguageToggle";
+import Localized from "@/i18n/Localized";
+import DraftBadge from "@/components/ui/DraftBadge";
 
 // Section Components
 import Hero from "@/components/Hero";
@@ -99,19 +102,39 @@ function App() {
         <GrainOverlay />
 
         {/* Navigation */}
-        <StickyNav />
+        <Localized section="nav">
+          <StickyNav />
+        </Localized>
+        <LanguageToggle />
+        <DraftBadge />
 
         {/* Main Content */}
         <main className="min-h-screen bg-transparent text-gray-900 antialiased selection:bg-yellow-300 selection:text-black relative">
           <div className="relative z-10">
-            <Hero />
-            <ExperienceTimeline />
-            <Education />
-            <SkillsMatrix />
-            <ProjectsPinned />
-            <CaseStudy />
-            <BusinessAnalysis />
-            <Contact />
+            <Localized section="hero">
+              <Hero />
+            </Localized>
+            <Localized section="experience">
+              <ExperienceTimeline />
+            </Localized>
+            <Localized section="education">
+              <Education />
+            </Localized>
+            <Localized section="skills">
+              <SkillsMatrix />
+            </Localized>
+            <Localized section="work">
+              <ProjectsPinned />
+            </Localized>
+            <Localized section="caseStudies">
+              <CaseStudy />
+            </Localized>
+            <Localized section="blueprint">
+              <BusinessAnalysis />
+            </Localized>
+            <Localized section="contact">
+              <Contact />
+            </Localized>
           </div>
         </main>
       </div>

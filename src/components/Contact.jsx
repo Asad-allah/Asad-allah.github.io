@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, Mail, Phone, Facebook, Linkedin, Twitter } from "lucide-react";
+import { useT } from "@/i18n/Localized";
 
 const socialLinks = [
     {
@@ -29,6 +30,7 @@ const socialLinks = [
 ];
 
 const Contact = () => {
+    const { t, isAr } = useT("contact");
     return (
         <section id="contact" className="py-10 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
             <div className="container max-w-7xl mx-auto relative z-10">
@@ -36,11 +38,11 @@ const Contact = () => {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-32 border-b border-white/20 pb-8">
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-500 uppercase tracking-[0.3em] mb-4 block">
-                            07 / Contact
+                            {isAr ? t("contact.label") : "07 / Contact"}
                         </span>
                         <h2 className="text-5xl md:text-8xl font-serif italic tracking-tighter leading-[0.8]">
-                            Start the <br />
-                            <span className="font-sans font-bold not-italic text-white">Dialogue.</span>
+                            {isAr ? t("contact.titleA") : "Start the"} <br />
+                            <span className="font-sans font-bold not-italic text-white">{isAr ? t("contact.titleB") : "Dialogue."}</span>
                         </h2>
                     </div>
                 </div>
@@ -64,8 +66,8 @@ const Contact = () => {
                                 <span className="text-xs font-mono text-gray-500 uppercase tracking-widest min-w-[100px] group-hover:text-black transition-colors delay-75">
                                     {link.name}
                                 </span>
-                                <span className="text-sm md:text-5xl font-bold text-gray-300 group-hover:text-black transition-colors duration-300 break-all text-right">
-                                    {link.value}
+                                <span dir="auto" className="text-sm md:text-5xl font-bold text-gray-300 group-hover:text-black transition-colors duration-300 break-all text-right">
+                                    {isAr && link.name === "LinkedIn" ? t("contact.linkedinValue") : link.value}
                                 </span>
                             </div>
 
@@ -79,8 +81,8 @@ const Contact = () => {
 
                 {/* FOOTER */}
                 <div className="mt-12 md:mt-40 pt-8 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-600 uppercase tracking-widest">
-                    <p>© 2026 Assad Allah Alebrahim</p>
-                    <p>Designed in Damascus</p>
+                    <p dir="ltr">© 2026 Assad Allah Alebrahim</p>
+                    <p>{isAr ? t("contact.designedIn") : "Designed in Damascus"}</p>
                 </div>
             </div>
         </section>

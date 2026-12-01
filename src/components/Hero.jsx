@@ -3,8 +3,10 @@ import { useRef } from "react";
 import heroImage from "@/assets/hero_opt.webp";
 import heroShape from "@/assets/hero_v4.png";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
+import { useT } from "@/i18n/Localized";
 
 const Hero = () => {
+    const { t, isAr } = useT("hero");
     const { scrollY } = useScroll();
     const yText = useTransform(scrollY, [0, 500], [0, 150]); // Text moves slower
     const yImage = useTransform(scrollY, [0, 500], [0, 50]);  // Image stays grounded
@@ -24,11 +26,11 @@ const Hero = () => {
                 className="hidden md:flex md:fixed top-12 left-0 right-0 px-6 md:px-12 justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
             >
                 <div>
-                    <p>Damascus, Syria</p>
+                    <p>{t("hero.location")}</p>
                 </div>
-                <div className="text-right">
-                    <p>Product Owner</p>
-                    <p>Business Analyst</p>
+                <div className="text-right rtl:text-left keep-latin">
+                    <p>{t("hero.roleOwner")}</p>
+                    <p>{t("hero.roleAnalyst")}</p>
                 </div>
             </motion.div>
 
@@ -46,16 +48,16 @@ const Hero = () => {
                         transition={{ duration: 1, ease: "easeOut" }}
                         className="text-[10vw] md:text-[6vw] font-[800] tracking-[-0.04em] leading-[0.9] text-center text-gray-900 select-none whitespace-nowrap"
                     >
-                        ASSAD ALLAH
+                        {t("hero.firstName")}
                     </motion.h1>
                     <motion.h1
                         style={{ y: yText }}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
-                        className="text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] text-center uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-gray-600 to-gray-300"
+                        className="text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] text-center uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-600 to-gray-300"
                     >
-                        ALEBRAHIM
+                        {t("hero.lastName")}
                     </motion.h1>
                 </div>
 
@@ -63,7 +65,7 @@ const Hero = () => {
                 <div className="w-full flex flex-col items-center md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-start md:gap-6 lg:gap-10">
                 <div className="hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
                     <p className="text-xl lg:text-2xl font-bold tracking-tight text-gray-900 leading-[1.2]">
-                        Product Owner<br /><span className="text-gray-400 font-light">&amp;</span><br />Business Analyst
+                        {t("hero.roleOwner")}<br /><span className="text-gray-400 font-light">&amp;</span><br />{t("hero.roleAnalyst")}
                     </p>
                 </div>
                 <motion.div
@@ -75,7 +77,7 @@ const Hero = () => {
                 >
                     <img
                         src={heroImage}
-                        alt="Assad Allah Portraits"
+                        alt={t("hero.imageAlt")}
                         className="w-full h-auto md:w-full drop-shadow-2xl grayscale-[5%] contrast-110"
                         style={{
                             // Soft Fade on Bottom AND Sides to prevent "Cut Lines"
@@ -86,10 +88,10 @@ const Hero = () => {
                 </motion.div>
                 <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
                     <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
-                        View My Work <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                        {t("hero.viewWork")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
                     </a>
                     <a href="/Assad_Allah_CV.pdf" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-transparent text-gray-900 text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300">
-                        Download CV <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
+                        {t("hero.downloadCv")} <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
                     </a>
                 </div>
                 </div>
@@ -104,15 +106,11 @@ const Hero = () => {
                     transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
                     className="md:hidden text-xl font-bold tracking-tight text-gray-900 mb-6"
                 >
-                    Product Owner <span className="text-gray-400 font-light">&amp;</span> Business Analyst
+                    {t("hero.roleOwner")} <span className="text-gray-400 font-light">&amp;</span> {t("hero.roleAnalyst")}
                 </motion.p>
-                {[
-                    "The *bridge* between your needs and the *complexity_of_code*.",
-                    "I *lead_system_builds* with teams of any size, or solo on individual projects.",
-                    "Whatever you need, your project is a story we tell together.",
-                ].map((line, i) => (
+                {t("hero.taglineLines").map((line, i) => (
                     <StaticLine
-                        key={i}
+                        key={`${isAr ? "ar" : "en"}-${i}`}
                         content={line}
                         className={i === 0
                             ? "text-[5vw] md:text-[2.2vw] font-light leading-[1.6] text-gray-900 flex flex-wrap justify-center gap-x-[0.35em] gap-y-[0.1em] font-sans"
@@ -127,9 +125,9 @@ const Hero = () => {
                 >
                     <a
                         href="#contact"
-                        className="group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 active:scale-[0.98] transition-all duration-200 w-[263px] md:w-[282px]"
+                        className={`group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 active:scale-[0.98] transition-all duration-200 ${isAr ? "w-[205px] md:w-[220px]" : "w-[263px] md:w-[282px]"}`}
                     >
-                        Book a consultation <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                        {t("hero.bookCta")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
                     </a>
                 </motion.div>
                 <motion.div
@@ -142,7 +140,7 @@ const Hero = () => {
                         href="#work"
                         className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-gray-900 text-white text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300"
                     >
-                        View My Work <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                        {t("hero.viewWork")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
                     </a>
                     <a
                         href="/Assad_Allah_CV.pdf"
@@ -150,7 +148,7 @@ const Hero = () => {
                         rel="noreferrer"
                         className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-transparent text-gray-900 text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
                     >
-                        Download CV <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
+                        {t("hero.downloadCv")} <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
                     </a>
                 </motion.div>
             </div>
@@ -161,7 +159,7 @@ const Hero = () => {
                 className="flex flex-col items-center gap-2 z-30 mt-24"
             >
                 <div className="w-[1px] h-12 bg-gradient-to-b from-gray-200 to-black/50" />
-                <span className="text-[10px] uppercase tracking-widest text-gray-400">Scroll</span>
+                <span className="text-[10px] uppercase tracking-widest text-gray-400">{t("hero.scroll")}</span>
             </motion.div>
 
         </section >
@@ -170,8 +168,6 @@ const Hero = () => {
 
 export default Hero;
 
-// Tagline: each word comes in with the scroll (grey to ink, rises a little), highlights draw in.
-// Same text, sizes and highlights as before; only the scroll link is back. Nothing runs while idle.
 const RevealWord = ({ progress, start, end, highlight, children }) => {
     const opacity = useTransform(progress, [start, end], [0, 1]);
     const y = useTransform(progress, [start, end], [20, 0]);

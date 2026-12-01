@@ -1,7 +1,8 @@
 import SwipeRow, { PinScope } from "./SwipeRow";
 import { motion, AnimatePresence } from "framer-motion";
 import { GraduationCap, Award, ExternalLink, Calendar, X, ZoomIn } from "lucide-react";
-import { useState } from "react";
+import React, { useState } from "react";
+import { useT } from "@/i18n/Localized";
 
 const certifications = [
     {
@@ -69,6 +70,9 @@ const certifications = [
 
 const Education = () => {
     const [selectedCert, setSelectedCert] = useState(null);
+    const { t, isAr } = useT("education");
+    const tx = (k, en) => (isAr ? t(`education.${k}`) : en);
+    const per = (k, en) => (isAr ? t(`education.${k}`).split(" — ").map((x, i) => (<React.Fragment key={i}>{i > 0 && " — "}<bdi>{x}</bdi></React.Fragment>)) : en);
 
     return (
         <section id="education" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
@@ -82,10 +86,10 @@ const Education = () => {
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
-                            02 / The Foundation
+                            {tx("label", "02 / The Foundation")}
                         </span>
                         <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
-                            Academic & Professional
+                            {tx("title", "Academic & Professional")}
                         </h2>
                     </div>
                 </motion.div>
@@ -93,7 +97,7 @@ const Education = () => {
                 <div className="hidden md:grid md:grid-cols-1 lg:grid-cols-2 md:gap-12 lg:gap-32">
                     <div className="space-y-8 md:space-y-16">
                         <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-8 border-b border-gray-100 pb-2 inline-block">
-                            Degrees
+                            {tx("degrees", "Degrees")}
                         </h3>
 
                         {/* Master's */}
@@ -110,16 +114,16 @@ const Education = () => {
                                 </div>
                                 <div className="flex-1">
                                     <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
-                                        2023 — Present
+                                        {per("d1Period", "2023 — Present")}
                                     </span>
                                     <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
-                                        Master in Web Science
+                                        {tx("d1Title", "Master in Web Science")}
                                     </h4>
                                     <p className="text-base md:text-lg text-gray-500 font-medium">
-                                        Syrian Virtual University
+                                        {tx("d1Org", "Syrian Virtual University")}
                                     </p>
                                     <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
-                                        Damascus, Syria
+                                        {tx("d1Place", "Damascus, Syria")}
                                     </p>
                                 </div>
                             </div>
@@ -139,16 +143,16 @@ const Education = () => {
                                 </div>
                                 <div className="flex-1">
                                     <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
-                                        2016 — 2022
+                                        {per("d2Period", "2016 — 2022")}
                                     </span>
                                     <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
-                                        Bachelor of Information Technology Engineering
+                                        {tx("d2Title", "Bachelor of Information Technology Engineering")}
                                     </h4>
                                     <p className="text-base md:text-lg text-gray-500 font-medium">
-                                        AI Specialist
+                                        {tx("d2Org", "AI Specialist")}
                                     </p>
                                     <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
-                                        Damascus University
+                                        {tx("d2Place", "Damascus University")}
                                     </p>
                                 </div>
                             </div>
@@ -156,7 +160,7 @@ const Education = () => {
                     </div>
                     <div>
                         <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-12 border-b border-gray-100 pb-2 inline-block">
-                            Certifications
+                            {tx("certs", "Certifications")}
                         </h3>
                         <div className="space-y-1 md:space-y-6">
                             {certifications.map((cert, index) => (
@@ -173,10 +177,10 @@ const Education = () => {
 
                 {/* PHONES: degrees, then certificates in two pages, swiped side to side */}
                 <div className="md:hidden">
-                    <SwipeRow labels={["Degrees", "Certificates", "Certificates"]}>
+                    <SwipeRow labels={[tx("degrees", "Degrees"), tx("certs", "Certificates"), tx("certs", "Certificates")]}>
                     <div className="space-y-8 md:space-y-16">
                         <h3 className="text-2xl font-serif italic text-gray-400 mb-4 md:mb-8 border-b border-gray-100 pb-2 inline-block">
-                            Degrees
+                            {tx("degrees", "Degrees")}
                         </h3>
 
                         {/* Master's */}
@@ -193,16 +197,16 @@ const Education = () => {
                                 </div>
                                 <div className="flex-1">
                                     <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
-                                        2023 — Present
+                                        {per("d1Period", "2023 — Present")}
                                     </span>
                                     <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
-                                        Master in Web Science
+                                        {tx("d1Title", "Master in Web Science")}
                                     </h4>
                                     <p className="text-base md:text-lg text-gray-500 font-medium">
-                                        Syrian Virtual University
+                                        {tx("d1Org", "Syrian Virtual University")}
                                     </p>
                                     <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
-                                        Damascus, Syria
+                                        {tx("d1Place", "Damascus, Syria")}
                                     </p>
                                 </div>
                             </div>
@@ -222,23 +226,23 @@ const Education = () => {
                                 </div>
                                 <div className="flex-1">
                                     <span className="inline-block px-3 py-1 bg-gray-50 text-gray-400 text-xs font-mono mb-3">
-                                        2016 — 2022
+                                        {per("d2Period", "2016 — 2022")}
                                     </span>
                                     <h4 className="text-lg md:text-3xl font-bold text-gray-900 leading-tight mb-1 group-hover:text-gray-900 transition-colors">
-                                        Bachelor of Information Technology Engineering
+                                        {tx("d2Title", "Bachelor of Information Technology Engineering")}
                                     </h4>
                                     <p className="text-base md:text-lg text-gray-500 font-medium">
-                                        AI Specialist
+                                        {tx("d2Org", "AI Specialist")}
                                     </p>
                                     <p className="text-gray-400 text-sm mt-1 font-mono uppercase tracking-wider">
-                                        Damascus University
+                                        {tx("d2Place", "Damascus University")}
                                     </p>
                                 </div>
                             </div>
                         </motion.div>
                     </div>
                         <div>
-                            <h3 className="text-xl font-serif italic text-gray-400 mb-3 border-b border-gray-100 pb-2 inline-block">Certifications <span className="text-gray-300">1 / 2</span></h3>
+                            <h3 className="text-xl font-serif italic text-gray-400 mb-3 border-b border-gray-100 pb-2 inline-block">{tx("certs", "Certifications")} <span className="text-gray-300">1 / 2</span></h3>
                             <div className="space-y-1">
                                 {certifications.slice(0, 4).map((cert, index) => (
                                     <CertCard key={index} cert={cert} index={index} onClick={() => setSelectedCert(cert)} />
@@ -246,7 +250,7 @@ const Education = () => {
                             </div>
                         </div>
                         <div>
-                            <h3 className="text-xl font-serif italic text-gray-400 mb-3 border-b border-gray-100 pb-2 inline-block">Certifications <span className="text-gray-300">2 / 2</span></h3>
+                            <h3 className="text-xl font-serif italic text-gray-400 mb-3 border-b border-gray-100 pb-2 inline-block">{tx("certs", "Certifications")} <span className="text-gray-300">2 / 2</span></h3>
                             <div className="space-y-1">
                                 {certifications.slice(4).map((cert, index) => (
                                     <CertCard key={index} cert={cert} index={index} onClick={() => setSelectedCert(cert)} />
@@ -293,11 +297,11 @@ const Education = () => {
                                                 onClick={() => window.open(selectedCert.file, "_blank")}
                                                 className="mt-4 px-6 py-3 bg-black text-white text-sm font-bold uppercase tracking-widest hover:bg-gray-800 transition-colors flex items-center gap-2 mx-auto"
                                             >
-                                                View Document <ExternalLink size={16} />
+                                                {tx("viewDoc", "View Document")} <ExternalLink size={16} />
                                             </button>
                                         ) : (
                                             <p className="text-gray-500 font-mono text-sm uppercase tracking-widest border border-dashed border-gray-400 p-4">
-                                                [ Verification Pending ]<br />
+                                                {tx("pending", "[ Verification Pending ]")}<br />
                                                 {selectedCert.title}
                                             </p>
                                         )}
@@ -307,9 +311,9 @@ const Education = () => {
                                 </div>
 
                                 {/* Details Panel */}
-                                <div className="w-full md:w-1/3 p-8 flex flex-col justify-center bg-white border-l border-gray-100">
+                                <div className="w-full md:w-1/3 p-8 flex flex-col justify-center bg-white border-l rtl:border-l-0 rtl:border-r border-gray-100">
                                     <span className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-4 bg-yellow-300 px-2 py-0.5 self-start">
-                                        Issued By
+                                        {tx("issuedBy", "Issued By")}
                                     </span>
                                     <h3 className="text-2xl font-bold text-gray-900 mb-2">
                                         {selectedCert.issuer}
@@ -332,7 +336,7 @@ const Education = () => {
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-gray-900 transition-colors"
                                         >
-                                            Verify Credential <ExternalLink size={14} />
+                                            {tx("verify", "Verify Credential")} <ExternalLink size={14} />
                                         </a>
                                     )}
                                 </div>
@@ -361,7 +365,7 @@ const CertCard = ({ cert, index, onClick }) => {
 
             <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-baseline mb-1">
-                    <h4 className="text-[15px] md:text-lg font-bold text-gray-900 pr-3 leading-snug">
+                    <h4 className="text-[15px] md:text-lg font-bold text-gray-900 pr-3 rtl:pr-0 rtl:pl-3 leading-snug">
                         {cert.title}
                     </h4>
                     <span className="text-xs font-mono text-gray-400 flex-shrink-0">
