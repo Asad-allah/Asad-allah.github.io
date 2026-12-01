@@ -73,7 +73,7 @@ const RevealWord = ({ word, i, step, range, progress }) => {
   
   return (
     <Motion.span style={{ opacity }} className="relative inline">
-      {word}
+      {word.replace(/_/g, "\u00a0")}
     </Motion.span>
   );
 };
@@ -406,7 +406,7 @@ const MobileWorks = () => {
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-gray-500">{isAr ? t(`work.items.${work.id}.cat`) : work.cat}{" — "}<bdi>{work.year}</bdi></span>
               </div>
               <h3 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight leading-tight">{work.name}</h3>
-              <p className="text-sm text-gray-600 leading-relaxed mb-3">{isAr ? t(`work.items.${work.id}.desc`) : work.desc}</p>
+              <p className="text-sm text-gray-600 leading-relaxed mb-3">{(isAr ? t(`work.items.${work.id}.desc`) : work.desc).replace(/_/g, "\u00a0")}</p>
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {work.tags.map((tag) => (
                   <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold uppercase tracking-wide">{tag}</span>
