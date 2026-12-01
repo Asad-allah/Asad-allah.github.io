@@ -127,7 +127,7 @@ const Hero = () => {
                 >
                     <a
                         href="#contact"
-                        className="group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 shadow-[4px_4px_0_0_#111827] hover:bg-gray-900 hover:text-yellow-300 hover:shadow-none active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all duration-200 w-[263px] md:w-[282px]"
+                        className="group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 active:scale-[0.98] transition-all duration-200 w-[263px] md:w-[282px]"
                     >
                         Book a consultation <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
                     </a>
@@ -189,7 +189,7 @@ const RevealWord = ({ progress, start, end, highlight, children }) => {
 
 const StaticLine = ({ content, className }) => {
     const ref = useRef(null);
-    const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.6"] });
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.95", "end 0.8"] });
     const words = content.split(" ");
     const step = 1 / (words.length + 1); // last word finishes exactly at progress 1
     return (
