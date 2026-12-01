@@ -45,6 +45,19 @@ const works = [
     tags: ["Dart", "Flutter", "Offline-First"],
     shapes: ["dodecahedron", "cylinder-slice", "wave"]
   }
+  ,
+  {
+    id: "04",
+    name: "NeonRadar",
+    cat: "Open Source Contribution",
+    desc: "Open-source graph investigation platform for anti-money-laundering work: ownership graphs from public registers, pattern detection for documented laundering typologies, and an explorer UI with explainable alerts. Contributed during my training at Robotat Technologies.",
+    link: "https://github.com/Robotat-Technologies/neon-radar",
+    color: "#FDE047",
+    image: `${import.meta.env.BASE_URL}images/neonradar_showcase.png`,
+    year: "2026",
+    tags: ["Python", "Neo4j", "Vue", "Docker"],
+    shapes: ["sphere-grid", "torus-knot", "ring"]
+  }
 ];
 
 /**
