@@ -64,7 +64,7 @@ const documents = [
 // ... (imports)
 
 // Length of the automatic glide to Contact (the original was 2.5s).
-const CROSS_SECONDS = 4;
+const CROSS_SECONDS = 5.5;
 
 const BusinessAnalysis = () => {
     // Scroll Logic for Portal
@@ -350,7 +350,7 @@ const PortalBackground = () => {
     // 1. Client-Side Stars (Generated once on mount)
     // Fixed: Moved to useState initializer to avoid useEffect/setState render cycle
     const [stars] = useState(() => {
-        return [...Array(60)].map((_, i) => ({
+        return [...Array(90)].map((_, i) => ({
             id: i,
             top: `${Math.random() * 100}%`,
             left: `${Math.random() * 100}%`,
@@ -363,8 +363,8 @@ const PortalBackground = () => {
 
     // 2. Camera Shake (Subtle vibration)
     const shake = {
-        x: [0, -2, 2, -1, 1, 0],
-        y: [0, 2, -2, 1, -1, 0],
+        x: [0, -4, 4, -2, 2, 0],
+        y: [0, 4, -4, 2, -2, 0],
         transition: { duration: 0.2, repeat: Infinity }
     };
 
