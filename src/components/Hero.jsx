@@ -13,7 +13,7 @@ const Hero = () => {
     const metaY = useTransform(scrollY, [0, 800], [0, -50]); // Slide up slightly
 
     return (
-        <section className="relative min-h-0 md:min-h-screen w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
+        <section className="relative min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
@@ -60,8 +60,8 @@ const Hero = () => {
                 </div>
 
                 {/* PHOTO ROW: title left, photo centered, buttons right (desktop) */}
-                <div className="w-full flex flex-col items-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:gap-6 lg:gap-10">
-                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[26vh] h-[140px] w-[230px] justify-self-end border border-gray-900 z-30">
+                <div className="w-full flex flex-col items-center md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-start md:gap-6 lg:gap-10">
+                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
                     <p className="text-xl lg:text-2xl font-bold tracking-tight text-gray-900 leading-[1.2]">
                         Product Owner<br /><span className="text-gray-400 font-light">&amp;</span><br />Business Analyst
                     </p>
@@ -84,11 +84,11 @@ const Hero = () => {
                         }}
                     />
                 </motion.div>
-                <div className="hidden md:flex flex-col items-stretch gap-4 mt-[26vh] h-[140px] w-[230px] justify-self-start z-30">
-                    <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-4 bg-gray-900 text-white text-[13px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
+                <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
+                    <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
                         View My Work <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
                     </a>
-                    <a href="/Assad_Allah_CV.pdf" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-center gap-3 flex-1 px-4 bg-transparent text-gray-900 text-[13px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300">
+                    <a href="/Assad_Allah_CV.pdf" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-transparent text-gray-900 text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300">
                         Download CV <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
                     </a>
                 </div>
