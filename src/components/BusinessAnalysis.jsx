@@ -64,7 +64,7 @@ const documents = [
 // ... (imports)
 
 // Length of the automatic glide to Contact (the original was 2.5s).
-const CROSS_SECONDS = 5.5;
+const CROSS_SECONDS = 5;
 
 const BusinessAnalysis = () => {
     // Scroll Logic for Portal
@@ -211,7 +211,7 @@ const BusinessAnalysis = () => {
             {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             {/* Reveal stars earlier (0.40) to fill the empty space with life */ }
             <motion.div style={{ opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [0, 1]) }} className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
-                 <PortalBackground />
+                 <PortalBackground progress={scrollYProgress} remap={R} />
             </motion.div>
 
             {/* Subtle Grid Pattern Background */}
@@ -345,12 +345,47 @@ const DocumentCard = ({ doc, index }) => {
     );
 };
 
+// One falling point. The first 60 are always there (the original count); the other 60 fade in
+// one by one as the crossing goes on, so the sky ends up with at most twice the original number.
+const StarDot = ({ star, progress, remap }) => {
+    const extra = star.id >= 60;
+    const k = (star.id - 60) / 60;
+    const range = extra ? remap([0.62 + k * 0.3, 0.66 + k * 0.3]) : [0, 0.001];
+    const gate = useTransform(progress, range, [0, 1]);
+    return (
+        <motion.div style={{ opacity: extra ? gate : 1 }} className="absolute inset-0 pointer-events-none">
+            <motion.div
+                className="absolute bg-white rounded-full"
+                style={{
+                    top: star.top,
+                    left: star.left,
+                    width: star.width,
+                    height: star.height,
+                    opacity: 0.8,
+                    boxShadow: "0 0 10px white"
+                }}
+                animate={{
+                    scaleY: [1, 1.5, 1],
+                    opacity: [0, 1, 0],
+                    y: [-100, 800]
+                }}
+                transition={{
+                    duration: star.duration * 3,
+                    repeat: Infinity,
+                    delay: star.delay,
+                    ease: "linear"
+                }}
+            />
+        </motion.div>
+    );
+};
+
 // Updated Portal Background with "PURE MOTION" (Noise Removed)
-const PortalBackground = () => {
+const PortalBackground = ({ progress, remap }) => {
     // 1. Client-Side Stars (Generated once on mount)
     // Fixed: Moved to useState initializer to avoid useEffect/setState render cycle
     const [stars] = useState(() => {
-        return [...Array(90)].map((_, i) => ({
+        return [...Array(120)].map((_, i) => ({
             id: i,
             top: `${Math.random() * 100}%`,
             left: `${Math.random() * 100}%`,
@@ -363,8 +398,8 @@ const PortalBackground = () => {
 
     // 2. Camera Shake (Subtle vibration)
     const shake = {
-        x: [0, -4, 4, -2, 2, 0],
-        y: [0, 4, -4, 2, -2, 0],
+        x: [0, -3, 3, -1.5, 1.5, 0],
+        y: [0, 3, -3, 1.5, -1.5, 0],
         transition: { duration: 0.2, repeat: Infinity }
     };
 
@@ -380,29 +415,7 @@ const PortalBackground = () => {
             {/* 3. Falling Stars (Slow & Majestic) */}
             <div className="absolute inset-0 w-full h-full z-10">
                 {stars.map((star) => (
-                    <motion.div
-                        key={star.id}
-                        className="absolute bg-white rounded-full"
-                        style={{
-                            top: star.top,
-                            left: star.left,
-                            width: star.width,
-                            height: star.height,
-                            opacity: 0.8,
-                            boxShadow: "0 0 10px white" // Glow
-                        }}
-                        animate={{
-                            scaleY: [1, 1.5, 1],
-                            opacity: [0, 1, 0],
-                            y: [-100, 800] // FALLING DOWN (Slow)
-                        }}
-                        transition={{
-                            duration: star.duration * 3, // SLOWER
-                            repeat: Infinity,
-                            delay: star.delay,
-                            ease: "linear"
-                        }}
-                    />
+                    <StarDot key={star.id} star={star} progress={progress} remap={remap} />
                 ))}
             </div>
         </motion.div>
