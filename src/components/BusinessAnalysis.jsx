@@ -63,6 +63,9 @@ const documents = [
  */
 // ... (imports)
 
+// Length of the automatic glide to Contact (the original was 2.5s).
+const CROSS_SECONDS = 4;
+
 const BusinessAnalysis = () => {
     // Scroll Logic for Portal
     const containerRef = useRef(null);
@@ -96,57 +99,79 @@ const BusinessAnalysis = () => {
         offset: ["start end", "end end"]
     });
 
-    // "GRAVITY WELL" - Unstoppable Momentum Scroll
-    // Once crossing 0.75, the user is pulled to the destination.
-    // DELAYED to give 75% of section for reading documents.
-    // Direction at crossing determines target.
+    // "TIME BARRIER" CROSSING
+    // Once the reader passes the end of the documents, the page carries them to Contact on its own.
+    // Cannot be interrupted, works on phones and desktop. Uses the original scene: the screen
+    // tremble and the falling points, with the scroll-linked fade to black, over a longer glide.
+    const lockedRef = useRef(false);
+    const rafRef = useRef(0);
+
+    const unlock = () => {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.documentElement.style.touchAction = '';
+        lockedRef.current = false;
+        setIsLocked(false);
+    };
+
     const lockAndAnimateTo = (target) => {
+        if (lockedRef.current) return;
+        const targetEl = target === 'contact'
+            ? document.getElementById('contact')
+            : containerRef.current;
+        if (!targetEl) return;
+        lockedRef.current = true;
         setIsLocked(true);
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
-        
-        const targetEl = target === 'contact' 
-            ? document.getElementById('contact')
-            : containerRef.current;
-        
-        if (!targetEl) {
-            setIsLocked(false);
-            document.documentElement.style.overflow = '';
-            document.body.style.overflow = '';
+        document.documentElement.style.touchAction = 'none';
+
+        const y0 = window.scrollY;
+        const y1 = targetEl.getBoundingClientRect().top + window.scrollY;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (target !== 'contact') {
+            // Going back up (desktop only): plain smooth glide.
+            animate(y0, y1, {
+                type: "tween", duration: 1.6, ease: "easeInOut",
+                onUpdate: (v) => window.scrollTo(0, v),
+                onComplete: () => { window.scrollTo(0, y1); unlock(); },
+            });
             return;
         }
-        
-        const targetY = targetEl.getBoundingClientRect().top + window.scrollY;
-        
-        animate(window.scrollY, targetY, {
+        // Same original scene (screen tremble + falling points), just a longer, unstoppable glide.
+        const dur = reduce ? 0 : CROSS_SECONDS;
+        const ctrl = animate(y0, y1, {
             type: "tween",
-            duration: 2.5, // SLOW and smooth
+            duration: dur,
             ease: "easeInOut",
             onUpdate: (v) => window.scrollTo(0, v),
             onComplete: () => {
-                document.documentElement.style.overflow = '';
-                document.body.style.overflow = '';
-                setIsLocked(false);
-            }
+                window.scrollTo(0, targetEl.getBoundingClientRect().top + window.scrollY);
+                unlock();
+            },
         });
+        rafRef.current = ctrl;
     };
 
+    useEffect(() => () => { rafRef.current && rafRef.current.stop && rafRef.current.stop(); unlock(); // eslint-disable-line react-hooks/exhaustive-deps
+    }, []);
+
     useMotionValueEvent(scrollYProgress, "change", (latest) => {
-        if (isLocked) return;
-        if (window.innerWidth < 768) return; // never hijack touch scrolling on phones
+        if (lockedRef.current) return;
         const ce = contentEndRef.current;
         const T_DOWN = ce + (0.75 - 0.30) * (1 - ce) / 0.70;
         const T_UP = ce + (0.92 - 0.30) * (1 - ce) / 0.70;
-        
+
         const previous = scrollYProgress.getPrevious();
         if (previous === undefined) return;
-        
-        // Crossing 0.75 DOWNWARD -> Go to Contact (75% reading zone)
+
+        // Crossing downward (phones and desktop): cross the barrier to Contact.
         if (previous < T_DOWN && latest >= T_DOWN) {
             lockAndAnimateTo('contact');
         }
-        // Crossing 0.92 UPWARD -> Go back to Analysis (just a little scroll from footer)
-        if (previous > T_UP && latest <= T_UP) {
+        // Going back up from the footer: desktop only, never hijack touch scrolling upward.
+        if (window.innerWidth >= 768 && previous > T_UP && latest <= T_UP) {
             lockAndAnimateTo('analysis-top');
         }
     });
