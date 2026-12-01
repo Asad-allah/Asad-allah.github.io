@@ -1,4 +1,5 @@
 import SwipeRow, { PinScope } from "./SwipeRow";
+import { useT } from "@/i18n/Localized";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Target, UserRound, Search, Route, TrendingUp, FileText } from "lucide-react";
@@ -12,6 +13,37 @@ const sectionIcons = {
 };
 
 /* Key "wow" moments are bolded and darkened inside the narratives. */
+
+/* Arabic bodies arrive as plain strings from the dictionary; **...** marks the same bold moments. */
+const RichText = ({ text }) => (
+    <>
+        {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+        )}
+    </>
+);
+
+const ArBody = ({ blocks }) => {
+    if (blocks.every((b) => b.li !== undefined))
+        return (
+            <ul className="space-y-4 list-none">
+                {blocks.map((b, i) => (
+                    <li key={i} className="border-r-2 border-gray-100 pr-4">
+                        <RichText text={b.li} />
+                    </li>
+                ))}
+            </ul>
+        );
+    return (
+        <>
+            {blocks.map((b, i) => (
+                <p key={i}>
+                    <RichText text={b.p} />
+                </p>
+            ))}
+        </>
+    );
+};
 
 const cases = [
     {
@@ -416,6 +448,7 @@ const SectionIcon = ({ label }) => {
 
 /* Expanded case: sticky section index + reading progress, comfortable line length. */
 const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
+    const { t, isAr } = useT("caseStudies");
     const rootRef = useRef(null);
     const [active, setActive] = useState(0);
     const [progress, setProgress] = useState(0);
@@ -470,16 +503,16 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
     return (
         <div ref={rootRef} className="px-4 md:px-10 pb-5 md:pb-14">
             {/* Mobile: sticky chip bar with progress */}
-            <div className="md:hidden sticky top-0 z-30 -mx-4 pl-4 bg-white/95 backdrop-blur border-y border-gray-200 flex items-stretch">
+            <div className="md:hidden sticky top-0 z-30 -mx-4 pl-4 rtl:pl-0 rtl:pr-4 bg-white/95 backdrop-blur border-y border-gray-200 flex items-stretch">
                 <button
                     type="button"
                     onClick={onClose}
-                    className="shrink-0 self-center mr-2 text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1.5 border border-gray-900 text-gray-900"
-                    aria-label="Close case study"
+                    className="shrink-0 self-center mr-2 rtl:mr-0 rtl:ml-2 text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1.5 border border-gray-900 text-gray-900"
+                    aria-label={isAr ? t("caseStudies.closeCta") : "Close case study"}
                 >
-                    Close &times;
+                    {isAr ? t("caseStudies.closeShort") : "Close"} &times;
                 </button>
-                <div ref={chipsRef} className="flex gap-1.5 overflow-x-auto py-2 pr-8 min-w-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]">
+                <div ref={chipsRef} className="flex gap-1.5 overflow-x-auto py-2 pr-8 rtl:pr-0 rtl:pl-8 min-w-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-32px),transparent)]">
                     {sections.map((section, i) => (
                         <button
                             key={section.label}
@@ -495,13 +528,13 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
                         </button>
                     ))}
                 </div>
-                <div className="absolute left-0 bottom-0 h-[2px] bg-yellow-300" style={{ width: `${progress * 100}%` }} />
+                <div className="absolute left-0 rtl:left-auto rtl:right-0 bottom-0 h-[2px] bg-yellow-300" style={{ width: `${progress * 100}%` }} />
             </div>
 
             {/* Case-file strip */}
             <div className="flex items-center justify-between gap-x-4 gap-y-1 border-b md:border-y border-gray-900 py-2 md:py-3 mt-0 mb-0 md:mb-2 text-[9px] md:text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900">
-                <span>Case file / {caseLabel.replace("Case ", "No. 0")}</span>
-                <span className="text-gray-500">{sections.length} sections{minutes ? ` / ~${minutes} min read` : ""}</span>
+                <span>{isAr ? `${t("caseStudies.caseFile")} / ${caseLabel.replace("دراسة ", "رقم 0")}` : `Case file / ${caseLabel.replace("Case ", "No. 0")}`}</span>
+                <span className="text-gray-500">{isAr ? `${sections.length} ${t("caseStudies.sectionsWord")}${minutes ? ` / ~${minutes} ${t("caseStudies.minRead")}` : ""}` : `${sections.length} sections${minutes ? ` / ~${minutes} min read` : ""}`}</span>
             </div>
 
             <div className="md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-14">
@@ -509,11 +542,11 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
                 <aside className="hidden md:block">
                     <nav className="sticky top-8 pt-10" aria-label="Case study sections">
                         <span className="block text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-5">
-                            Contents
+                            {isAr ? t("caseStudies.contents") : "Contents"}
                         </span>
-                        <ol className="relative border-l border-gray-200">
+                        <ol className="relative border-l rtl:border-l-0 rtl:border-r border-gray-200">
                             <span
-                                className="absolute -left-px top-0 w-[2px] bg-yellow-300 transition-[height] duration-150"
+                                className="absolute -left-px rtl:left-auto rtl:-right-px top-0 w-[2px] bg-yellow-300 transition-[height] duration-150"
                                 style={{ height: `${progress * 100}%` }}
                             />
                             {sections.map((section, i) => (
@@ -521,7 +554,7 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
                                     <button
                                         type="button"
                                         onClick={() => goTo(i)}
-                                        className={`flex items-baseline gap-3 w-full text-left pl-4 py-2.5 text-[11px] font-mono uppercase tracking-widest transition-colors ${
+                                        className={`flex items-baseline gap-3 w-full text-left rtl:text-right pl-4 rtl:pl-0 rtl:pr-4 py-2.5 text-[11px] font-mono uppercase tracking-widest transition-colors ${
                                             active === i ? "text-gray-900 font-bold" : "text-gray-400 hover:text-gray-700"
                                         }`}
                                     >
@@ -532,7 +565,7 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
                             ))}
                         </ol>
                         <span className="block mt-5 text-[10px] font-mono text-gray-400 uppercase tracking-widest">
-                            File read: {Math.round(progress * 100)}%
+                            {isAr ? t("caseStudies.fileRead") : "File read"}: {Math.round(progress * 100)}%
                         </span>
                     </nav>
                 </aside>
@@ -554,7 +587,7 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
                                 whileInView={{ scaleX: 1 }}
                                 viewport={{ once: true, margin: "0px 0px -10% 0px" }}
                                 transition={{ duration: 0.9, ease: "easeOut" }}
-                                className={`absolute top-0 left-0 w-full h-px bg-gray-300 origin-left ${i === 0 ? "hidden" : ""}`}
+                                className={`absolute top-0 left-0 rtl:left-auto rtl:right-0 w-full h-px bg-gray-300 origin-left rtl:origin-right ${i === 0 ? "hidden" : ""}`}
                             />
                             <span
                                 aria-hidden="true"
@@ -563,7 +596,7 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
                                 {String(i + 1).padStart(2, "0")}
                             </span>
                             <span className="relative flex items-center gap-3 md:gap-4 mb-3 md:mb-6">
-                                <SectionIcon label={section.label} />
+                                <SectionIcon label={section.enLabel || section.label} />
                                 <span className="text-[10px] font-mono font-bold text-gray-500 uppercase tracking-[0.3em]">
                                     &sect; {String(i + 1).padStart(2, "0")} / {section.label}
                                 </span>
@@ -583,11 +616,33 @@ const ExpandedCase = ({ caseId, caseLabel, sections, onClose }) => {
 };
 
 const CaseStudy = () => {
+    const { t, isAr } = useT("caseStudies");
     const [openId, setOpenId] = useState(null);
 
     const toggleCase = (id) => {
         setOpenId((current) => (current === id ? null : id));
     };
+
+    // In Arabic, text comes from the approved dictionary; English keeps the original JSX data untouched.
+    const displayCases = cases.map((c) => {
+        if (!isAr) return c;
+        const ac = t(`caseStudies.cases.${c.id}`);
+        return {
+            ...c,
+            label: ac.label,
+            title: ac.title,
+            status: ac.status,
+            summary: ac.summary,
+            highlight: ac.highlight,
+            tags: ac.tags,
+            sections: c.sections.map((s, i) => ({
+                enLabel: s.label,
+                label: ac.sections[i].label,
+                heading: ac.sections[i].heading,
+                body: <ArBody blocks={ac.sections[i].blocks} />,
+            })),
+        };
+    });
 
     const emptySlot = (
         <motion.div
@@ -598,17 +653,17 @@ const CaseStudy = () => {
                         className="hidden md:flex border-2 border-dashed border-gray-200 p-6 md:p-8 flex-col items-start justify-center min-h-[240px]"
                     >
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-3">
-                            More to come
+                            {isAr ? t("caseStudies.moreToCome") : "More to come"}
                         </span>
                         <span className="text-2xl md:text-3xl font-serif italic text-gray-300 leading-tight">
-                            A fourth case study will take this place.
+                            {isAr ? t("caseStudies.emptySlot") : "A fourth case study will take this place."}
                         </span>
                     </motion.div>
     );
 
     return (
         <section id="case-studies" className="py-10 md:py-32 px-4 md:px-12 bg-[#FAFAFA] text-gray-900 overflow-clip relative">
-            <PinScope steps={cases.length} disabled={!!openId} className="container max-w-7xl mx-auto">
+            <PinScope steps={displayCases.length} disabled={!!openId} className="container max-w-7xl mx-auto">
                 {/* Section heading — same style as Experience, Education & Skills */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -618,10 +673,10 @@ const CaseStudy = () => {
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
-                            05 / Case Studies
+                            {isAr ? t("caseStudies.label") : "05 / Case Studies"}
                         </span>
                         <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase">
-                            Case Studies
+                            {isAr ? t("caseStudies.title") : "Case Studies"}
                         </h2>
                     </div>
                 </motion.div>
@@ -632,13 +687,14 @@ const CaseStudy = () => {
                     viewport={{ once: true }}
                     className="text-[13px] md:text-lg text-gray-500 leading-relaxed max-w-3xl mt-0 md:-mt-8 mb-4 md:mb-12"
                 >
-                    Three projects, three problems I had to think through before building. Click a case to read how I worked
-                    through it.
+                    {isAr
+                        ? t("caseStudies.intro")
+                        : "Three projects, three problems I had to think through before building. Click a case to read how I worked through it."}
                 </motion.p>
 
                 {/* 2 x 2 grid: 3 cases + 1 empty slot for a future case */}
-                <SwipeRow peek disabled={!!openId} className="md:grid md:grid-cols-2 md:gap-6" labels={cases.map((c) => c.label)} desktopExtra={emptySlot}>
-                    {cases.map((caseItem, index) => {
+                <SwipeRow peek disabled={!!openId} className="md:grid md:grid-cols-2 md:gap-6" labels={displayCases.map((c) => c.label)} desktopExtra={emptySlot}>
+                    {displayCases.map((caseItem, index) => {
                         const isOpen = openId === caseItem.id;
                         return (
                             <motion.article
@@ -650,13 +706,13 @@ const CaseStudy = () => {
                                 className={`group relative bg-white border overflow-clip transition-colors duration-500 ${openId && !isOpen ? "hidden md:block" : ""} ${isOpen ? "-mx-4 border-x-0 md:mx-0 md:border-x md:col-span-2 border-gray-300" : "border-gray-100 hover:border-gray-300"}`}
                             >
                                 {/* Accent line, same as the Blueprint cards */}
-                                <div className={`absolute top-0 left-0 w-full h-[2px] bg-black origin-left transition-transform duration-500 ${isOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
+                                <div className={`absolute top-0 left-0 rtl:left-auto rtl:right-0 w-full h-[2px] bg-black origin-left rtl:origin-right transition-transform duration-500 ${isOpen ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
                                 {/* Collapsed card header — click to expand */}
                                 <button
                                     type="button"
                                     onClick={() => toggleCase(caseItem.id)}
                                     aria-expanded={isOpen}
-                                    className="block w-full text-left p-4 md:p-10 cursor-pointer"
+                                    className="block w-full text-left rtl:text-right p-4 md:p-10 cursor-pointer"
                                 >
                                     <span className="flex flex-wrap items-center justify-between gap-3 mb-3 md:mb-8">
                                         <span className="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
@@ -671,7 +727,7 @@ const CaseStudy = () => {
                                     <span className="block text-xl md:text-3xl font-serif italic text-gray-900 leading-tight mb-2 md:mb-4 group-hover:underline decoration-1 underline-offset-4">
                                         {caseItem.title}
                                     </span>
-                                    <span className="block text-gray-500 text-[13px] md:text-sm leading-snug md:leading-relaxed mb-4 md:mb-6 border-l-2 border-gray-100 pl-3 md:pl-4">{caseItem.summary}</span>
+                                    <span className="block text-gray-500 text-[13px] md:text-sm leading-snug md:leading-relaxed mb-4 md:mb-6 border-l-2 rtl:border-l-0 rtl:border-r-2 border-gray-100 pl-3 md:pl-4 rtl:pl-0 md:rtl:pl-0 rtl:pr-3 md:rtl:pr-4">{caseItem.summary}</span>
                                     <span className="block mb-4 md:mb-6 border-t border-gray-200 pt-4"><span className="bg-yellow-200/70 px-2 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-bold uppercase tracking-wider text-gray-900 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
 {caseItem.highlight}</span></span>
                                     <span className="hidden md:flex flex-wrap gap-1 md:gap-2 mb-3 md:mb-8">
@@ -685,7 +741,7 @@ const CaseStudy = () => {
                                         ))}
                                     </span>
                                     <span className={`items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-t border-gray-100 pt-3 md:pt-5 ${isOpen ? "hidden md:flex" : "flex"}`}>
-                                        {isOpen ? "Close case study" : "Read the case study"}
+                                        {isOpen ? (isAr ? t("caseStudies.closeCta") : "Close case study") : (isAr ? t("caseStudies.readCta") : "Read the case study")}
                                         <span
                                             className={`inline-block transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
                                         >

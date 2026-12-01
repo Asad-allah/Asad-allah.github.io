@@ -8,7 +8,7 @@ export const arReady = {
   education: true,
   skills: true,
   work: true,
-  caseStudies: false,
+  caseStudies: true,
   blueprint: false,
   contact: false,
 };
