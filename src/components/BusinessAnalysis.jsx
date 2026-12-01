@@ -63,6 +63,9 @@ const documents = [
  */
 // ... (imports)
 
+// Length of the automatic glide to Contact (the original was 2.5s).
+const CROSS_SECONDS = 5;
+
 const BusinessAnalysis = () => {
     // Scroll Logic for Portal
     const containerRef = useRef(null);
@@ -96,57 +99,79 @@ const BusinessAnalysis = () => {
         offset: ["start end", "end end"]
     });
 
-    // "GRAVITY WELL" - Unstoppable Momentum Scroll
-    // Once crossing 0.75, the user is pulled to the destination.
-    // DELAYED to give 75% of section for reading documents.
-    // Direction at crossing determines target.
+    // "TIME BARRIER" CROSSING
+    // Once the reader passes the end of the documents, the page carries them to Contact on its own.
+    // Cannot be interrupted, works on phones and desktop. Uses the original scene: the screen
+    // tremble and the falling points, with the scroll-linked fade to black, over a longer glide.
+    const lockedRef = useRef(false);
+    const rafRef = useRef(0);
+
+    const unlock = () => {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.documentElement.style.touchAction = '';
+        lockedRef.current = false;
+        setIsLocked(false);
+    };
+
     const lockAndAnimateTo = (target) => {
+        if (lockedRef.current) return;
+        const targetEl = target === 'contact'
+            ? document.getElementById('contact')
+            : containerRef.current;
+        if (!targetEl) return;
+        lockedRef.current = true;
         setIsLocked(true);
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
-        
-        const targetEl = target === 'contact' 
-            ? document.getElementById('contact')
-            : containerRef.current;
-        
-        if (!targetEl) {
-            setIsLocked(false);
-            document.documentElement.style.overflow = '';
-            document.body.style.overflow = '';
+        document.documentElement.style.touchAction = 'none';
+
+        const y0 = window.scrollY;
+        const y1 = targetEl.getBoundingClientRect().top + window.scrollY;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (target !== 'contact') {
+            // Going back up (desktop only): plain smooth glide.
+            animate(y0, y1, {
+                type: "tween", duration: 1.6, ease: "easeInOut",
+                onUpdate: (v) => window.scrollTo(0, v),
+                onComplete: () => { window.scrollTo(0, y1); unlock(); },
+            });
             return;
         }
-        
-        const targetY = targetEl.getBoundingClientRect().top + window.scrollY;
-        
-        animate(window.scrollY, targetY, {
+        // Same original scene (screen tremble + falling points), just a longer, unstoppable glide.
+        const dur = reduce ? 0 : CROSS_SECONDS;
+        const ctrl = animate(y0, y1, {
             type: "tween",
-            duration: 2.5, // SLOW and smooth
+            duration: dur,
             ease: "easeInOut",
             onUpdate: (v) => window.scrollTo(0, v),
             onComplete: () => {
-                document.documentElement.style.overflow = '';
-                document.body.style.overflow = '';
-                setIsLocked(false);
-            }
+                window.scrollTo(0, targetEl.getBoundingClientRect().top + window.scrollY);
+                unlock();
+            },
         });
+        rafRef.current = ctrl;
     };
 
+    useEffect(() => () => { rafRef.current && rafRef.current.stop && rafRef.current.stop(); unlock(); // eslint-disable-line react-hooks/exhaustive-deps
+    }, []);
+
     useMotionValueEvent(scrollYProgress, "change", (latest) => {
-        if (isLocked) return;
-        if (window.innerWidth < 768) return; // never hijack touch scrolling on phones
+        if (lockedRef.current) return;
         const ce = contentEndRef.current;
         const T_DOWN = ce + (0.75 - 0.30) * (1 - ce) / 0.70;
         const T_UP = ce + (0.92 - 0.30) * (1 - ce) / 0.70;
-        
+
         const previous = scrollYProgress.getPrevious();
         if (previous === undefined) return;
-        
-        // Crossing 0.75 DOWNWARD -> Go to Contact (75% reading zone)
+
+        // Crossing downward (phones and desktop): cross the barrier to Contact.
         if (previous < T_DOWN && latest >= T_DOWN) {
             lockAndAnimateTo('contact');
         }
-        // Crossing 0.92 UPWARD -> Go back to Analysis (just a little scroll from footer)
-        if (previous > T_UP && latest <= T_UP) {
+        // Going back up from the footer: desktop only, never hijack touch scrolling upward.
+        if (window.innerWidth >= 768 && previous > T_UP && latest <= T_UP) {
             lockAndAnimateTo('analysis-top');
         }
     });
@@ -186,7 +211,7 @@ const BusinessAnalysis = () => {
             {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             {/* Reveal stars earlier (0.40) to fill the empty space with life */ }
             <motion.div style={{ opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [0, 1]) }} className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
-                 <PortalBackground />
+                 <PortalBackground progress={scrollYProgress} remap={R} />
             </motion.div>
 
             {/* Subtle Grid Pattern Background */}
@@ -320,12 +345,47 @@ const DocumentCard = ({ doc, index }) => {
     );
 };
 
+// One falling point. The first 60 are always there (the original count); the other 60 fade in
+// one by one as the crossing goes on, so the sky ends up with at most twice the original number.
+const StarDot = ({ star, progress, remap }) => {
+    const extra = star.id >= 60;
+    const k = (star.id - 60) / 60;
+    const range = extra ? remap([0.62 + k * 0.3, 0.66 + k * 0.3]) : [0, 0.001];
+    const gate = useTransform(progress, range, [0, 1]);
+    return (
+        <motion.div style={{ opacity: extra ? gate : 1 }} className="absolute inset-0 pointer-events-none">
+            <motion.div
+                className="absolute bg-white rounded-full"
+                style={{
+                    top: star.top,
+                    left: star.left,
+                    width: star.width,
+                    height: star.height,
+                    opacity: 0.8,
+                    boxShadow: "0 0 10px white"
+                }}
+                animate={{
+                    scaleY: [1, 1.5, 1],
+                    opacity: [0, 1, 0],
+                    y: [-100, 800]
+                }}
+                transition={{
+                    duration: star.duration * 3,
+                    repeat: Infinity,
+                    delay: star.delay,
+                    ease: "linear"
+                }}
+            />
+        </motion.div>
+    );
+};
+
 // Updated Portal Background with "PURE MOTION" (Noise Removed)
-const PortalBackground = () => {
+const PortalBackground = ({ progress, remap }) => {
     // 1. Client-Side Stars (Generated once on mount)
     // Fixed: Moved to useState initializer to avoid useEffect/setState render cycle
     const [stars] = useState(() => {
-        return [...Array(60)].map((_, i) => ({
+        return [...Array(120)].map((_, i) => ({
             id: i,
             top: `${Math.random() * 100}%`,
             left: `${Math.random() * 100}%`,
@@ -338,8 +398,8 @@ const PortalBackground = () => {
 
     // 2. Camera Shake (Subtle vibration)
     const shake = {
-        x: [0, -2, 2, -1, 1, 0],
-        y: [0, 2, -2, 1, -1, 0],
+        x: [0, -3, 3, -1.5, 1.5, 0],
+        y: [0, 3, -3, 1.5, -1.5, 0],
         transition: { duration: 0.2, repeat: Infinity }
     };
 
@@ -355,29 +415,7 @@ const PortalBackground = () => {
             {/* 3. Falling Stars (Slow & Majestic) */}
             <div className="absolute inset-0 w-full h-full z-10">
                 {stars.map((star) => (
-                    <motion.div
-                        key={star.id}
-                        className="absolute bg-white rounded-full"
-                        style={{
-                            top: star.top,
-                            left: star.left,
-                            width: star.width,
-                            height: star.height,
-                            opacity: 0.8,
-                            boxShadow: "0 0 10px white" // Glow
-                        }}
-                        animate={{
-                            scaleY: [1, 1.5, 1],
-                            opacity: [0, 1, 0],
-                            y: [-100, 800] // FALLING DOWN (Slow)
-                        }}
-                        transition={{
-                            duration: star.duration * 3, // SLOWER
-                            repeat: Infinity,
-                            delay: star.delay,
-                            ease: "linear"
-                        }}
-                    />
+                    <StarDot key={star.id} star={star} progress={progress} remap={remap} />
                 ))}
             </div>
         </motion.div>
