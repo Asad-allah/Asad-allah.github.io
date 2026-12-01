@@ -331,7 +331,7 @@ const SwipeRow = ({ className = "", labels = [], peek = false, disabled = false,
                 {items.map((child, i) => (
                     <div
                         key={child.key ?? i}
-                        className={disabled ? "md:contents" : `${pinned ? "" : peek ? "snap-center snap-always" : "snap-start snap-always"} ${peek && i === 0 ? "ml-[5%] md:ml-0" : ""} ${peek && i === items.length - 1 ? "mr-[5%] md:mr-0" : ""} shrink-0 origin-top will-change-transform ${peek ? "w-[90%]" : "w-full"} md:w-auto md:shrink md:contents`}
+                        className={disabled ? "md:contents" : `${pinned ? "" : peek ? "snap-center snap-always" : "snap-start snap-always"} ${peek && i === 0 ? "ms-[5%] md:ms-0" : ""} ${peek && i === items.length - 1 ? "me-[5%] md:me-0" : ""} shrink-0 origin-top will-change-transform ${peek ? "w-[90%]" : "w-full"} md:w-auto md:shrink md:contents`}
                     >
                         {child}
                     </div>
