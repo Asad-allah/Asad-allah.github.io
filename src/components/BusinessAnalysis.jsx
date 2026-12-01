@@ -1,4 +1,5 @@
 import SwipeRow, { PinScope } from "./SwipeRow";
+import { useT } from "@/i18n/Localized";
 import { useRef, useState, useEffect } from "react";
 import { useScroll, useTransform, useMotionValueEvent, motion, animate } from "framer-motion";
 import { FileText, FileJson, Workflow, GitMerge, FileSpreadsheet, Database, Download, Eye, ArrowUpRight } from "lucide-react";
@@ -67,6 +68,12 @@ const documents = [
 const CROSS_SECONDS = 5;
 
 const BusinessAnalysis = () => {
+    const { t, isAr } = useT("blueprint");
+    // Arabic cards replace the English text in place; icon and PDF file stay from the original data.
+    const arDocs = isAr ? t("blueprint.docs") : null;
+    const displayDocs = documents.map((d, i) => (arDocs && arDocs[i])
+        ? { ...d, title: arDocs[i].title, type: arDocs[i].type, description: arDocs[i].description, tags: arDocs[i].tags }
+        : d);
     // Scroll Logic for Portal
     const containerRef = useRef(null);
     const [isLocked, setIsLocked] = useState(false);
@@ -231,7 +238,7 @@ const BusinessAnalysis = () => {
                 }}
                 className="container max-w-7xl mx-auto relative z-10 py-0 md:py-32"
             >
-                <PinScope steps={documents.length}>
+                <PinScope steps={displayDocs.length}>
                 {/* HEADLINE */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -241,17 +248,17 @@ const BusinessAnalysis = () => {
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
-                            06 / The Blueprint
+                            {isAr ? t("blueprint.label") : "06 / The Blueprint"}
                         </span>
                         <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-normal xl:whitespace-nowrap">
-                            System Analysis &amp; Documentation
+                            {isAr ? t("blueprint.title") : <>System Analysis &amp; Documentation</>}
                         </h2>
                     </div>
                 </motion.div>
 
                 {/* PRO GRID */}
                 <SwipeRow peek className="md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
-                    {documents.map((doc, index) => (
+                    {displayDocs.map((doc, index) => (
                         <DocumentCard key={index} doc={doc} index={index} />
                     ))}
                 </SwipeRow>
@@ -290,7 +297,7 @@ const BusinessAnalysis = () => {
                         style={{ opacity: labelOpacity }}
                         className="mt-8 text-[10px] font-mono font-bold tracking-[0.3em] text-[#050505] uppercase bg-white/50 backdrop-blur-md px-3 py-1 rounded-full border border-gray-200/50"
                      >
-                        Enter The Void
+                        {isAr ? t("blueprint.voidCta") : "Enter The Void"}
                      </motion.span>
                 </div>
             </div>
@@ -310,7 +317,7 @@ const DocumentCard = ({ doc, index }) => {
             onClick={() => window.open(doc.file, "_blank")}
         >
             {/* Hover Accent Line */}
-            <div className="absolute top-0 left-0 w-full h-[2px] bg-black scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+            <div className="absolute top-0 left-0 rtl:left-auto rtl:right-0 w-full h-[2px] bg-black scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rtl:origin-right"></div>
 
             <div className="flex justify-between items-start mb-8">
                 <div className="p-3 bg-gray-50 text-gray-400 group-hover:text-black group-hover:bg-white border border-transparent group-hover:border-gray-200 transition-all duration-300">
@@ -330,7 +337,7 @@ const DocumentCard = ({ doc, index }) => {
                 </h3>
             </div>
 
-            <p className="text-gray-500 text-sm leading-relaxed mb-8 border-l-2 border-gray-100 pl-4">
+            <p className="text-gray-500 text-sm leading-relaxed mb-8 border-l-2 rtl:border-l-0 rtl:border-r-2 border-gray-100 pl-4 rtl:pl-0 rtl:pr-4">
                 {doc.description}
             </p>
 
