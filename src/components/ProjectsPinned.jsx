@@ -1,6 +1,7 @@
 import SwipeRow, { PinScope } from "./SwipeRow";
 
 import { useRef } from "react";
+import { useT } from "@/i18n/Localized";
 import { motion as Motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
@@ -189,6 +190,7 @@ const FloatingObject = ({ type, color, baseX, baseY, animateX, animateY, duratio
  * INDIVIDUAL PROJECT CARD LAYER
  */
 const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
+  const { t, isAr } = useT("work");
   const layerProgress = useTransform(totalProgress, (v) => v - index);
   // Extneded range for rendering safety
   const display = useTransform(layerProgress, (v) => (v > -2 && v < 2 ? "flex" : "none"));
@@ -232,7 +234,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
         </div>
 
         {/* BOTTOM: CONTENT (Mobile) / RIGHT: CONTENT (Desktop) */}
-        <div className="w-full md:w-[52%] h-[62%] md:h-full p-6 md:p-14 flex flex-col justify-center relative text-left">
+        <div className="w-full md:w-[52%] h-[62%] md:h-full p-6 md:p-14 flex flex-col justify-center relative text-left rtl:text-right">
           
           <div className="absolute top-4 right-6 text-[6rem] md:text-[10rem] font-bold text-gray-100/50 -z-10 select-none leading-none">
             {work.id}
@@ -242,7 +244,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
             <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-6">
                <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-yellow-300" />
                <span className="font-mono text-[10px] md:text-sm font-bold uppercase tracking-wider text-gray-500">
-                 {work.cat} — {work.year}
+                 {isAr ? t(`work.items.${work.id}.cat`) : work.cat}{" — "}<bdi>{work.year}</bdi>
                </span>
             </div>
 
@@ -252,7 +254,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
 
             <div className="mb-6 md:mb-10 max-w-lg">
               {/* Text Reveal finishes @ 0.35 */}
-              <ScrollRevealText text={work.desc} progress={layerProgress} range={[-0.1, 0.3]} />
+              <ScrollRevealText text={isAr ? t(`work.items.${work.id}.desc`) : work.desc} progress={layerProgress} range={[-0.1, 0.3]} />
             </div>
 
             <div className="flex flex-wrap gap-2 mb-6 md:mb-12">
@@ -268,7 +270,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
                 <ArrowUpRight className="w-4 h-4 md:w-6 md:h-6" />
               </div>
               <span className="font-bold text-xs md:text-sm uppercase tracking-widest text-gray-900 border-b border-transparent group-hover:border-black transition-colors">
-                  View Case Study
+                  {isAr ? t("work.viewCase") : "View Case Study"}
               </span>
             </a>
           </Motion.div>
@@ -294,6 +296,7 @@ const ProgressDot = ({ index, totalProgress }) => {
  * MAIN COMPONENT
  */
 const ProjectsPinned = () => {
+  const { t, isAr } = useT("work");
   const containerRef = useRef(null);
   const SCROLL_PER_PROJECT = 1.4; // Aggressively reduced for fast travel
   
@@ -327,7 +330,7 @@ const ProjectsPinned = () => {
           <div className="container max-w-7xl mx-auto">
            <div className="flex justify-between items-start">
              <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em]">
-                04 / Selected Works
+                {isAr ? t("work.label") : "04 / Selected Works"}
              </span>
              <div className="flex gap-2">
               {works.map((_, i) => (
@@ -368,11 +371,13 @@ const ProjectsPinned = () => {
 /**
  * PHONES: the three works as a swipe row instead of a tall pinned scroll.
  */
-const MobileWorks = () => (
+const MobileWorks = () => {
+  const { t, isAr } = useT("work");
+  return (
   <section className="md:hidden bg-[#FAFAFA] px-4">
     <PinScope steps={works.length}>
     <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] block mb-5">
-      04 / Selected Works
+      {isAr ? t("work.label") : "04 / Selected Works"}
     </span>
     <SwipeRow peek labels={works.map((w) => w.name)}>
       {works.map((work) => (
@@ -385,10 +390,10 @@ const MobileWorks = () => (
             <div className="relative">
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-1.5 h-1.5 bg-yellow-300" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-gray-500">{work.cat} — {work.year}</span>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-gray-500">{isAr ? t(`work.items.${work.id}.cat`) : work.cat}{" — "}<bdi>{work.year}</bdi></span>
               </div>
               <h3 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight leading-tight">{work.name}</h3>
-              <p className="text-sm text-gray-600 leading-relaxed mb-3">{work.desc}</p>
+              <p className="text-sm text-gray-600 leading-relaxed mb-3">{isAr ? t(`work.items.${work.id}.desc`) : work.desc}</p>
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {work.tags.map((tag) => (
                   <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold uppercase tracking-wide">{tag}</span>
@@ -396,7 +401,7 @@ const MobileWorks = () => (
               </div>
               <a href={work.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3">
                 <span className="w-9 h-9 bg-gray-900 text-white flex items-center justify-center"><ArrowUpRight className="w-4 h-4" /></span>
-                <span className="font-bold text-xs uppercase tracking-widest text-gray-900">View Case Study</span>
+                <span className="font-bold text-xs uppercase tracking-widest text-gray-900">{isAr ? t("work.viewCase") : "View Case Study"}</span>
               </a>
             </div>
           </div>
@@ -405,7 +410,8 @@ const MobileWorks = () => (
     </SwipeRow>
     </PinScope>
   </section>
-);
+  );
+};
 
 const ProjectsPinnedWrapper = () => (
   <div id="work">
