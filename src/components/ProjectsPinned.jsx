@@ -278,6 +278,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
               ))}
             </div>
 
+            {work.link && (
             <a href={work.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 md:gap-4 group cursor-pointer">
               <div className="w-10 h-10 md:w-14 md:h-14 bg-gray-900 text-white flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FBBF24] group-hover:text-black shadow-xl">
                 <ArrowUpRight className="w-4 h-4 md:w-6 md:h-6" />
@@ -286,6 +287,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast }) => {
                   {isAr ? t("work.viewCase") : "View Case Study"}
               </span>
             </a>
+            )}
           </Motion.div>
         </div>
       </div>
@@ -412,10 +414,12 @@ const MobileWorks = () => {
                   <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-semibold uppercase tracking-wide">{tag}</span>
                 ))}
               </div>
+              {work.link && (
               <a href={work.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3">
                 <span className="w-9 h-9 bg-gray-900 text-white flex items-center justify-center"><ArrowUpRight className="w-4 h-4" /></span>
                 <span className="font-bold text-xs uppercase tracking-widest text-gray-900">{isAr ? t("work.viewCase") : "View Case Study"}</span>
               </a>
+              )}
             </div>
           </div>
         </article>
