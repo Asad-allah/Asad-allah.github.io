@@ -23,7 +23,7 @@ const Hero = () => {
             {/* Top Metadata - NOW FIXED/STICKY */}
             <motion.div
                 style={{ opacity: metaOpacity, y: metaY }} // Bind scroll transforms
-                className="hidden md:flex md:fixed top-12 left-0 right-0 px-6 md:px-12 justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
+                className="hidden md:flex md:fixed top-12 left-0 right-0 px-6 md:px-12 md:pe-24 rtl:md:ps-24 justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
             >
                 <div>
                     <p>{t("hero.location")}</p>
