@@ -89,8 +89,8 @@ export const ClicksDiagram = ({ labels }) => (
 
 // Growth steps: analysis -> build -> launch -> growth (services / conceptual)
 export const GrowthDiagram = ({ labels }) => (
-  <svg viewBox="0 0 640 190" className="w-full h-auto" role="img" aria-label={labels.join(" - ")}>
-    <path d="M30 170 H 610" stroke="#e5e7eb" strokeWidth="1" />
+  <svg viewBox="0 0 740 190" className="w-full h-auto" role="img" aria-label={labels.join(" - ")}>
+    <path d="M30 170 H 715" stroke="#e5e7eb" strokeWidth="1" />
     {labels.map((l, i) => {
       const h = 34 + i * 30;
       const x = 50 + i * 140;
