@@ -4,6 +4,8 @@ import { useLang } from "@/i18n/LanguageContext";
 import { shell, workHome } from "@/data/innerContent";
 import { caseFilesEn } from "@/data/caseFilesEn";
 import { caseFilesAr } from "@/data/caseFilesAr";
+import BuilderScene from "./BuilderScene";
+import { builderScenes } from "@/data/builderScenes";
 
 // Compact selected work: real product visuals, two lines each, click-through to the case file.
 const PRODUCT_IDS = ["vocabmaster", "sheikh", "backup-pos", "neonradar"];
@@ -23,6 +25,10 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</h2>
         <p className="text-gray-500 text-sm md:text-base mb-10 md:mb-14">{C.intro}</p>
+
+        <div className="mb-14 md:mb-20">
+          <BuilderScene src={builderScenes.build.src} line={builderScenes.build.line} flip />
+        </div>
 
         {/* My products — real visuals */}
         <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>

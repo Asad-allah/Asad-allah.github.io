@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { situations } from "@/data/innerContent";
+import BuilderScene from "./BuilderScene";
+import { builderScenes } from "@/data/builderScenes";
 
 // The value statement + "how I help, by where you stand". Few words, generous air.
 const Situations = () => {
@@ -39,6 +41,10 @@ const Situations = () => {
         >
           {C.title}
         </motion.h3>
+
+        <div className="mb-14 md:mb-24">
+          <BuilderScene src={builderScenes.understand.src} line={builderScenes.understand.line} />
+        </div>
 
         <div className="grid md:grid-cols-2 gap-4 md:gap-6">
           {C.items.map((item, i) => (

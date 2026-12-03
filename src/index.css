@@ -89,3 +89,10 @@
   text-transform: uppercase !important;
   letter-spacing: 0.1em !important;
 }
+
+/* ?snap mode: force final animation state so full-page verification screenshots
+   render everything without needing scroll-triggered whileInView to fire. */
+html[data-snap] * {
+  opacity: 1 !important;
+  transform: none !important;
+}

@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { trust } from "@/data/innerContent";
+import BuilderScene from "./BuilderScene";
+import { builderScenes } from "@/data/builderScenes";
 
 const Trust = () => {
   const { lang } = useLang();
@@ -11,6 +13,9 @@ const Trust = () => {
       <div className="max-w-5xl mx-auto">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-10 md:mb-14">{C.title}</h2>
+        <div className="mb-12 md:mb-16">
+          <BuilderScene src={builderScenes.trust.src} line={builderScenes.trust.line} />
+        </div>
         <div className="space-y-5 md:space-y-6">
           {C.items.map((x, i) => (
             <motion.div

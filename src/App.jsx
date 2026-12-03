@@ -18,6 +18,8 @@ import Situations from "@/components/home/Situations";
 import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
 import Contact from "@/components/Contact";
+import BuilderScene from "@/components/home/BuilderScene";
+import { builderScenes } from "@/data/builderScenes";
 
 // Inner views (click-through)
 import CaseFilesView from "@/components/views/CaseFilesView";
@@ -32,9 +34,21 @@ const viewTransition = {
 };
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  // ?snap skips the intro loader (used for visual verification screenshots)
+  const [isLoading, setIsLoading] = useState(
+    () => !(typeof window !== "undefined" && new URLSearchParams(window.location.search).has("snap"))
+  );
   // null = home. Otherwise { name: "cases" | "services" | "about", caseId? }
-  const [view, setView] = useState(null);
+  // ?view=cases|services|about (&case=<id>) opens an inner view directly (deep links + verification screenshots)
+  const [view, setView] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("view");
+    if (name === "cases" || name === "services" || name === "about") {
+      return { name, caseId: params.get("case") };
+    }
+    return null;
+  });
   const savedScroll = useRef(0);
 
   useEffect(() => {
@@ -44,6 +58,12 @@ function App() {
     }, 1500);
 
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("snap")) {
+      document.documentElement.dataset.snap = "1";
+    }
   }, []);
 
   const openView = (name, caseId = null) => {
@@ -172,6 +192,11 @@ function App() {
                   <Localized section="hero">
                     <Hero />
                   </Localized>
+                  <section className="px-6 md:px-12 pt-14 md:pt-24 pb-4 md:pb-8 bg-[#FAFAFA]">
+                    <div className="max-w-5xl mx-auto">
+                      <BuilderScene src={builderScenes.problem.src} line={builderScenes.problem.line} />
+                    </div>
+                  </section>
                   <Localized section="situations">
                     <Situations />
                   </Localized>
@@ -184,6 +209,11 @@ function App() {
                   <Localized section="trust">
                     <Trust />
                   </Localized>
+                  <section className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24 bg-[#FAFAFA]">
+                    <div className="max-w-5xl mx-auto">
+                      <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
+                    </div>
+                  </section>
                   <Localized section="contact">
                     <Contact />
                   </Localized>
