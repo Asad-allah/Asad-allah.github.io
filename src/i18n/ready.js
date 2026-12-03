@@ -11,4 +11,8 @@ export const arReady = {
   caseStudies: true,
   blueprint: true,
   contact: true,
+  situations: true,
+  trust: true,
+  caseFiles: true,
+  servicesView: true,
 };

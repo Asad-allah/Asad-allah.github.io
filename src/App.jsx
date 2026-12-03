@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 
 // Enhanced UI Components
@@ -12,18 +12,30 @@ import LanguageToggle from "@/components/ui/LanguageToggle";
 import Localized from "@/i18n/Localized";
 import DraftBadge from "@/components/ui/DraftBadge";
 
-// Section Components
+// Home sections (simplified)
 import Hero from "@/components/Hero";
-import ExperienceTimeline from "@/components/ExperienceTimeline";
-import Education from "@/components/Education";
-import SkillsMatrix from "@/components/SkillsMatrix";
-import ProjectsPinned from "@/components/ProjectsPinned";
-import CaseStudy from "@/components/CaseStudy";
-import BusinessAnalysis from "@/components/BusinessAnalysis";
+import Situations from "@/components/home/Situations";
+import WorksCompact from "@/components/home/WorksCompact";
+import Trust from "@/components/home/Trust";
 import Contact from "@/components/Contact";
+
+// Inner views (click-through)
+import CaseFilesView from "@/components/views/CaseFilesView";
+import ServicesView from "@/components/views/ServicesView";
+import AboutView from "@/components/views/AboutView";
+
+const viewTransition = {
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -12 },
+  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+};
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
+  // null = home. Otherwise { name: "cases" | "services" | "about", caseId? }
+  const [view, setView] = useState(null);
+  const savedScroll = useRef(0);
 
   useEffect(() => {
     // Simulate loading time for dramatic effect
@@ -33,6 +45,49 @@ function App() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  const openView = (name, caseId = null) => {
+    savedScroll.current = window.scrollY;
+    setView({ name, caseId });
+  };
+
+  const closeView = () => setView(null);
+
+  // Nav anchor clicked: if an inner view is open, close it first, then scroll to the section
+  const goHomeTo = (anchorId) => {
+    const scroll = () => {
+      if (anchorId === "hero") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    if (view) {
+      savedScroll.current = 0;
+      setView(null);
+      requestAnimationFrame(() => requestAnimationFrame(scroll));
+    } else {
+      scroll();
+    }
+  };
+
+  useEffect(() => {
+    if (view) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      window.scrollTo({ top: savedScroll.current, behavior: "instant" });
+    }
+  }, [view]);
+
+  // Esc closes an inner view
+  useEffect(() => {
+    if (!view) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closeView();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [view]);
 
   return (
     <div className="bg-[#FAFAFA] min-h-screen">
@@ -103,7 +158,7 @@ function App() {
 
         {/* Navigation */}
         <Localized section="nav">
-          <StickyNav />
+          <StickyNav onOpenView={openView} onGoHome={goHomeTo} />
         </Localized>
         <LanguageToggle />
         <DraftBadge />
@@ -111,30 +166,52 @@ function App() {
         {/* Main Content */}
         <main className="min-h-screen bg-transparent text-gray-900 antialiased selection:bg-yellow-300 selection:text-black relative">
           <div className="relative z-10">
-            <Localized section="hero">
-              <Hero />
-            </Localized>
-            <Localized section="experience">
-              <ExperienceTimeline />
-            </Localized>
-            <Localized section="education">
-              <Education />
-            </Localized>
-            <Localized section="skills">
-              <SkillsMatrix />
-            </Localized>
-            <Localized section="work">
-              <ProjectsPinned />
-            </Localized>
-            <Localized section="caseStudies">
-              <CaseStudy />
-            </Localized>
-            <Localized section="blueprint">
-              <BusinessAnalysis />
-            </Localized>
-            <Localized section="contact">
-              <Contact />
-            </Localized>
+            <AnimatePresence mode="wait">
+              {view === null && (
+                <Motion.div key="home" {...viewTransition}>
+                  <Localized section="hero">
+                    <Hero />
+                  </Localized>
+                  <Localized section="situations">
+                    <Situations />
+                  </Localized>
+                  <Localized section="work">
+                    <WorksCompact
+                      onOpenCase={(id) => openView("cases", id)}
+                      onOpenAllCases={() => openView("cases")}
+                    />
+                  </Localized>
+                  <Localized section="trust">
+                    <Trust />
+                  </Localized>
+                  <Localized section="contact">
+                    <Contact />
+                  </Localized>
+                </Motion.div>
+              )}
+
+              {view?.name === "cases" && (
+                <Motion.div key="cases" {...viewTransition}>
+                  <Localized section="caseFiles">
+                    <CaseFilesView initialId={view.caseId} onClose={closeView} />
+                  </Localized>
+                </Motion.div>
+              )}
+
+              {view?.name === "services" && (
+                <Motion.div key="services" {...viewTransition}>
+                  <Localized section="servicesView">
+                    <ServicesView onClose={closeView} />
+                  </Localized>
+                </Motion.div>
+              )}
+
+              {view?.name === "about" && (
+                <Motion.div key="about" {...viewTransition}>
+                  <AboutView onClose={closeView} />
+                </Motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </main>
       </div>

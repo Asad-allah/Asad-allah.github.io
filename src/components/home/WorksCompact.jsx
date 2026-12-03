@@ -1,0 +1,109 @@
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { useLang } from "@/i18n/LanguageContext";
+import { shell, workHome } from "@/data/innerContent";
+import { caseFilesEn } from "@/data/caseFilesEn";
+import { caseFilesAr } from "@/data/caseFilesAr";
+
+// Compact selected work: real product visuals, two lines each, click-through to the case file.
+const PRODUCT_IDS = ["vocabmaster", "sheikh", "backup-pos", "neonradar"];
+const CLIENT_IDS = ["governorate", "wafa", "bayvero"];
+
+const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
+  const { lang } = useLang();
+  const C = workHome[lang] || workHome.en;
+  const S = shell[lang] || shell.en;
+  const isAr = lang === "ar";
+  const cases = isAr ? caseFilesAr : caseFilesEn;
+  const byId = (id) => cases.find((c) => c.id === id);
+
+  return (
+    <section id="work" className="px-6 md:px-12 py-16 md:py-28 bg-[#FAFAFA]">
+      <div className="max-w-6xl mx-auto">
+        <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
+        <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</h2>
+        <p className="text-gray-500 text-sm md:text-base mb-10 md:mb-14">{C.intro}</p>
+
+        {/* My products — real visuals */}
+        <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-14 md:mb-20">
+          {PRODUCT_IDS.map((id, i) => {
+            const c = byId(id);
+            if (!c) return null;
+            return (
+              <motion.button
+                key={id}
+                type="button"
+                onClick={() => onOpenCase(id)}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                transition={{ duration: 0.55, delay: i * 0.07, ease: "easeOut" }}
+                className="group text-start bg-white border border-gray-200 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1 overflow-hidden"
+              >
+                {c.image && (
+                  <div className="border-b border-gray-200 overflow-hidden">
+                    <img
+                      src={`${import.meta.env.BASE_URL}${c.image}`}
+                      alt={c.title}
+                      loading="lazy"
+                      className="w-full h-36 md:h-40 object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
+                <div className="p-4 md:p-5">
+                  <span className="block text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-gray-400 mb-2">
+                    {S.caseFile} {c.no} · {c.status}
+                  </span>
+                  <span className="block font-serif italic text-lg md:text-xl text-gray-900 leading-snug mb-2">{c.title.split("—")[0].trim()}</span>
+                  <span className="block text-gray-600 text-[13px] leading-[1.7] line-clamp-2 mb-3">{c.summary}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900 border-b-2 border-yellow-300 pb-0.5 group-hover:border-gray-900 transition-colors">
+                    {S.readCta}
+                    <ArrowUpRight size={12} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+                  </span>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Client work — typographic rows, no invented imagery */}
+        <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
+        <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
+          {CLIENT_IDS.map((id) => {
+            const c = byId(id);
+            if (!c) return null;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onOpenCase(id)}
+                className="group w-full text-start flex items-center gap-4 md:gap-8 py-5 md:py-6 px-2 md:px-4 transition-colors hover:bg-white"
+              >
+                <span className="font-serif italic text-2xl md:text-3xl text-gray-300 group-hover:text-yellow-400 transition-colors shrink-0">{c.no}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-serif italic text-lg md:text-2xl text-gray-900 leading-snug truncate">{c.title}</span>
+                  <span className="block text-gray-500 text-[13px] md:text-sm mt-1 truncate">
+                    <span className="[background:linear-gradient(transparent_74%,rgba(253,224,71,0.55)_74%)]">{c.highlight}</span>
+                  </span>
+                </span>
+                <ArrowUpRight size={20} className="shrink-0 text-gray-400 transition-all group-hover:text-gray-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenAllCases}
+          className="group inline-flex items-center gap-3 px-8 py-4 bg-gray-900 text-white text-[12px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors"
+        >
+          {C.allCases}
+          <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "←" : "→"}</span>
+        </button>
+      </div>
+    </section>
+  );
+};
+
+export default WorksCompact;

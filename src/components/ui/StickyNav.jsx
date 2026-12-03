@@ -2,17 +2,27 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useT } from "@/i18n/Localized";
 
-const navItems = [
-    { id: "hero", label: "Intro", labelKey: "nav.intro", href: "#" },
-    { id: "experience", label: "Timeline", labelKey: "nav.timeline", href: "#experience" },
-    { id: "education", label: "Academic", labelKey: "nav.academic", href: "#education" },
-    { id: "skills", label: "Skills", labelKey: "nav.skills", href: "#skills" },
-    { id: "work", label: "Work", labelKey: "nav.work", href: "#work" },
-    { id: "case-studies", label: "Case Studies", labelKey: "nav.caseStudies", href: "#case-studies" },
-    { id: "contact", label: "Contact", labelKey: "nav.contact", href: "#contact" },
+const anchorItems = [
+    { id: "hero", labelKey: "nav.intro", href: "#" },
+    { id: "situations", labelKey: "nav.situations", href: "#situations" },
+    { id: "work", labelKey: "nav.work", href: "#work" },
+    { id: "contact", labelKey: "nav.contact", href: "#contact" },
 ];
 
-const StickyNav = () => {
+// Inner views, opened as click-through pages
+const viewItems = [
+    { view: "cases", labelKey: "nav.caseStudies" },
+    { view: "services", labelKey: "nav.services" },
+    { view: "about", labelKey: "nav.about" },
+];
+
+const linkClass = (active) =>
+    `nav-link transition-all duration-300 origin-left flex items-center gap-2 text-left ${active
+        ? "text-yellow-400 font-bold scale-110 translate-x-2"
+        : "hover:text-white hover:translate-x-1"
+    }`;
+
+const StickyNav = ({ onOpenView, onGoHome }) => {
     const { t } = useT("nav");
     const [activeSection, setActiveSection] = useState("hero");
 
@@ -27,7 +37,7 @@ const StickyNav = () => {
     // Handle Active State on Scroll
     useEffect(() => {
         const handleScroll = () => {
-            const sections = navItems.map(item => item.id);
+            const sections = anchorItems.map(item => item.id);
             const scrollPosition = window.scrollY + 200; // Offset
 
             for (const section of sections) {
@@ -65,14 +75,16 @@ const StickyNav = () => {
                 />
             </div>
 
-            {navItems.map((item) => (
+            {anchorItems.map((item) => (
                 <a
                     key={item.id}
                     href={item.href}
-                    className={`nav-link transition-all duration-300 origin-left flex items-center gap-2 ${activeSection === item.id
-                        ? "text-yellow-400 font-bold scale-110 translate-x-2"
-                        : "hover:text-white hover:translate-x-1"
-                        }`}
+                    onClick={(e) => {
+                        if (!onGoHome) return;
+                        e.preventDefault();
+                        onGoHome(item.id);
+                    }}
+                    className={linkClass(activeSection === item.id)}
                 >
                     {activeSection === item.id && (
                         <motion.div
@@ -82,6 +94,19 @@ const StickyNav = () => {
                     )}
                     {t(item.labelKey)}
                 </a>
+            ))}
+
+            <div className="w-8 h-[1px] bg-gray-500/50 my-2" />
+
+            {viewItems.map((item) => (
+                <button
+                    key={item.view}
+                    type="button"
+                    onClick={() => onOpenView?.(item.view)}
+                    className={linkClass(false)}
+                >
+                    {t(item.labelKey)}
+                </button>
             ))}
 
             <div className="w-8 h-[1px] bg-gray-500/50 my-2" />

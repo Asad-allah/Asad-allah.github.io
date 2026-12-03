@@ -14,6 +14,9 @@ const ar = {
     skills: "المهارات",
     work: "الأعمال",
     caseStudies: "دراسات الحالة",
+    situations: "كيف بساعدك",
+    services: "الخدمات",
+    about: "عني",
     contact: "التواصل",
     cv: "تحميل السيرة الذاتية",
   },
@@ -351,7 +354,7 @@ const ar = {
     ],
   },
   contact: {
-    label: "07 / التواصل",
+    label: "04 / التواصل",
     titleA: "لنبدأ",
     titleB: "الحوار.",
     linkedinValue: "تواصل معي",
