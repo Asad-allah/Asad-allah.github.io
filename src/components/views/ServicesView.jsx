@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { shell, servicesContent } from "@/data/innerContent";
 import ViewShell from "./ViewShell";
 import Diagram from "./Diagrams";
+import { ReadingCards } from "@/components/home/Situations";
 
 const fade = {
   initial: { opacity: 0, y: 20 },
@@ -21,47 +21,17 @@ const item = (i, x = 0) => ({
 });
 
 
-// Enter and exit with the scroll: rises and fades in as it comes up the screen, fades and lifts out as it leaves the top.
-const OutcomeCard = ({ o, i }) => {
-  const ref = useRef(null);
-  // Plain scroll listener writing inline styles: no framer, no CSS scroll timelines, and it does not
-  // look at prefers-reduced-motion, so it works the same on every phone.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const apply = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      const r = el.getBoundingClientRect();
-      // p: 0 when the card's top is at the bottom of the screen, 1 when its bottom reaches the top.
-      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      let op, ty, sc;
-      if (p < 0.22) { const t = ease(p / 0.22); op = t; ty = 56 * (1 - t); sc = 0.95 + 0.05 * t; }
-      else if (p > 0.8) { const t = (p - 0.8) / 0.2; op = 1 - t; ty = -40 * t; sc = 1 - 0.03 * t; }
-      else { op = 1; ty = 0; sc = 1; }
-      el.style.opacity = String(op);
-      el.style.transform = `translate3d(0,${ty}px,0) scale(${sc})`;
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
-    apply();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, []);
-  return (
-    <li
-      ref={ref}
-      style={{ opacity: 0, willChange: "transform, opacity" }}
-      className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-[border-color,box-shadow] duration-300"
-    >
-      <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
-      <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
-      <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
-    </li>
-  );
-};
+// Desktop: same staggered reveal the home Situations cards use.
+const OutcomeCard = ({ o, i }) => (
+  <motion.li
+    {...item(i)}
+    className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-[border-color,box-shadow] duration-300"
+  >
+    <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
+    <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
+    <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
+  </motion.li>
+);
 
 const ServicesView = ({ onClose }) => {
   const { lang } = useLang();
@@ -147,7 +117,8 @@ const ServicesView = ({ onClose }) => {
         <motion.section {...fade} className="py-10 md:py-14 border-t border-gray-200">
           <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">05</span>
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.listTitle}</h3>
-          <ol className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 list-none">
+          <ReadingCards quote={false} items={C.outcomes.map((o) => ({ q: o.title, a: o.text }))} />
+          <ol className="hidden md:grid grid-cols-2 gap-5 list-none">
             {C.outcomes.map((o, i) => (
               <OutcomeCard key={o.title} o={o} i={i} />
             ))}

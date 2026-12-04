@@ -76,7 +76,7 @@ const StatementReveal = ({ text, highlights, rtl }) => {
 
 // Mobile reading effect: the four situations are pinned one card at a time.
 // Each card takes the screen in turn (fade + slight rise), the others are hidden until their turn.
-const ReadingCard = ({ item, i, n, progress }) => {
+export const ReadingCard = ({ item, i, n, progress, quote = true }) => {
   const seg = 1 / n;
   const a = i * seg;
   const b = (i + 1) * seg;
@@ -98,7 +98,7 @@ const ReadingCard = ({ item, i, n, progress }) => {
       className="col-start-1 row-start-1 bg-white border border-gray-900 shadow-[6px_6px_0_0_#FDE047] p-6 self-center"
     >
       <span className="block font-serif italic text-4xl text-gray-300 mb-5">{String(i + 1).padStart(2, "0")}</span>
-      <p className="font-serif italic text-2xl text-gray-900 leading-snug mb-4">«{item.q}»</p>
+      <p className="font-serif italic text-2xl text-gray-900 leading-snug mb-4">{quote ? `«${item.q}»` : item.q}</p>
       <p className="text-gray-600 text-[16px] leading-[1.8]">{item.a}</p>
     </motion.div>
   );
@@ -110,7 +110,7 @@ const ReadingBar = ({ i, n, progress }) => {
   return <motion.span style={{ opacity }} className="h-[3px] w-8 bg-gray-900" />;
 };
 
-const ReadingCards = ({ items }) => {
+export const ReadingCards = ({ items, quote = true }) => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const n = items.length;
@@ -121,7 +121,7 @@ const ReadingCards = ({ items }) => {
           {items.map((_, i) => <ReadingBar key={i} i={i} n={n} progress={scrollYProgress} />)}
         </div>
         <div className="grid">
-          {items.map((item, i) => <ReadingCard key={i} item={item} i={i} n={n} progress={scrollYProgress} />)}
+          {items.map((item, i) => <ReadingCard key={i} item={item} i={i} n={n} progress={scrollYProgress} quote={quote} />)}
         </div>
       </div>
     </div>
