@@ -18,20 +18,18 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 const Note = ({ kind, text, style, nref }) => (
   <div
     ref={nref}
-    style={{ ...style, willChange: "transform, opacity", boxShadow: "0 7px 6px -6px rgba(17,24,39,0.5)" }}
-    className={`absolute grid place-items-center text-center font-mono uppercase leading-tight px-2 opacity-0
-      before:content-[''] before:absolute before:-top-[5px] before:left-1/2 before:-translate-x-1/2 before:w-8 before:h-[9px] before:bg-yellow-200/80 before:border-x before:border-gray-900/10
-      after:content-[''] after:absolute after:right-0 after:bottom-0 after:w-4 after:h-4 after:[background:linear-gradient(135deg,transparent_50%,rgba(17,24,39,0.16)_50%)]
-      ${kind === "act" ? "bg-yellow-300 border border-gray-900 text-gray-900 font-bold text-[12px] tracking-[0.18em] "
-      : kind === "step" ? "bg-[#FFF3A8] border border-gray-900/60 text-gray-900 text-[10.5px] tracking-[0.08em] "
-      : "bg-[#FAFAFA] border border-gray-900/40 text-gray-700 text-[10px] tracking-[0.06em] "}`}
+    style={{ ...style, willChange: "transform, opacity" }}
+    className={`sm-note sm-${kind} absolute grid place-items-center text-center font-mono uppercase leading-tight px-2 opacity-0
+      ${kind === "act" ? "text-gray-900 font-bold text-[12px] tracking-[0.18em] "
+      : kind === "step" ? "text-gray-900 text-[10.5px] tracking-[0.08em] "
+      : "text-gray-700 text-[10px] tracking-[0.06em] "}`}
   >
-    {text}
+    <span className="relative z-[1]">{text}</span>
   </div>
 );
 
 const StoryMap = ({ wrapRef }) => {
-  const els = useRef([]), lines = useRef([]), title = useRef(null);
+  const els = useRef([]), lines = useRef([]), title = useRef(null), root = useRef(null);
   const list = [];
   COLS.forEach((c, ci) => {
     list.push({ kind: "act", ci, text: c.act, x: c.x, w: COLW, row: 0 });
@@ -77,8 +75,9 @@ const StoryMap = ({ wrapRef }) => {
         // flies in from the camera (big, close), slaps onto the wall (squash), settles; shadow tightens
         const u = clamp(t / 0.7), e = u * u * (3 - 2 * u), q = clamp((t - 0.7) / 0.3);
         const scale = t <= 0 ? 2.6 : t < 0.7 ? 2.6 - 1.6 * e : 1 - 0.07 * Math.sin(Math.PI * Math.min(1, q / 0.5)) * (q < 0.5 ? 1 : 0.35 * (1 - q) / 0.5 * 2);
-        const near = 1 - e, dx = (vw / 2 - nt.x * vw) * 0.25 * near, dy = (vh * 0.25) * near * -1;
+        const near = 1 - e, dx = (vw / 2 - nt.x * vw) * 0.25 * near, dy = -vh * 0.25 * near;
         const rot = ROT[i % 16] * (1 + near * 2.5);
+        const zi = t < 1 ? "40" : "1"; if (el.style.zIndex !== zi) el.style.zIndex = zi;
         el.style.opacity = String(clamp(t / 0.12) * dim);
         el.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${scale})`;
               });
@@ -94,7 +93,7 @@ const StoryMap = ({ wrapRef }) => {
     return () => { cancelAnimationFrame(raf); clearTimeout(t1); clearTimeout(t2); window.removeEventListener("scroll", on); window.removeEventListener("resize", rl); };
   }, []);
   return (
-    <div aria-hidden="true" className="hidden md:block absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+    <div aria-hidden="true" ref={root} className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden">
       <div ref={title} className="absolute left-[3%] font-mono text-[11px] uppercase tracking-[0.22em] leading-[1.7] text-gray-900 opacity-0">
         How to build<br /><span className="font-serif italic normal-case tracking-normal text-[26px] leading-none">Assad Allah</span>
       </div>
