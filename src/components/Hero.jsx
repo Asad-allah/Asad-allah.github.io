@@ -15,7 +15,7 @@ const Hero = () => {
     const metaY = useTransform(scrollY, [0, 800], [0, -50]); // Slide up slightly
 
     return (
-        <section className="relative min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
+        <section className="hero-sec relative min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
@@ -23,7 +23,7 @@ const Hero = () => {
             {/* Top Metadata - NOW FIXED/STICKY */}
             <motion.div
                 style={{ opacity: metaOpacity, y: metaY }} // Bind scroll transforms
-                className="hidden md:flex md:fixed top-12 left-0 right-0 px-6 md:px-12 md:pe-24 rtl:md:ps-24 justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
+                className="hero-meta hidden md:flex md:fixed top-12 left-0 right-0 px-6 md:px-12 md:pe-24 rtl:md:ps-24 justify-between items-start text-sm md:text-base font-mono font-medium tracking-widest text-gray-500 uppercase z-50 pointer-events-none w-full"
             >
                 <div>
                     <p>{t("hero.location")}</p>
