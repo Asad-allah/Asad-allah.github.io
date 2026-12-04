@@ -214,7 +214,7 @@ function App() {
                   <Localized section="hero">
                     <Hero />
                   </Localized>
-                  <section className="px-6 md:px-12 pt-14 md:pt-24 pb-4 md:pb-8 bg-[#FAFAFA]">
+                  <section className="px-6 md:px-12 pt-14 md:pt-12 pb-4 md:pb-8 bg-[#FAFAFA]">
                     <div className="max-w-5xl md:max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto">
                       <BuilderScene src={builderScenes.problem.src} under={builderScenes.problem.under} line={builderScenes.problem.line} />
                     </div>

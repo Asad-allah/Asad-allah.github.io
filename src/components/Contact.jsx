@@ -33,14 +33,14 @@ const Contact = () => {
     const { t, isAr } = useT("contact");
     return (
         <section id="contact" className="pt-10 pb-24 md:pt-[64px] md:pb-10 px-6 md:px-12 bg-black text-white relative overflow-hidden">
-            <div className="container max-w-7xl mx-auto relative z-10">
+            <div className="container max-w-7xl mx-auto relative z-10 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-12 md:items-center md:min-h-[calc(100svh-56px-104px)]">
                 {/* HEADLINE */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-5 border-b border-white/20 pb-8 md:pb-4">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-0 border-b border-white/20 pb-8 md:border-b-0 md:pb-0">
                     <div>
                         <span className="text-xs md:text-base font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 md:mb-2 block">
                             {isAr ? t("contact.label") : "05 / Contact"}
                         </span>
-                        <h2 className="text-5xl md:text-6xl font-serif italic tracking-tighter leading-[0.8]">
+                        <h2 className="text-5xl md:text-7xl font-serif italic tracking-tighter leading-[0.8]">
                             {isAr ? t("contact.titleA") : "Start the"} <br />
                             <span className="font-sans font-bold not-italic text-white">{isAr ? t("contact.titleB") : "Dialogue."}</span>
                         </h2>
@@ -110,7 +110,7 @@ const Contact = () => {
                 </div>
 
                 {/* FOOTER */}
-                <nav className="mt-12 md:mt-6 pt-4 border-t border-white/10 flex flex-wrap gap-x-8 gap-y-3 text-xs md:text-base font-mono uppercase tracking-widest text-gray-300">
+                <nav className="mt-12 md:mt-8 md:col-span-2 pt-4 border-t border-white/10 flex flex-wrap gap-x-8 gap-y-3 text-xs md:text-base font-mono uppercase tracking-widest text-gray-300">
                     {[["cases", "Case Studies", "دراسات الحالة"], ["services", "Services", "الخدمات"], ["about", "About", "نبذة عني"]].map(([v, en, ar]) => (
                         <button key={v} type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-view", { detail: v }))} className="hover:text-yellow-400 transition-colors">
                             {isAr ? ar : en}
@@ -120,7 +120,7 @@ const Contact = () => {
                         ↑
                     </button>
                 </nav>
-                <div className="mt-8 md:mt-10 pt-4 flex flex-col md:flex-row justify-between items-center text-xs md:text-sm font-mono text-gray-400 uppercase tracking-widest">
+                <div className="mt-8 md:mt-3 md:col-span-2 pt-4 flex flex-col md:flex-row justify-between items-center text-xs md:text-sm font-mono text-gray-400 uppercase tracking-widest">
                     <p dir="ltr">© 2026 Assad Allah Alebrahim</p>
                     <p>{isAr ? t("contact.designedIn") : "Designed in Damascus"}</p>
                 </div>

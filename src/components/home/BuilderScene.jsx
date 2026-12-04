@@ -48,7 +48,7 @@ const BuilderScene = ({ src, line, flip = false, under }) => {
         whileInView={{ opacity: 1, y: 0, clipPath: "inset(-20% -12% -20% -12%)" }}
         viewport={{ once: true, margin: "0px 0px -12% 0px" }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[300px] md:max-w-[min(440px,calc((100svh-200px)*0.88))] lg:max-w-[min(540px,calc((100svh-200px)*0.88))] 2xl:max-w-[min(660px,calc((100svh-200px)*0.88))] shrink-0"
+        className="w-full max-w-[300px] md:max-w-[min(340px,calc((100svh-280px)*0.88))] lg:max-w-[min(400px,calc((100svh-280px)*0.88))] 2xl:max-w-[min(460px,calc((100svh-280px)*0.88))] shrink-0"
       >
         {under && canHover ? (
           <div>
@@ -69,7 +69,7 @@ const BuilderScene = ({ src, line, flip = false, under }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "0px 0px -12% 0px" }}
         transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-        className="font-serif italic text-2xl md:text-5xl lg:text-6xl text-gray-900 leading-[1.3] max-w-[22ch] text-center md:text-start"
+        className="font-serif italic text-2xl md:text-4xl lg:text-5xl text-gray-900 leading-[1.3] max-w-[24ch] text-center md:text-start"
       >
         <span className="[background:linear-gradient(transparent_76%,rgba(253,224,71,0.55)_76%)]">
           {text}

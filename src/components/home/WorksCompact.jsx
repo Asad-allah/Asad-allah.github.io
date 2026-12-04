@@ -24,7 +24,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
 
   return (
     <>
-    <Slide id="work" className="py-16 md:py-28">
+    <Slide id="work" className="py-16 md:pt-28 md:pb-0">
       <div className="max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto px-6 md:px-12">
         <span className="block text-[10px] md:text-[13px] font-mono font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">{C.label}</span>
         <MaskTitle className="font-serif italic text-3xl md:text-6xl text-gray-900 mb-4 md:mb-6">{C.title}</MaskTitle>
@@ -89,8 +89,8 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       </div>
     </Slide>
 
-    <Slide id="clients" className="pt-4 pb-16 md:py-16">
-      <div className="max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto px-6 md:px-12">
+    <Slide id="clients" className="pt-4 pb-16 md:pt-6 md:pb-14">
+      <div className="max-w-6xl md:max-w-4xl lg:max-w-5xl mx-auto px-6 md:px-10">
         {/* Client work — typographic rows, no invented imagery */}
         <Motion.h3 initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.6, delay: 0, ease: [0.22, 1, 0.36, 1] }} className="text-[11px] md:text-[15px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 md:pb-4 mb-2">{C.clientsTitle}</Motion.h3>
         <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
