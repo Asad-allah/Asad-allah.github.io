@@ -4,6 +4,7 @@ import { Target, UserRound, Search, Route, TrendingUp, ArrowUpRight } from "luci
 import { useLang } from "@/i18n/LanguageContext";
 import { shell } from "@/data/innerContent";
 import Diagram from "./Diagrams";
+import CaseTitle from "./CaseTitle";
 
 const sectionIcons = [Target, UserRound, Search, Route, TrendingUp];
 
@@ -44,7 +45,7 @@ const TransformStrip = ({ transform }) => {
   return (
     <div ref={ref} className="flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] md:items-stretch gap-3 md:gap-0 border-y border-gray-900 py-5 md:py-0 my-2">
       <div className={`p-5 md:p-6 border-2 border-dashed md:m-5 transition-all duration-500 ${after ? "border-gray-200 bg-gray-50" : "border-gray-900 bg-white"}`}>
-        <span className={`block text-[12px] font-mono font-bold uppercase tracking-[0.2em] mb-2 transition-colors duration-500 ${after ? "text-gray-400" : "text-gray-900"}`}>{S.before}</span>
+        <span className={`block text-[14px] md:text-[12px] font-mono font-bold uppercase tracking-[0.2em] mb-2 transition-colors duration-500 ${after ? "text-gray-400" : "text-gray-900"}`}>{S.before}</span>
         <p className={`font-serif italic text-[19px] md:text-lg leading-relaxed transition-colors duration-500 ${after ? "text-gray-400" : "text-gray-900"}`}>{transform.before}</p>
       </div>
       <div className="self-center text-gray-900 text-2xl md:px-2 md:text-2xl">
@@ -52,7 +53,7 @@ const TransformStrip = ({ transform }) => {
         <span className="hidden md:inline">{isAr ? "←" : "→"}</span>
       </div>
       <div className={`p-5 md:p-6 border-2 md:m-5 transition-all duration-500 ${after ? "border-gray-900 bg-yellow-300 shadow-[4px_4px_0_0_#111827] md:scale-[1.02]" : "border-gray-300 bg-white"}`}>
-        <span className="block text-[12px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900 mb-2">{S.after}</span>
+        <span className="block text-[14px] md:text-[12px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900 mb-2">{S.after}</span>
         <p className="font-serif italic text-[19px] md:text-lg text-gray-900 leading-relaxed font-semibold">{transform.after}</p>
       </div>
     </div>
@@ -129,20 +130,20 @@ const CaseFileReader = ({ c }) => {
             </span>
           ))}
         </div>
-        <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 leading-tight max-w-[22ch] mb-4 md:mb-6">{c.title}</h2>
+        <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 leading-tight max-w-[22ch] mb-4 md:mb-6"><CaseTitle title={c.title} /></h2>
         <p className="text-gray-600 text-base md:text-xl leading-[1.8] max-w-[60ch] border-s-2 border-yellow-300 ps-4 mb-8 md:mb-12">{c.summary}</p>
 
         {/* Highlight stat — the number is the hero */}
-        <div className="mb-8 md:mb-12">
+        <motion.div className="mb-8 md:mb-12" initial={{ opacity: 0, y: 28, scale: 0.94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: false, margin: "0px 0px -15% 0px" }} transition={{ duration: 0.7, ease: "easeOut" }}>
           <span className="inline-block font-serif italic text-4xl md:text-6xl text-gray-900 leading-none [background:linear-gradient(transparent_74%,rgba(253,224,71,0.6)_74%)]">
             {c.highlight}
           </span>
-        </div>
+        </motion.div>
 
         {c.image && (
-          <div className="border border-gray-200 bg-white p-2 md:p-3 mb-8 md:mb-12 shadow-[8px_8px_0_0_rgba(17,24,39,0.08)]">
+          <motion.div initial={{ opacity: 0, y: 40, clipPath: "inset(0 0 100% 0)" }} whileInView={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }} viewport={{ once: false, margin: "0px 0px -10% 0px" }} transition={{ duration: 0.9, ease: "easeOut" }} className="border border-gray-200 bg-white p-2 md:p-3 mb-8 md:mb-12 shadow-[8px_8px_0_0_rgba(17,24,39,0.08)]">
             <img src={`${import.meta.env.BASE_URL}${c.image}`} alt={c.title} className="w-full h-auto" loading="lazy" />
-          </div>
+          </motion.div>
         )}
 
         {c.diagram && (

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useLang } from "@/i18n/LanguageContext";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 // Custom vector visuals in the site's editorial style (ink / warm paper / yellow).
 // Every diagram is drawn from the case's real, published content — no generic art.
@@ -111,9 +112,9 @@ export const GrowthDiagram = ({ labels }) => (
 
 // Phone layout: real HTML steps with body-size text (the SVGs above are for md+ only).
 // Each step: number + label (+ optional sub line). The last step is the highlighted one.
-const stepsFor = (kind, l) => {
+const stepsFor = (kind, l, stepsWord = "Steps") => {
   if (kind === "migration") return [{ t: l[0], s: l[1] }, { t: `${l[2]} ${l[3]}` }, { t: l[4], s: l[5], hl: true }];
-  if (kind === "kiosk") return [0, 1, 2, 3].map((k) => ({ t: l[k], s: `${k * 3 + 1}-${k * 3 + 3}`, hl: k === 3 }));
+  if (kind === "kiosk") return [0, 1, 2, 3].map((k) => ({ t: l[k], s: `${stepsWord} ${k * 3 + 1}-${k * 3 + 3}`, hl: k === 3 }));
   if (kind === "sync") return [{ t: l[0], s: l[1] }, { t: l[2] }, { t: l[3], s: l[4], hl: true }];
   return null;
 };
@@ -131,7 +132,8 @@ const useActiveStep = (n) => {
 };
 
 const MobileSteps = ({ kind, labels, caption }) => {
-  const steps = kind === "growth" ? labels.map((t) => ({ t })) : stepsFor(kind, labels);
+  const { lang } = useLang();
+  const steps = kind === "growth" ? labels.map((t) => ({ t })) : stepsFor(kind, labels, lang === "ar" ? "الخطوات" : "Steps");
   const [ref, active] = useActiveStep(steps.length);
   const stairing = kind === "growth";
   return (
