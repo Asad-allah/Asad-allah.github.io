@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useT } from "@/i18n/Localized";
+import { useLang } from "@/i18n/LanguageContext";
 
 // Desktop top bar links: home sections, then the inner pages, then contact.
 const anchorItems = [
@@ -15,6 +16,9 @@ const viewItems = [
 
 const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
     const { t } = useT("nav");
+    const { lang, toggleLang } = useLang();
+    const ar = lang === "ar";
+    const [atContact, setAtContact] = useState(false);
     const [open, setOpen] = useState(false);
     const [hidden, setHidden] = useState(false);
 
@@ -34,6 +38,13 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
     useEffect(() => {
         if (inView) setOpen(false);
     }, [inView]);
+
+    // Which section is in view when the menu opens (drives the active marker)
+    useEffect(() => {
+        if (!open) return;
+        const c = document.getElementById("contact");
+        setAtContact(!!c && c.getBoundingClientRect().top < window.innerHeight * 0.5);
+    }, [open]);
 
     // Lock page scroll while the menu is open
     useEffect(() => {
@@ -108,43 +119,81 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3, ease: "easeOut" }}
                             onClick={() => setOpen(false)}
-                            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                            className="absolute inset-0 bg-black/45 backdrop-blur-[6px]"
                         />
                         <motion.aside
-                            initial={{ x: "-100%" }}
-                            animate={{ x: 0 }}
-                            exit={{ x: "-100%" }}
-                            transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}
+                            initial={{ clipPath: "inset(0 100% 0 0)", x: -24 }}
+                            animate={{ clipPath: "inset(0 0% 0 0)", x: 0 }}
+                            exit={{ clipPath: "inset(0 100% 0 0)", x: -24, transition: { duration: 0.42, ease: [0.76, 0, 0.24, 1] } }}
+                            transition={{ duration: 0.62, ease: [0.76, 0, 0.24, 1] }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
-                            dragElastic={{ left: 0.5, right: 0 }}
+                            dragElastic={{ left: 0.4, right: 0 }}
                             onDragEnd={(_, info) => {
                                 if (info.offset.x < -70 || info.velocity.x < -400) setOpen(false);
                             }}
-                            style={{ left: 0, width: "min(82vw, 320px)", touchAction: "pan-y" }}
-                            className="absolute top-0 bottom-0 bg-[#FAFAFA] border-r border-gray-900 shadow-[12px_0_40px_rgba(0,0,0,0.25)] px-6 pt-4 pb-8 flex flex-col"
+                            style={{ left: 0, width: "min(90vw, 380px)", touchAction: "pan-y" }}
+                            className="absolute top-0 bottom-0 bg-[#FAFAFA] border-r-2 border-gray-900 px-6 pt-4 pb-7 flex flex-col overflow-hidden"
                         >
                             <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400">AA</span>
-                                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="w-10 h-10 -mr-2 flex items-center justify-center text-2xl leading-none text-gray-900 active:bg-yellow-200">
-                                    ×
+                                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400">
+                                    {ar ? "القائمة" : "Index"}
+                                </span>
+                                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="relative w-10 h-10 -mr-2 active:bg-yellow-200">
+                                    <span className="absolute left-1/2 top-1/2 w-5 h-[2px] bg-gray-900 -translate-x-1/2 rotate-45" />
+                                    <span className="absolute left-1/2 top-1/2 w-5 h-[2px] bg-gray-900 -translate-x-1/2 -rotate-45" />
                                 </button>
                             </div>
-                            <div className="mt-8 flex flex-col text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900">
-                                {[...viewItems.map((i) => ({ key: i.view, label: t(i.labelKey), run: () => onOpenView?.(i.view) })), { key: "contact", label: t("nav.contact"), run: () => onGoHome?.("contact") }].map((l, idx) => (
-                                    <motion.button
-                                        key={l.key}
-                                        type="button"
-                                        initial={{ opacity: 0, x: -18 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ duration: 0.4, delay: 0.12 + idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                                        onClick={go(l.run)}
-                                        className="text-start py-4 border-b border-gray-200 active:bg-yellow-200"
-                                    >
-                                        {l.label}
-                                    </motion.button>
+
+                            <nav className="mt-6 flex flex-col" aria-label="Menu">
+                                {[...viewItems.map((i) => ({ key: i.view, label: t(i.labelKey), run: () => onOpenView?.(i.view) })), { key: "contact", label: t("nav.contact"), run: () => onGoHome?.("contact"), active: atContact }].map((l, idx) => (
+                                    <div key={l.key} className="overflow-hidden border-b border-gray-200">
+                                        <motion.button
+                                            type="button"
+                                            initial={{ y: "110%" }}
+                                            animate={{ y: 0 }}
+                                            transition={{ duration: 0.7, delay: 0.28 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                                            onClick={go(l.run)}
+                                            className="group w-full flex items-baseline gap-4 py-4 text-start active:bg-yellow-100"
+                                        >
+                                            <span className="text-[10px] font-mono font-bold tracking-[0.2em] text-gray-400 w-6 shrink-0" dir="ltr">
+                                                {String(idx + 1).padStart(2, "0")}
+                                            </span>
+                                            <span className={`relative leading-[1.1] text-gray-900 ${ar ? "text-[34px] font-bold" : "font-serif italic text-[38px]"}`}>
+                                                <span className={l.active ? "[background:linear-gradient(transparent_72%,rgba(253,224,71,0.8)_72%)]" : ""}>{l.label}</span>
+                                            </span>
+                                            {l.active && <span className="ms-auto self-center w-2 h-2 bg-yellow-400 rounded-full shrink-0" />}
+                                        </motion.button>
+                                    </div>
                                 ))}
-                            </div>
+                            </nav>
+
+                            <motion.div
+                                initial={{ opacity: 0, y: 16 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.6, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                                className="mt-auto pt-8"
+                            >
+                                <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-3">
+                                    {ar ? "تواصل" : "Say hello"}
+                                </span>
+                                <a href="mailto:contact@asad-allah.com" dir="ltr" className="block text-[15px] font-medium text-gray-900 border-b-2 border-yellow-300 w-fit pb-0.5 mb-3 text-left">
+                                    contact@asad-allah.com
+                                </a>
+                                <a href="https://wa.me/963992397741" target="_blank" rel="noreferrer" dir="ltr" className="block text-[13px] font-mono text-gray-600 mb-6 text-left">
+                                    WhatsApp 0992397741
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={toggleLang}
+                                    dir="ltr"
+                                    aria-label="Language"
+                                    className="inline-flex items-center text-[11px] font-mono font-bold tracking-[0.2em] border border-gray-900"
+                                >
+                                    <span className={`px-4 py-2 ${!ar ? "bg-gray-900 text-white" : "text-gray-500"}`}>EN</span>
+                                    <span className={`px-4 py-2 ${ar ? "bg-gray-900 text-white" : "text-gray-500"}`} style={{ fontFamily: '"IBM Plex Sans Arabic", sans-serif' }}>عربي</span>
+                                </button>
+                            </motion.div>
                         </motion.aside>
                     </div>
                 )}
