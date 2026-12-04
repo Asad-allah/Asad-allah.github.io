@@ -127,17 +127,17 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
       className="absolute inset-0 flex items-center justify-center pointer-events-none will-change-transform"
     >
       <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[52rem] lg:max-w-[58rem] 2xl:max-w-[70rem] md:h-[calc(100svh-150px)] md:max-h-[540px] md:min-h-[400px] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
-        <div className="w-full md:w-[48%] h-[38%] md:h-full relative overflow-hidden bg-gray-900 p-2 md:p-3">
-          <div className="w-full h-full overflow-hidden relative shadow-sm">
+        <div className="w-full md:w-auto md:aspect-square shrink-0 h-[38%] md:h-full relative overflow-hidden bg-gray-900 p-0">
+          <div className="w-full h-full overflow-hidden relative">
             <img
               src={work.image}
               alt={work.name}
-              className="w-full h-full object-contain transform hover:scale-105 transition-transform duration-700 ease-out will-change-transform"
+              className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700 ease-out will-change-transform"
             />
             <div className="absolute inset-0 border border-black/5 pointer-events-none" />
           </div>
         </div>
-        <div className="w-full md:w-[52%] h-[62%] md:h-full p-6 md:p-8 lg:p-10 flex flex-col justify-center relative text-left rtl:text-right">
+        <div className="w-full md:w-auto md:min-w-0 md:flex-1 h-[62%] md:h-full p-6 md:p-8 lg:p-10 flex flex-col justify-center relative text-left rtl:text-right">
           <div className="absolute top-4 right-6 text-[6rem] md:text-[7rem] font-bold text-gray-100/50 -z-10 select-none leading-none">
             {work.no}
           </div>
