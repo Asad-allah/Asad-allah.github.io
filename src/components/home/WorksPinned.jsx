@@ -104,7 +104,7 @@ const ProjectBackgroundSet = ({ work, index, totalProgress }) => {
 };
 
 const FloatingScene = ({ works, totalProgress }) => (
-  <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#FAFAFA]">
+  <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
     {works.map((work, i) => (
       <ProjectBackgroundSet key={work.id} work={work} index={i} totalProgress={totalProgress} />
     ))}
@@ -126,7 +126,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
       style={{ opacity, scale, y, display, zIndex: 10 }}
       className="absolute inset-0 flex items-center justify-center pointer-events-none will-change-transform"
     >
-      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[72rem] lg:max-w-[84rem] 2xl:max-w-[96rem] md:h-[78vh] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
+      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[52rem] lg:max-w-[58rem] 2xl:max-w-[70rem] md:h-[60vh] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
         <div className="w-full md:w-[48%] h-[38%] md:h-full relative overflow-hidden bg-gray-50 p-2 md:p-3">
           <div className="w-full h-full overflow-hidden relative shadow-sm">
             <img
@@ -216,7 +216,7 @@ const WorksPinned = ({ productIds, onOpenCase }) => {
   return (
     <section
       ref={containerRef}
-      className="relative bg-[#FAFAFA] hidden md:block"
+      className="relative hidden md:block"
       style={{ height: `${works.length * SCROLL_PER_PROJECT * 100}vh` }}
       aria-label={C.productsTitle}
     >

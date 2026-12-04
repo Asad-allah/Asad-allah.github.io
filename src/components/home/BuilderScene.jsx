@@ -48,7 +48,7 @@ const BuilderScene = ({ src, line, flip = false, under }) => {
         whileInView={{ opacity: 1, y: 0, clipPath: "inset(-20% -12% -20% -12%)" }}
         viewport={{ once: true, margin: "0px 0px -12% 0px" }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[300px] md:max-w-[440px] lg:max-w-[540px] 2xl:max-w-[660px] shrink-0"
+        className="w-full max-w-[300px] md:max-w-[min(440px,calc((100svh-200px)*0.88))] lg:max-w-[min(540px,calc((100svh-200px)*0.88))] 2xl:max-w-[min(660px,calc((100svh-200px)*0.88))] shrink-0"
       >
         {under && canHover ? (
           <div>

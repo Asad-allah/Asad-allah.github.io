@@ -70,8 +70,10 @@ const HeroSystem = ({ wrapRef }) => {
     };
     const draw = () => {
       raf = 0;
-      const raw = force != null ? Number(force) * 0.9 : (scrollY - (wrapTop - 56)) / L;
-      const T = cl(raw / 0.9);
+      const raw = force != null ? Number(force) * 0.8 : (scrollY - (wrapTop - 56)) / L;
+      const T = cl(raw / 0.8);
+      el.classList.toggle("hs-hov", T >= 0.8);
+      const want = T >= 0.999 && vis; if (want !== liveOn) setLive(want);
       const sl = ez(cl((T - 0.47) / 0.24));
       slide.style.transform = `translate3d(0,${-DS * sl}px,0)`;
       const f = ez(cl((T - 0.5) / 0.22)), pp = cl((T - 0.5) / 0.24);
@@ -84,12 +86,14 @@ const HeroSystem = ({ wrapRef }) => {
         const sc0 = (p.s / (SD * K)) * (0.8 + 0.2 * ap), scl = sc0 + (1 - sc0) * f;
         n.style.opacity = a;
         n.style.transform = `translate(${dx * (1 - f)}px,${dy * (1 - f) + (1 - ap) * 40 * (1 - f)}px) rotate(${rot * (1 - f)}deg) scale(${scl})`;
+        if (!liveOn || !cw) {
         if (TG[k]) { const t = TG[k]; n.querySelector(".n").textContent = (k === "k3" ? "+" : "") + Math.round(t[0] * cl((pp - 0.45) / 0.4)) + t[1]; n.querySelectorAll(".dl").forEach((d) => (d.style.strokeDashoffset = 1 - cl((pp - 0.6) / 0.3))); }
         if (k === "chart") { n.querySelectorAll(".bars i").forEach((bb, j) => { const c = cl((pp - 0.4 - j * 0.035) / 0.28); bb.style.transform = `scaleY(${c})`; bb.style.transformOrigin = "50% 100%"; const m = bb.querySelector("em"); if (m) m.style.opacity = c >= 1 ? 1 : 0; }); n.querySelectorAll(".line .dl").forEach((d, j) => { if (j === 0) d.style.strokeDashoffset = 1 - cl((pp - 0.5) / 0.35); else d.style.opacity = cl((pp - 0.7) / 0.1); }); }
         if (k === "doc") { n.querySelectorAll(".ln").forEach((l, j) => { l.style.transform = `scaleX(${cl((pp - 0.3 - j * 0.02) / 0.18)})`; l.style.transformOrigin = "0 50%"; }); const s = n.querySelector(".stamp"), c = cl((pp - 0.88) / 0.07); s.style.opacity = 0.8 * c; s.style.transform = `rotate(-12deg) scale(${1.9 - 0.9 * c})`; }
         if (k === "msgs") n.querySelectorAll(".m").forEach((m, j) => { const c = cl((pp - 0.55 - j * 0.07) / 0.07); m.style.opacity = c; m.style.transform = `translateY(${(1 - c) * 14}px)`; });
         if (k === "calls") n.querySelectorAll(".cr").forEach((m, j) => { const c = cl((pp - 0.7 - j * 0.06) / 0.07); m.style.opacity = c; m.style.transform = `translateY(${(1 - c) * 10}px)`; });
         if (k === "sheet") n.querySelectorAll(".rw").forEach((b2, j) => b2.querySelectorAll(".c").forEach((c) => (c.style.opacity = cl((pp - 0.6 - j * 0.06) / 0.08))));
+        }
       });
       // cloud, then phone, then the data-flow
       const q = cl((T - 0.7) / 0.3);
@@ -99,15 +103,70 @@ const HeroSystem = ({ wrapRef }) => {
       l1.style.strokeDashoffset = 1 - cl((q - 0.25) / 0.15); l2.style.strokeDashoffset = 1 - cl((q - 0.62) / 0.15);
       nd[0].style.opacity = cl((q - 0.22) / 0.05); nd[1].style.opacity = cl((q - 0.3) / 0.05); nd[2].style.opacity = cl((q - 0.6) / 0.05); nd[3].style.opacity = cl((q - 0.75) / 0.05);
       flow[0].style.opacity = cl((q - 0.42) / 0.08); flow[1].style.opacity = cl((q - 0.8) / 0.08);
-      pk1.textContent = Math.round(128 * cl((q - 0.75) / 0.2)); pk2.textContent = Math.round(94 * cl((q - 0.75) / 0.2)) + "%"; pl1.style.strokeDashoffset = 1 - cl((q - 0.8) / 0.2);
+      if (!liveOn || !cw) { pk1.textContent = Math.round(128 * cl((q - 0.75) / 0.2)); pk2.textContent = Math.round(94 * cl((q - 0.75) / 0.2)) + "%"; } if (liveOn) cw = true; pl1.style.strokeDashoffset = 1 - cl((q - 0.8) / 0.2);
       el.style.visibility = T < 0.005 ? "hidden" : "visible";
     };
+
+    // ---- live loop: runs by itself once the dashboard is assembled (SAMPLE DATA only) ----
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cw = false, liveOn = false, vis = !reduce, tick = 0, ticker = 0, popGen = 0;
+    const keyNode = (k) => nodes[ITEMS.findIndex((x) => x[0] === k)];
+    const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.round(rnd(a, b)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const flash = (e) => { if (!e) return; e.classList.remove("hs-fl"); void e.offsetWidth; e.classList.add("hs-fl"); };
+    const Ln = (w, c) => `<div class="ln ${c || ""}" style="width:${w}%"></div>`;
+    const sl = (ms, gen) => new Promise((res, rej) => setTimeout(() => (gen === popGen ? res() : rej(new Error("stop"))), ms));
+    const v = { tasks: 128, done: 94, chg: 12 };
+    const BASE = [30, 46, 62, 40, 74, 88, 58, 70];
+    const setTasks = () => { const n = keyNode("k1").querySelector(".n"); n.textContent = v.tasks; pk1.textContent = v.tasks; flash(n); };
+    const dataTick = () => {
+      tick++;
+      v.tasks = clamp(v.tasks + ri(-3, 4), 108, 152); setTasks();
+      v.done = clamp(v.done + ri(-2, 2), 86, 99); const n2 = keyNode("k2").querySelector(".n"); n2.textContent = v.done + "%"; pk2.textContent = v.done + "%"; flash(n2);
+      v.chg = clamp(v.chg + ri(-4, 4), -4, 18); const n3 = keyNode("k3").querySelector(".n"); n3.textContent = (v.chg >= 0 ? "+" : "") + v.chg + "%"; flash(n3);
+      keyNode("chart").querySelectorAll(".bars i").forEach((b, j) => { const r = clamp(rnd(0.55, 1.22), 0.5, 97 / BASE[j]); b.style.transition = "transform .9s ease"; b.style.transform = `scaleY(${r})`; const m = b.querySelector("em"); if (m) m.textContent = Math.round(BASE[j] * r) + "%"; });
+      const cells = [...keyNode("sheet").querySelectorAll(".c:not(.hd)")];
+      for (let q = 0; q < 3; q++) { const c = cells[ri(0, cells.length - 1)]; c.textContent = Math.random() < 0.5 ? String(ri(2, 99)) : rnd(1, 40).toFixed(1); flash(c); }
+      if (tick % 2 === 0) keyNode("calls").querySelectorAll(".cr span").forEach((sp) => { const t = Math.random(); sp.innerHTML = t < 0.2 ? "&#10005; --" : (t < 0.6 ? "&#8601; " : "&#8599; ") + "0" + ri(0, 4) + ":" + String(ri(0, 59)).padStart(2, "0"); if (t >= 0.2) flash(sp); });
+      if (tick % 2 === 1) {
+        const chat = keyNode("msgs").querySelector(".chat"); if (!chat) return;
+        const ms = [...chat.children], typ = ms[ms.length - 1], left = !(ms[ms.length - 2] && !ms[ms.length - 2].classList.contains("r"));
+        const mk = (isLeft) => { const d = document.createElement("div"); d.className = "m hs-in" + (isLeft ? "" : " r"); d.innerHTML = isLeft ? `<u class="av"></u><div class="bub">${Ln(ri(40, 90))}${Ln(ri(30, 70))}</div>` : `<u class="av"></u><div class="bub y">${Ln(ri(40, 80), "wh")}</div>`; return d; };
+        typ.replaceWith(mk(left)); const t2 = document.createElement("div"); t2.className = "m hs-in"; t2.innerHTML = '<u class="av"></u><div class="bub typ"><i></i><i></i><i></i></div>'; chat.appendChild(t2);
+        while (chat.children.length > 4) chat.removeChild(chat.firstChild);
+      }
+    };
+    const TITLES = ["Sprint 14 review", "Onboarding flow", "Invoice batch 08", "Client demo prep"], AMTS = ["6 tasks", "EUR 12,400", "3 days", "24 h"];
+    const type = async (node, text, gen) => { node.textContent = ""; for (const ch of text) { node.textContent += ch; await sl(55, gen); } };
+    const popLoop = async (gen) => {
+      const pop = el.querySelector(".hs-pop"), dim = el.querySelector(".hs-dim"), f1 = pop.querySelector(".pv1"), f2 = pop.querySelector(".pv2"), bt = pop.querySelector(".pb");
+      try {
+        await sl(5000, gen);
+        for (;;) {
+          f1.textContent = ""; f2.textContent = ""; bt.classList.remove("hs-press"); dim.style.opacity = 1; pop.style.opacity = 1; pop.style.transform = "scale(1)";
+          await sl(600, gen); await type(f1, TITLES[ri(0, 3)], gen); await sl(250, gen); await type(f2, AMTS[ri(0, 3)], gen); await sl(500, gen);
+          bt.classList.add("hs-press"); await sl(350, gen);
+          pop.style.opacity = 0; pop.style.transform = "scale(.92)"; dim.style.opacity = 0; await sl(450, gen);
+          v.tasks += ri(2, 5); setTasks(); flash(keyNode("doc").querySelector(".stamp"));
+          await sl(11000, gen);
+        }
+      } catch (e) { /* stopped */ }
+    };
+    const setLive = (on) => {
+      liveOn = on; if (!on) cw = false; popGen++; clearInterval(ticker);
+      const pop = el.querySelector(".hs-pop"), dim = el.querySelector(".hs-dim");
+      if (pop) { pop.style.opacity = 0; pop.style.transform = "scale(.92)"; dim.style.opacity = 0; }
+      if (on) { ticker = setInterval(dataTick, 1200); popLoop(popGen); }
+      else ["msgs", "calls", "sheet", "chart"].forEach((k) => { keyNode(k).innerHTML = html[k]; });
+    };
+    const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting && !reduce && !document.hidden; on(); });
+    io.observe(stage);
+    const vc = () => { vis = !document.hidden && !reduce && vis; on(); }; document.addEventListener("visibilitychange", vc);
     const on = () => { if (!raf) raf = requestAnimationFrame(draw); };
     layout(); draw();
     const rl = () => { layout(); on(); };
     addEventListener("scroll", on, { passive: true }); addEventListener("resize", rl);
     const t1 = setTimeout(rl, 800), t2 = setTimeout(rl, 2500);
-    return () => { cancelAnimationFrame(raf); clearTimeout(t1); clearTimeout(t2); removeEventListener("scroll", on); removeEventListener("resize", rl); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(t1); clearTimeout(t2); removeEventListener("scroll", on); removeEventListener("resize", rl); clearInterval(ticker); popGen++; io.disconnect(); document.removeEventListener("visibilitychange", vc); };
   }, []);
   const lx = (x) => x + 0;
   return (
@@ -121,6 +180,13 @@ const HeroSystem = ({ wrapRef }) => {
           {ITEMS.map(([k, x, y, w, h]) => (
             <div key={k} className={`hs-it w ${k[0] === "k" ? "kpi" : ""}`} style={{ left: x, top: y, width: w, height: h, opacity: 0, willChange: "transform, opacity" }} dangerouslySetInnerHTML={{ __html: html[k] }} />
           ))}
+          <div className="hs-dim" style={{ position: "absolute", inset: 0, background: "rgba(17,24,39,.28)", opacity: 0, transition: "opacity .35s" }} />
+          <div className="hs-pop" style={{ position: "absolute", left: 360, top: 190, width: 400, opacity: 0, transform: "scale(.92)" }}>
+            <div className="pt">NEW TASK &middot; SAMPLE DATA</div>
+            <div className="pf"><span>Title</span><b className="pv1" /></div>
+            <div className="pf"><span>Estimate</span><b className="pv2" /></div>
+            <div className="pb">SAVE</div>
+          </div>
         </div>
         <svg style={{ position: "absolute", left: 0, top: 0, width: 1366, height: 712, overflow: "visible" }} viewBox="0 0 1366 712">
           <g fill="none" stroke="#111827" strokeWidth="2" strokeLinecap="round">
