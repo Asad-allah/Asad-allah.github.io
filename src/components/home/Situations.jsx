@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { situations } from "@/data/innerContent";
 import Slide from "@/components/ui/Slide";
+import SituationIcon from "./SituationIcon";
 import BuilderScene from "./BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -76,7 +77,7 @@ const StatementReveal = ({ text, highlights, rtl }) => {
 
 // Mobile reading effect: the four situations are pinned one card at a time.
 // Each card takes the screen in turn (fade + slight rise), the others are hidden until their turn.
-export const ReadingCard = ({ item, i, n, progress, quote = true }) => {
+export const ReadingCard = ({ item, i, n, progress, quote = true, icons = true }) => {
   const seg = 1 / n;
   const a = i * seg;
   const b = (i + 1) * seg;
@@ -97,7 +98,7 @@ export const ReadingCard = ({ item, i, n, progress, quote = true }) => {
       style={{ opacity, y }}
       className="col-start-1 row-start-1 bg-white border border-gray-900 shadow-[6px_6px_0_0_#FDE047] p-6 self-center"
     >
-      <span className="block font-serif italic text-4xl text-gray-300 mb-5">{String(i + 1).padStart(2, "0")}</span>
+      <div className="flex items-start justify-between mb-5"><span className="block font-serif italic text-4xl text-gray-300">{String(i + 1).padStart(2, "0")}</span>{icons && <SituationIcon i={i} />}</div>
       <p className="font-serif italic text-2xl text-gray-900 leading-snug mb-4">{quote ? `«${item.q}»` : item.q}</p>
       <p className="text-gray-600 text-[16px] leading-[1.8]">{item.a}</p>
     </motion.div>
@@ -110,7 +111,7 @@ const ReadingBar = ({ i, n, progress }) => {
   return <motion.span style={{ opacity }} className="h-[3px] w-8 bg-gray-900" />;
 };
 
-export const ReadingCards = ({ items, quote = true }) => {
+export const ReadingCards = ({ items, quote = true, icons = true }) => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const n = items.length;
@@ -121,7 +122,7 @@ export const ReadingCards = ({ items, quote = true }) => {
           {items.map((_, i) => <ReadingBar key={i} i={i} n={n} progress={scrollYProgress} />)}
         </div>
         <div className="grid">
-          {items.map((item, i) => <ReadingCard key={i} item={item} i={i} n={n} progress={scrollYProgress} quote={quote} />)}
+          {items.map((item, i) => <ReadingCard key={i} item={item} i={i} n={n} progress={scrollYProgress} quote={quote} icons={icons} />)}
         </div>
       </div>
     </div>
@@ -173,9 +174,12 @@ const Situations = () => {
               transition={{ duration: 0.55, delay: i * 0.08, ease: "easeOut" }}
               className="group bg-white border border-gray-200 p-6 md:p-8 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1"
             >
-              <span className="block font-serif italic text-2xl text-gray-300 group-hover:text-yellow-400 transition-colors mb-4">
-                {String(i + 1).padStart(2, "0")}
-              </span>
+              <div className="flex items-start justify-between mb-4">
+                <span className="block font-serif italic text-2xl text-gray-300 group-hover:text-yellow-400 transition-colors">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <SituationIcon i={i} />
+              </div>
               <p className="font-serif italic text-lg md:text-xl text-gray-900 leading-snug mb-3">«{item.q}»</p>
               <p className="text-gray-600 text-[15px] leading-[1.8]">{item.a}</p>
             </motion.div>

@@ -117,7 +117,7 @@ const ServicesView = ({ onClose }) => {
         <motion.section {...fade} className="py-10 md:py-14 border-t border-gray-200">
           <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">05</span>
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.listTitle}</h3>
-          <ReadingCards quote={false} items={C.outcomes.map((o) => ({ q: o.title, a: o.text }))} />
+          <ReadingCards quote={false} icons={false} items={C.outcomes.map((o) => ({ q: o.title, a: o.text }))} />
           <ol className="hidden md:grid grid-cols-2 gap-5 list-none">
             {C.outcomes.map((o, i) => (
               <OutcomeCard key={o.title} o={o} i={i} />
