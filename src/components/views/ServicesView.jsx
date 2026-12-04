@@ -124,7 +124,7 @@ const ServicesView = ({ onClose }) => {
               dir="ltr"
               className="px-8 py-4 bg-gray-900 text-white text-[12px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors"
             >
-              WhatsApp 0992397741
+              WhatsApp +963 992397741
             </a>
             <a
               href="mailto:contact@asad-allah.com"

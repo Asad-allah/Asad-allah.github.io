@@ -180,8 +180,8 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                                 <a href="mailto:contact@asad-allah.com" dir="ltr" className="block text-[15px] font-medium text-gray-900 border-b-2 border-yellow-300 w-fit pb-0.5 mb-3 text-left">
                                     contact@asad-allah.com
                                 </a>
-                                <a href="https://wa.me/963992397741" target="_blank" rel="noreferrer" dir="ltr" className="block text-[13px] font-mono text-gray-600 mb-6 text-left">
-                                    WhatsApp 0992397741
+                                <a href="https://wa.me/963992397741" target="_blank" rel="noreferrer" dir="ltr" className="block w-fit text-[13px] font-mono text-gray-600 mb-6 text-left">
+                                    WhatsApp +963 992397741
                                 </a>
                                 <button
                                     type="button"
