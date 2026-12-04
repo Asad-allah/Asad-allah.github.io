@@ -3,6 +3,7 @@ import { useLang } from "@/i18n/LanguageContext";
 import { shell, workHome } from "@/data/innerContent";
 import { caseFilesEn } from "@/data/caseFilesEn";
 import { caseFilesAr } from "@/data/caseFilesAr";
+import MaskTitle from "@/components/ui/MaskTitle";
 import BuilderScene from "./BuilderScene";
 import WorksPinned from "./WorksPinned";
 import { builderScenes } from "@/data/builderScenes";
@@ -23,7 +24,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
     <section id="work" className="py-16 md:py-28 bg-[#FAFAFA]">
       <div className="max-w-6xl mx-auto px-6 md:px-12">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
-        <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</h2>
+        <MaskTitle className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</MaskTitle>
         <p className="text-gray-500 text-sm md:text-base mb-10 md:mb-14">{C.intro}</p>
 
         <div className="mb-14 md:mb-20">

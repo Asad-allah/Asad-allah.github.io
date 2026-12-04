@@ -17,7 +17,9 @@ const BuilderScene = ({ src, line, flip = false }) => {
     target: ref,
     offset: ["start end", "end start"],
   });
-  const parallaxY = useTransform(scrollYProgress, [0, 1], [26, -26]);
+  const parallaxY = useTransform(scrollYProgress, [0, 1], [60, -60]);
+
+  const parallaxScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.94, 1, 1.04]);
 
   const idle = reduceMotion
     ? {}
@@ -45,7 +47,7 @@ const BuilderScene = ({ src, line, flip = false }) => {
         <motion.img
           src={src}
           alt=""
-          style={reduceMotion ? undefined : { y: parallaxY }}
+          style={reduceMotion ? undefined : { y: parallaxY, scale: parallaxScale }}
           className="w-full h-auto select-none pointer-events-none"
           {...idle}
         />
