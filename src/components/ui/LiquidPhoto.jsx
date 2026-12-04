@@ -124,14 +124,14 @@ const LiquidPhoto = ({ src, under, alt, className, plain }) => {
     return () => { cancelAnimationFrame(raf); io.disconnect(); img.removeEventListener("load", start); window.removeEventListener("mousemove", move); window.removeEventListener("resize", setup); window.removeEventListener("scroll", onScroll); };
   }, [src, under, plain]);
   return (
-    <div ref={wrap} className={`relative ${className || ""}`} style={plain ? undefined : { filter: "drop-shadow(0 25px 25px rgba(0,0,0,0.15))" }}>
+    <div ref={wrap} className={`relative ${className || ""}`}>
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <filter id="liquid-goo" x="-5%" y="-5%" width="110%" height="110%">
           <feGaussianBlur stdDeviation="5" />
           <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
         </filter>
       </svg>
-      <img ref={imgRef} src={src} alt={alt} className={plain ? "w-full h-auto" : "w-full h-auto grayscale-[5%] contrast-110"} style={plain ? NO_MASK : MASK_STYLE} />
+      <img ref={imgRef} src={src} alt={alt} className={plain ? "w-full h-auto" : "w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110"} style={plain ? NO_MASK : MASK_STYLE} />
       <canvas ref={cvs} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" style={plain ? NO_MASK : MASK_STYLE} />
       <canvas ref={fxc} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />
     </div>

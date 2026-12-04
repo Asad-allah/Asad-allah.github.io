@@ -44,8 +44,6 @@ const MagneticDotBackground = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#111827'; // Gray-900 color
 
-            const pushers = window.__orbitPush || [];
-            const prect = pushers.length ? canvas.getBoundingClientRect() : null;
             dots.forEach(dot => {
                 // Distance from mouse
                 const dx = mouse.x - dot.x;
@@ -62,17 +60,6 @@ const MagneticDotBackground = () => {
                     // Move AWAY from mouse (Repulsion)
                     forceX = -Math.cos(angle) * force * 15;
                     forceY = -Math.sin(angle) * force * 15;
-                }
-
-                // Orbit icons nudge dots: weaker and smaller than the mouse
-                for (let q = 0; q < pushers.length; q++) {
-                    const ox = pushers[q][0] - prect.left - dot.x, oy = pushers[q][1] - prect.top - dot.y;
-                    const od = Math.sqrt(ox * ox + oy * oy);
-                    if (od < 55) {
-                        const f = (55 - od) / 55, an = Math.atan2(oy, ox);
-                        forceX -= Math.cos(an) * f * 4;
-                        forceY -= Math.sin(an) * f * 4;
-                    }
                 }
 
                 // Spring back to origin

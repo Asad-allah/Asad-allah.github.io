@@ -4,7 +4,6 @@ import heroImage from "@/assets/hero_opt.webp";
 import robotImage from "@/assets/hero_robot.webp";
 import heroShape from "@/assets/hero_v4.png";
 import LiquidPhoto from "./ui/LiquidPhoto";
-import HeroOrbit from "./ui/HeroOrbit";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";
 
@@ -89,7 +88,6 @@ const Hero = () => {
                             initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
                     )}
-                    {fx === "3" && <HeroOrbit />}
                     <motion.div style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
                     {fx === "3" ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" /> : (
                     <img
