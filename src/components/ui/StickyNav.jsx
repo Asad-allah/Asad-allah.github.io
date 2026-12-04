@@ -76,7 +76,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.5 }}
-                className="top-nav hidden md:flex fixed top-0 inset-x-0 z-50 items-center gap-8 ps-12 pe-28 h-14 bg-[#FAFAFA]/90 backdrop-blur border-b border-gray-200 text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-gray-500"
+                className="top-nav hidden md:flex fixed top-0 inset-x-0 z-50 items-center gap-8 ps-12 pe-28 h-14 bg-[#FAFAFA]/90 backdrop-blur border-b border-gray-200 text-[13px] rtl:text-[16px] font-mono font-extrabold rtl:font-black uppercase tracking-[0.25em] rtl:tracking-normal text-gray-800"
             >
                 <button type="button" onClick={() => onGoHome?.("hero")} className="text-gray-900 hover:text-yellow-600 transition-colors">
                     AA

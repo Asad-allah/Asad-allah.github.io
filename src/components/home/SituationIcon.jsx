@@ -1,6 +1,6 @@
 // Four ink line icons with one yellow accent each, one per situation. Same stroke, same size.
 const Y = "#FDE047";
-const common = { width: 56, height: 56, viewBox: "0 0 56 56", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+const common = { width: "100%", height: "100%", viewBox: "0 0 56 56", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
 
 const icons = [
   // POS goes down: register screen cut by a bolt
@@ -36,7 +36,7 @@ const icons = [
 ];
 
 const SituationIcon = ({ i, className = "" }) => (
-  <span className={`inline-flex items-center justify-center shrink-0 text-gray-900 ${className}`}>{icons[i] || null}</span>
+  <span className={`inline-flex items-center justify-center shrink-0 text-gray-900 w-14 h-14 md:w-24 md:h-24 ${className}`}>{icons[i] || null}</span>
 );
 
 export default SituationIcon;

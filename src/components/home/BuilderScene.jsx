@@ -6,6 +6,10 @@ import { useLang } from "@/i18n/LanguageContext";
 // Motion: the illustration draws in with a bottom-to-top wipe as it enters, a light
 // parallax drift ties it to the scroll, plus a gentle idle sway. Static under
 // prefers-reduced-motion.
+// Preview-only option: soft fade at the bottom edge of each illustration (build flag VITE_SCENE_FADE).
+const FADE = import.meta.env.VITE_SCENE_FADE === "1";
+const FADE_MASK = "linear-gradient(to bottom, #000 72%, transparent 100%)";
+
 const BuilderScene = ({ src, line, flip = false }) => {
   const reduceMotion = useReducedMotion();
   const { lang } = useLang();
@@ -31,7 +35,7 @@ const BuilderScene = ({ src, line, flip = false }) => {
   return (
     <div
       ref={ref}
-      className={`flex flex-col ${flip ? "md:flex-row-reverse" : "md:flex-row"} items-center gap-8 md:gap-14`}
+      className={`flex flex-col ${flip ? "md:flex-row-reverse" : "md:flex-row"} items-center gap-8 md:gap-14 lg:gap-24`}
     >
       <motion.div
         initial={
@@ -39,15 +43,15 @@ const BuilderScene = ({ src, line, flip = false }) => {
             ? false
             : { opacity: 0, y: 36, clipPath: "inset(100% 0% 0% 0%)" }
         }
-        whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+        whileInView={{ opacity: 1, y: 0, clipPath: "inset(-20% -12% -20% -12%)" }}
         viewport={{ once: true, margin: "0px 0px -12% 0px" }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[300px] md:max-w-[380px] shrink-0"
+        className="w-full max-w-[300px] md:max-w-[440px] lg:max-w-[540px] 2xl:max-w-[660px] shrink-0"
       >
         <motion.img
           src={src}
           alt=""
-          style={reduceMotion ? undefined : { y: parallaxY, scale: parallaxScale }}
+          style={{ ...(reduceMotion ? {} : { y: parallaxY, scale: parallaxScale }), ...(FADE ? { WebkitMaskImage: FADE_MASK, maskImage: FADE_MASK } : {}) }}
           className="w-full h-auto select-none pointer-events-none"
           {...idle}
         />
@@ -57,7 +61,7 @@ const BuilderScene = ({ src, line, flip = false }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "0px 0px -12% 0px" }}
         transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-        className="font-serif italic text-2xl md:text-4xl text-gray-900 leading-[1.35] max-w-[22ch] text-center md:text-start"
+        className="font-serif italic text-2xl md:text-5xl lg:text-6xl text-gray-900 leading-[1.3] max-w-[22ch] text-center md:text-start"
       >
         <span className="[background:linear-gradient(transparent_76%,rgba(253,224,71,0.55)_76%)]">
           {text}
