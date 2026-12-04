@@ -23,31 +23,6 @@ import Contact from "@/components/Contact";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
-// The closing run: call scene + night transition share ONE scroll-linked background,
-// so the boundary between them can never show a seam — dusk begins inside the call
-// scene and drains continuously into the night of EndingPortal.
-const ClosingRun = () => {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  // Flat paper while the junction with the previous slide is anywhere on screen
-  // (no moving edge), then a neutral gray fade into the exact black of Contact.
-  const backgroundColor = useTransform(
-    scrollYProgress,
-    [0, 0.32, 0.42, 0.50, 0.58, 0.66],
-    ["#FAFAFA", "#FAFAFA", "#E5E7EB", "#9CA3AF", "#4B5563", "#000000"]
-  );
-  return (
-    <Motion.div ref={ref} style={{ backgroundColor }}>
-      <section className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24">
-        <div className="max-w-5xl mx-auto">
-          <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
-        </div>
-      </section>
-      <EndingPortal />
-    </Motion.div>
-  );
-};
-
 // Inner views (click-through)
 import CaseFilesView from "@/components/views/CaseFilesView";
 import ServicesView from "@/components/views/ServicesView";
@@ -239,7 +214,8 @@ function App() {
                   <Localized section="blueprint">
                     <BusinessAnalysis />
                   </Localized>
-                  <ClosingRun />
+                  {/* The closing transition: the original site's ending, with the call scene as its fading slide */}
+                  <EndingPortal />
                   <Localized section="contact">
                     <Contact />
                   </Localized>

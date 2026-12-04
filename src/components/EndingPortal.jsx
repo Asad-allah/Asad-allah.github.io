@@ -1,16 +1,18 @@
 import { useRef, useState, useEffect } from "react";
 import { useScroll, useTransform, useMotionValueEvent, motion, animate } from "framer-motion";
 import { useT } from "@/i18n/Localized";
+import BuilderScene from "@/components/home/BuilderScene";
+import { builderScenes } from "@/data/builderScenes";
 
-// Length of the automatic glide to Contact.
+// Length of the automatic glide to Contact (the original was 2.5s).
 const CROSS_SECONDS = 5;
 
 /**
- * The closing transition: the character's final call scene flows into this.
- * The day drains out, the void opens, and the page carries the reader to Contact
- * on its own. Same scene as the original site's ending (tremble + falling points
- * + singularity window), standing on its own section so it always sits right
- * before Contact.
+ * The closing transition, copied 1:1 from the original site's ending
+ * (origin/main BusinessAnalysis): same remap, same colors, same stars,
+ * same singularity portal, same time barrier. The only difference is the
+ * content inside the fading slide: the final call scene instead of the
+ * documents grid, exactly as the user asked.
  */
 const EndingPortal = () => {
     const { t, isAr } = useT("blueprint");
@@ -19,15 +21,33 @@ const EndingPortal = () => {
     const lockedRef = useRef(false);
     const rafRef = useRef(0);
 
+    // Effects start only after the content has fully scrolled past.
+    // Same measurement as the original (contentEnd + runway).
+    const [contentEnd, setContentEnd] = useState(0.30);
+    const contentEndRef = useRef(0.30);
+    useEffect(() => {
+        const measure = () => {
+            const el = containerRef.current;
+            if (!el) return;
+            const h = el.offsetHeight;
+            const runway = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+            const v = Math.min(0.9, Math.max(0.3, (h - runway + window.innerHeight) / h));
+            contentEndRef.current = v;
+            setContentEnd(v);
+        };
+        measure();
+        window.addEventListener("resize", measure);
+        const t = setTimeout(measure, 1500);
+        return () => { window.removeEventListener("resize", measure); clearTimeout(t); };
+    }, []);
+    const R = (arr) => arr.map((x) => (x < 0.30 ? x : contentEnd + ((x - 0.30) * (1 - contentEnd)) / 0.70));
+
     const { scrollYProgress } = useScroll({
         target: containerRef,
         offset: ["start end", "end end"]
     });
 
-    // No document content in this section: effects start as soon as it enters.
-    // Same remap shape as the original with contentEnd = 0.
-    const R = (arr) => arr.map((x) => (x < 0.30 ? x : (x - 0.30) / 0.70));
-
+    // "TIME BARRIER" CROSSING — identical to the original.
     const unlock = () => {
         document.documentElement.style.overflow = '';
         document.body.style.overflow = '';
@@ -80,8 +100,9 @@ const EndingPortal = () => {
 
     useMotionValueEvent(scrollYProgress, "change", (latest) => {
         if (lockedRef.current) return;
-        const T_DOWN = (0.75 - 0.30) / 0.70;
-        const T_UP = (0.92 - 0.30) / 0.70;
+        const ce = contentEndRef.current;
+        const T_DOWN = ce + (0.75 - 0.30) * (1 - ce) / 0.70;
+        const T_UP = ce + (0.92 - 0.30) * (1 - ce) / 0.70;
 
         const previous = scrollYProgress.getPrevious();
         if (previous === undefined) return;
@@ -96,34 +117,54 @@ const EndingPortal = () => {
         }
     });
 
-    // "INSTANT SNAP" PHYSICS (Non-Linear)
+    // "INSTANT SNAP" PHYSICS (Non-Linear) — original keyframes.
     const scale = useTransform(scrollYProgress, R([0.85, 0.95, 1]), [1, 5, 300]);
     const inverseScale = useTransform(scrollYProgress, R([0.85, 0.95, 1]), [1, 0.2, 0.003]);
     const opacity = useTransform(scrollYProgress, R([0.85, 0.90]), [0, 1]);
     const labelOpacity = useTransform(scrollYProgress, R([0.85, 0.88]), [1, 0]);
 
-    // The day-to-night gradient lives on the shared wrapper (ClosingRun in App.jsx),
-    // so this section stays transparent and the boundary can never seam.
+    // "DAY TO NIGHT" TWILIGHT GRADIENT — the original stops, verbatim.
+    const backgroundColor = useTransform(
+        scrollYProgress,
+        R([0.30, 0.50, 0.70, 0.90]),
+        ["#FAFAFA", "#E5E7EB", "#1e1b4b", "#050505"] // White -> Grey -> Midnight Blue -> Total Black
+    );
 
-
+    // Text flips to white as the sky darkens — original timing.
+    const textColor = useTransform(scrollYProgress, R([0.60, 0.75]), ["#111827", "#ffffff"]);
 
     return (
         <motion.section
             id="ending"
             ref={containerRef}
-            className="relative w-full h-[160vh] md:h-[220vh]"
-            aria-hidden="true"
+            style={{ backgroundColor, color: textColor }}
+            className="relative w-full pb-[130vh] md:pb-[180vh] px-4 md:px-12" // EXTENDED RUNWAY (Physical Space)
         >
-            {/* ATMOSPHERE: Falling Stars */}
+            {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             <motion.div style={{ opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [0, 1]) }} className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
                 <PortalBackground progress={scrollYProgress} remap={R} />
             </motion.div>
 
             {/*
-                THE SINGULARITY PORTAL (TRUE WINDOW + WARP SPEED)
-                Sticky so it stays centered while the section scrolls.
+                CONTENT: the final call scene. It recedes, grays out and fades
+                exactly like the original documents grid did.
             */}
-            <div className="sticky top-0 left-0 w-full h-screen flex items-center justify-center pointer-events-none z-50 overflow-hidden">
+            <motion.div
+                style={{
+                    scale: useTransform(scrollYProgress, R([0.85, 1]), [1, 0.8]),
+                    opacity: useTransform(scrollYProgress, R([0.70, 0.90]), [1, 0]),
+                    filter: useTransform(scrollYProgress, R([0.40, 0.70, 0.90]), ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
+                }}
+                className="container max-w-5xl mx-auto relative z-10 py-8 md:py-32"
+            >
+                <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
+            </motion.div>
+
+            {/*
+                THE SINGULARITY PORTAL (TRUE WINDOW + WARP SPEED)
+                Absolute Positioned at Bottom = NO WHITESPACE GAP.
+            */}
+            <div className="absolute bottom-0 left-0 w-full h-screen flex items-center justify-center pointer-events-none z-50 overflow-hidden">
                 <div className="flex flex-col items-center justify-center">
 
                     {/* SHOCKWAVE RING (Pulses out) */}
@@ -213,7 +254,7 @@ const PortalBackground = ({ progress, remap }) => {
 
     return (
         <motion.div
-            className="w-full h-full bg-transparent relative overflow-hidden"
+            className="w-full h-full bg-[#050505] relative overflow-hidden"
             animate={shake}
         >
             {/* Falling Stars (Slow & Majestic) */}
