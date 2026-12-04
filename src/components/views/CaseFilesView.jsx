@@ -119,27 +119,27 @@ const CaseFilesView = ({ initialId, onClose }) => {
 
   return (
     <ViewShell title={S.caseFiles} onClose={onClose}>
-      <div className="px-4 md:px-12 pt-8 md:pt-12 max-w-6xl mx-auto">
-        <p className="text-gray-500 text-[15px] md:text-base mb-6 md:mb-8">{S.caseFilesIntro}</p>
+      <div className="px-4 md:px-10 pt-8 md:pt-5 max-w-6xl md:max-w-[1500px] mx-auto">
+        <p className="text-gray-600 text-[15px] md:text-lg mb-6 md:mb-4">{S.caseFilesIntro}</p>
 
         {isMobile ? (
           <StackedCases key={lang} cases={cases} initialId={initialId} />
         ) : (
-          <div className="grid grid-cols-[260px_minmax(0,1fr)] gap-10">
+          <div className="grid grid-cols-[320px_minmax(0,1fr)] gap-10">
             <div className="border-e border-gray-200 pe-6">
-              <div className="flex flex-col gap-1.5 sticky top-24">
+              <div className="flex flex-col gap-1.5 sticky top-20">
                 {cases.map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setActiveId(c.id)}
-                    className={`text-start flex items-baseline gap-3 px-3 py-2.5 border text-[11px] font-mono uppercase tracking-widest transition-all duration-200 ${
+                    className={`text-start flex items-baseline gap-3 px-4 py-3.5 border text-[14px] font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
                       activeId === c.id
                         ? "bg-gray-900 text-white border-gray-900 translate-x-1 rtl:-translate-x-1 shadow-[4px_4px_0_0_#FDE047]"
-                        : "text-gray-500 border-gray-200 hover:border-gray-900 hover:text-gray-900 bg-white"
+                        : "text-gray-800 border-gray-300 hover:border-gray-900 hover:text-gray-900 bg-white"
                     }`}
                   >
-                    <span className={activeId === c.id ? "text-yellow-300" : "text-gray-300"}>{c.no}</span>
+                    <span className={activeId === c.id ? "text-yellow-300" : "text-gray-500"}>{c.no}</span>
                     <span className="whitespace-normal leading-snug">{shortName(c.title)}</span>
                   </button>
                 ))}

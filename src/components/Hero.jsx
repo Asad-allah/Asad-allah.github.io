@@ -22,7 +22,7 @@ const Hero = () => {
             <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-0">
 
                 {/* TEXT GROUP (Background Layer) */}
-                <div className="flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative rtl:md:-top-[2.2vw]">
+                <div className="flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
                     <motion.h1
                         style={{ y: yText }}
                         initial={{ opacity: 0, y: -20 }}
