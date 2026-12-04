@@ -80,7 +80,17 @@ const Contact = () => {
                 </div>
 
                 {/* FOOTER */}
-                <div className="mt-12 md:mt-40 pt-8 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-600 uppercase tracking-widest">
+                <nav className="mt-12 md:mt-32 pt-6 border-t border-white/10 flex flex-wrap gap-x-8 gap-y-3 text-xs font-mono uppercase tracking-widest text-gray-400">
+                    {[["cases", "Case Studies", "دراسات الحالة"], ["services", "Services", "الخدمات"], ["about", "About", "عني"]].map(([v, en, ar]) => (
+                        <button key={v} type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-view", { detail: v }))} className="hover:text-yellow-400 transition-colors">
+                            {isAr ? ar : en}
+                        </button>
+                    ))}
+                    <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="hover:text-yellow-400 transition-colors">
+                        ↑
+                    </button>
+                </nav>
+                <div className="mt-8 md:mt-10 pt-4 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-600 uppercase tracking-widest">
                     <p dir="ltr">© 2026 Assad Allah Alebrahim</p>
                     <p>{isAr ? t("contact.designedIn") : "Designed in Damascus"}</p>
                 </div>

@@ -75,6 +75,13 @@ function App() {
 
   const closeView = () => setView(null);
 
+  // Footer links open inner views through a window event
+  useEffect(() => {
+    const h = (e) => openView(e.detail);
+    window.addEventListener("open-view", h);
+    return () => window.removeEventListener("open-view", h);
+  });
+
   // Nav anchor clicked: if an inner view is open, close it first, then scroll to the section
   const goHomeTo = (anchorId) => {
     const scroll = () => {
@@ -186,7 +193,7 @@ function App() {
         <DraftBadge />
 
         {/* Main Content */}
-        <main className="min-h-screen bg-transparent text-gray-900 antialiased selection:bg-yellow-300 selection:text-black relative">
+        <main className={`min-h-screen bg-transparent ${view === null ? "md:pt-14" : ""} text-gray-900 antialiased selection:bg-yellow-300 selection:text-black relative`}>
           <div className="relative z-10">
             <AnimatePresence mode="wait">
               {view === null && (
