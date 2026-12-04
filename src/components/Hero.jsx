@@ -4,14 +4,15 @@ import heroImage from "@/assets/hero_opt.webp";
 import robotImage from "@/assets/hero_robot.webp";
 import heroShape from "@/assets/hero_v4.webp";
 import LiquidPhoto from "./ui/LiquidPhoto";
+import StoryMap from "./ui/StoryMap";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";
 
 const Hero = () => {
     const { t, isAr } = useT("hero");
     const { scrollY } = useScroll();
-    const yText = useTransform(scrollY, [0, 500], [0, 150]); // Text moves slower
-    const yImage = useTransform(scrollY, [0, 500], [0, 50]);  // Image stays grounded
+    const yText = useTransform(scrollY, [0, 500], [0, 0]); // Text moves slower
+    const yImage = useTransform(scrollY, [0, 500], [0, 0]);  // Image stays grounded
     const opacity = useTransform(scrollY, [0, 300], [1, 0]); // Scroll indicator fade
 
     // DEMO photo effects (preview only): ?fx=1 cursor depth, ?fx=2 mask reveal + scroll zoom
@@ -37,9 +38,13 @@ const Hero = () => {
         : fx === "2" ? { y: yImage, transformOrigin: "50% 12%" } : { y: yImage };
     const nameStyle = fx === "1" ? { y: yText, x: nameX } : fx === "2" ? { y: yText, scale: nameScale } : { y: yText };
 
+    const pinRef = useRef(null);
     return (
+        <div ref={pinRef}>
+        <div className="md:sticky md:top-14">
         <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
+            <StoryMap wrapRef={pinRef} />
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
 
@@ -88,7 +93,7 @@ const Hero = () => {
                             initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
                     )}
-                    <motion.div style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
+                    <motion.div className="hero-photo-inner" style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
                     {fx === "3" ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" /> : (
                     <img
                         src={heroImage}
@@ -180,6 +185,9 @@ const Hero = () => {
             </motion.div>
 
         </section >
+        </div>
+        <div aria-hidden="true" className="hidden md:block h-[230vh]" />
+        </div>
     );
 };
 
