@@ -1,7 +1,9 @@
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { useRef, useEffect } from "react";
 import heroImage from "@/assets/hero_opt.webp";
+import robotImage from "@/assets/hero_robot.webp";
 import heroShape from "@/assets/hero_v4.png";
+import LiquidPhoto from "./ui/LiquidPhoto";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";
 
@@ -13,24 +15,26 @@ const Hero = () => {
     const opacity = useTransform(scrollY, [0, 300], [1, 0]); // Scroll indicator fade
 
     // DEMO photo effects (preview only): ?fx=1 cursor depth, ?fx=2 mask reveal + scroll zoom
-    const fx = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("fx") : null;
+    const fx = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("fx") ?? "3") : null;
     const mx = useMotionValue(0), my = useMotionValue(0);
     const sx = useSpring(mx, { stiffness: 70, damping: 16 }), sy = useSpring(my, { stiffness: 70, damping: 16 });
-    const rotY = useTransform(sx, [-1, 1], [-9, 9]);
-    const rotX = useTransform(sy, [-1, 1], [6, -6]);
-    const imgX = useTransform(sx, [-1, 1], [-14, 14]);
-    const nameX = useTransform(sx, [-1, 1], [26, -26]);
-    const nameY = useTransform(sy, [-1, 1], [10, -10]);
+    const rotY = useTransform(sx, [-1, 1], [-20, 20]);
+    const rotX = useTransform(sy, [-1, 1], [14, -14]);
+    const imgX = useTransform(sx, [-1, 1], [-45, 45]);
+    const nameX = useTransform(sx, [-1, 1], [90, -90]);
+    const nameY = useTransform(sy, [-1, 1], [24, -24]);
     useEffect(() => {
         if (fx !== "1") return;
         const m = (e) => { mx.set((e.clientX / window.innerWidth) * 2 - 1); my.set((e.clientY / window.innerHeight) * 2 - 1); };
         window.addEventListener("mousemove", m);
         return () => window.removeEventListener("mousemove", m);
     }, [fx]);
-    const zoom = useTransform(scrollY, [0, 600], [1, 1.16]);
-    const nameScale = useTransform(scrollY, [0, 600], [1, 0.9]);
-    const photoStyle = fx === "1" ? { y: yImage, x: imgX, rotateX: rotX, rotateY: rotY, transformPerspective: 1100 }
-        : fx === "2" ? { y: yImage, scale: zoom, transformOrigin: "50% 12%" } : { y: yImage };
+    const zoom = useTransform(scrollY, [0, 600], [1, 1.4]);
+    const nameScale = useTransform(scrollY, [0, 600], [1, 0.78]);
+    const blockX = useTransform(sx, [-1, 1], [60, -60]);
+    const blockScale = useTransform(scrollY, [0, 500], [1, 1.25]);
+    const photoStyle = fx === "1" ? { y: yImage, x: imgX, rotateX: rotX, rotateY: rotY, transformPerspective: 900 }
+        : fx === "2" ? { y: yImage, transformOrigin: "50% 12%" } : { y: yImage };
     const nameStyle = fx === "1" ? { y: yText, x: nameX } : fx === "2" ? { y: yText, scale: nameScale } : { y: yText };
 
     return (
@@ -73,11 +77,19 @@ const Hero = () => {
                 </div>
                 <motion.div
                     style={photoStyle}
-                    initial={fx === "2" ? { opacity: 1, clipPath: "inset(100% 0 0 0)" } : { opacity: 0, scale: 0.9 }}
-                    animate={fx === "2" ? { opacity: 1, clipPath: "inset(0% 0 0 0)" } : { opacity: 1, scale: 1 }}
-                    transition={{ duration: fx === "2" ? 1.6 : 1.2, ease: fx === "2" ? [0.22, 1, 0.36, 1] : "easeOut" }}
+                    initial={fx === "2" ? { opacity: 1, scale: 1.35, clipPath: "inset(100% 0 0 0)" } : { opacity: 0, scale: 0.9 }}
+                    animate={fx === "2" ? { opacity: 1, scale: 1, clipPath: "inset(0% 0 0 0)" } : { opacity: 1, scale: 1 }}
+                    transition={{ duration: fx === "2" ? 1.8 : 1.2, ease: fx === "2" ? [0.22, 1, 0.36, 1] : "easeOut" }}
                     className="relative w-[85%] md:w-[min(50vw,670px)] max-w-[600px] md:max-w-[670px] z-20 mt-0 md:-mt-[7.5vw] overflow-visible" // Mobile: Wider image, less negative margin
                 >
+                    {(fx === "1" || fx === "2") && (
+                        <motion.div aria-hidden="true"
+                            style={fx === "1" ? { x: blockX } : { scale: blockScale, transformOrigin: "50% 100%" }}
+                            initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
+                    )}
+                    <motion.div style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
+                    {fx === "3" ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} /> : (
                     <img
                         src={heroImage}
                         alt={t("hero.imageAlt")}
@@ -88,6 +100,8 @@ const Hero = () => {
                             WebkitMaskImage: 'radial-gradient(ellipse 100% 100% at 50% 0%, black 80%, transparent 100%)' // Cleaner oval mask
                         }}
                     />
+                    )}
+                    </motion.div>
                 </motion.div>
                 <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
                     <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
