@@ -36,7 +36,7 @@ const CaseFilesView = ({ initialId, onClose }) => {
                   key={c.id}
                   type="button"
                   onClick={() => setActiveId(c.id)}
-                  className={`shrink-0 md:shrink text-start flex items-baseline gap-3 px-3 py-2.5 border text-[11px] font-mono uppercase tracking-widest transition-all duration-200 ${
+                  className={`shrink-0 md:shrink text-start flex items-baseline gap-3 px-3 py-2.5 border text-[13px] md:text-[11px] font-mono uppercase tracking-widest transition-all duration-200 ${
                     activeId === c.id
                       ? "bg-gray-900 text-white border-gray-900 md:translate-x-1 rtl:md:-translate-x-1 shadow-[4px_4px_0_0_#FDE047]"
                       : "text-gray-500 border-gray-200 hover:border-gray-900 hover:text-gray-900 bg-white"

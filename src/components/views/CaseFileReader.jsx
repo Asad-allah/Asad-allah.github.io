@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { Target, UserRound, Search, Route, TrendingUp, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageContext";
 import { shell } from "@/data/innerContent";
@@ -31,22 +31,29 @@ const diagramLabels = {
   },
 };
 
+// Before / after. Scroll-driven: "before" reads first, then the highlight passes to "after".
+// Stacked on phones with large text, side by side from md.
 const TransformStrip = ({ transform }) => {
   const { lang } = useLang();
   const S = shell[lang] || shell.en;
   const isAr = lang === "ar";
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.5"] });
+  const [after, setAfter] = useState(false);
+  useMotionValueEvent(scrollYProgress, "change", (v) => setAfter(v > 0.5));
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-0 border-y border-gray-900">
-      <div className="p-4 md:p-6 border border-dashed border-gray-300 m-3 md:m-5">
-        <span className="block text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-2">{S.before}</span>
-        <p className="font-serif italic text-sm md:text-lg text-gray-500 leading-relaxed">{transform.before}</p>
+    <div ref={ref} className="flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] md:items-stretch gap-3 md:gap-0 border-y border-gray-900 py-5 md:py-0 my-2">
+      <div className={`p-5 md:p-6 border-2 border-dashed md:m-5 transition-all duration-500 ${after ? "border-gray-200 bg-gray-50" : "border-gray-900 bg-white"}`}>
+        <span className={`block text-[12px] font-mono font-bold uppercase tracking-[0.2em] mb-2 transition-colors duration-500 ${after ? "text-gray-400" : "text-gray-900"}`}>{S.before}</span>
+        <p className={`font-serif italic text-[19px] md:text-lg leading-relaxed transition-colors duration-500 ${after ? "text-gray-400" : "text-gray-900"}`}>{transform.before}</p>
       </div>
-      <div className="self-center px-1 md:px-2 text-gray-900 text-xl md:text-2xl">{isAr ? "←" : "→"}</div>
-      <div className="p-4 md:p-6 border-2 border-gray-900 m-3 md:m-5 bg-white">
-        <span className="block text-[9px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 mb-2">{S.after}</span>
-        <p className="font-serif italic text-sm md:text-lg text-gray-900 leading-relaxed">
-          <span className="[background:linear-gradient(transparent_72%,rgba(253,224,71,0.6)_72%)]">{transform.after}</span>
-        </p>
+      <div className="self-center text-gray-900 text-2xl md:px-2 md:text-2xl">
+        <span className="md:hidden">↓</span>
+        <span className="hidden md:inline">{isAr ? "←" : "→"}</span>
+      </div>
+      <div className={`p-5 md:p-6 border-2 md:m-5 transition-all duration-500 ${after ? "border-gray-900 bg-yellow-300 shadow-[4px_4px_0_0_#111827] md:scale-[1.02]" : "border-gray-300 bg-white"}`}>
+        <span className="block text-[12px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900 mb-2">{S.after}</span>
+        <p className="font-serif italic text-[19px] md:text-lg text-gray-900 leading-relaxed font-semibold">{transform.after}</p>
       </div>
     </div>
   );
@@ -101,7 +108,7 @@ const CaseFileReader = ({ c }) => {
     <div ref={rootRef} className="pb-10 md:pb-20">
       {/* Case-file head */}
       <header className="px-4 md:px-10 pt-8 md:pt-14 pb-8 md:pb-12 max-w-5xl mx-auto">
-        <div className="flex items-center justify-between gap-x-4 border-y border-gray-900 py-2 md:py-3 mb-8 md:mb-12 text-[9px] md:text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900">
+        <div className="flex items-center justify-between gap-x-4 border-y border-gray-900 py-2 md:py-3 mb-8 md:mb-12 text-[12px] md:text-[10px] font-mono font-bold uppercase tracking-[0.15em] md:tracking-[0.25em] text-gray-900">
           <span>{S.caseFile} / No. {c.no}</span>
           <span className="text-gray-500">
             {c.sections.length} {S.sectionsWord}
@@ -110,14 +117,14 @@ const CaseFileReader = ({ c }) => {
         </div>
         <div className="flex flex-wrap items-center gap-2 mb-5">
           <span
-            className={`text-[10px] font-mono font-bold uppercase tracking-[0.25em] px-3 py-1.5 ${
+            className={`text-[12px] md:text-[10px] font-mono font-bold uppercase tracking-[0.15em] md:tracking-[0.25em] px-3 py-1.5 ${
               c.statusTone === "yellow" ? "bg-yellow-300 text-gray-900" : "bg-gray-900 text-white"
             }`}
           >
             {c.status}
           </span>
           {c.tags.map((t) => (
-            <span key={t} className="text-[10px] font-mono uppercase tracking-[0.2em] px-3 py-1.5 border border-gray-200 text-gray-500">
+            <span key={t} className="text-[12px] md:text-[10px] font-mono uppercase tracking-[0.12em] md:tracking-[0.2em] px-3 py-1.5 border border-gray-200 text-gray-500">
               {t}
             </span>
           ))}
@@ -151,7 +158,7 @@ const CaseFileReader = ({ c }) => {
             href={c.link}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-2 mt-6 text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900 border-b-2 border-yellow-300 pb-1 hover:border-gray-900 transition-colors"
+            className="group inline-flex items-center gap-2 mt-6 text-[13px] md:text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900 border-b-2 border-yellow-300 pb-1 hover:border-gray-900 transition-colors"
           >
             {S.viewCode} <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
           </a>
@@ -206,12 +213,12 @@ const CaseFileReader = ({ c }) => {
                   <span className="flex items-center justify-center w-10 h-10 border border-gray-200 bg-white text-gray-900">
                     <Icon size={18} strokeWidth={1.5} />
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-gray-500 uppercase tracking-[0.3em]">
+                  <span className="text-[12px] md:text-[10px] font-mono font-bold text-gray-500 uppercase tracking-[0.15em] md:tracking-[0.3em]">
                     &sect; {String(i + 1).padStart(2, "0")} / {section.label}
                   </span>
                 </span>
-                <h3 className="relative text-xl md:text-3xl font-serif italic text-gray-900 leading-snug mb-3 md:mb-6 max-w-[34ch]">{section.heading}</h3>
-                <div className="relative space-y-3 md:space-y-5 text-[15px] md:text-[17px] text-gray-600 leading-[1.8] max-w-[66ch] [&_strong]:font-semibold [&_strong]:text-gray-900 [&_strong]:[background:linear-gradient(transparent_74%,rgba(253,224,71,0.55)_74%)]">
+                <h3 className="relative text-[23px] md:text-3xl font-serif italic text-gray-900 leading-snug mb-3 md:mb-6 max-w-[34ch]">{section.heading}</h3>
+                <div className="relative space-y-3 md:space-y-5 text-[17px] md:text-[17px] text-gray-700 leading-[1.8] max-w-[66ch] [&_strong]:font-semibold [&_strong]:text-gray-900 [&_strong]:[background:linear-gradient(transparent_74%,rgba(253,224,71,0.55)_74%)]">
                   {section.blocks.every((b) => b.li !== undefined) ? (
                     <ul className="space-y-4 list-none">
                       {section.blocks.map((b, bi) => (

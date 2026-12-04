@@ -13,7 +13,7 @@ const ViewShell = ({ title, onClose, children }) => {
         <button
           type="button"
           onClick={onClose}
-          className="group inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900 border border-gray-900 px-4 py-2 hover:bg-yellow-300 transition-colors"
+          className="group inline-flex items-center gap-2 text-[13px] md:text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-gray-900 border border-gray-900 px-4 py-2 hover:bg-yellow-300 transition-colors"
         >
           <span className="transition-transform duration-300 group-hover:-translate-x-1 rtl:group-hover:translate-x-1">{isAr ? "→" : "←"}</span>
           {S.back}
