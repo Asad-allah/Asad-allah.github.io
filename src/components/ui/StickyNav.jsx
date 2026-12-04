@@ -28,7 +28,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
         const onScroll = () => {
             const y = window.scrollY;
             if (y < 80) { setHidden(false); anchor = y; return; }
-            if (y > anchor + 24) { setHidden(true); anchor = y; }
+            if (y > anchor + 8) { setHidden(true); anchor = y; }
             else if (y < anchor - 12) { setHidden(false); anchor = y; }
         };
         window.addEventListener("scroll", onScroll, { passive: true });
