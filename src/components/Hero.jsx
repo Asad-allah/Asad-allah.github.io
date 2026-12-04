@@ -125,7 +125,7 @@ const Hero = () => {
                 >
                     <a
                         href="#contact"
-                        className={`group inline-flex items-center justify-center gap-2 h-[46px] md:h-[50px] px-3 bg-yellow-400 text-black text-[15px] md:text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 active:scale-[0.98] transition-all duration-200 ${isAr ? "w-[205px] md:w-[220px]" : "w-[263px] md:w-[282px]"}`}
+                        className={`group inline-flex items-center justify-center gap-2 h-14 md:h-[50px] px-3 bg-yellow-400 text-black text-[14px] md:text-base font-mono font-bold md:font-black uppercase tracking-[0.15em] md:tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 active:scale-[0.98] transition-all duration-200 w-full max-w-[340px] md:max-w-none ${isAr ? "md:w-[220px]" : "md:w-[282px]"}`}
                     >
                         {t("hero.bookCta")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
                     </a>
@@ -134,11 +134,11 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.7, ease: "easeOut" }}
-                    className="md:hidden mt-6 flex flex-col sm:flex-row items-center justify-center gap-4"
+                    className="md:hidden mt-3 grid grid-cols-2 gap-3 w-full max-w-[340px] mx-auto"
                 >
                     <a
                         href="#work"
-                        className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-gray-900 text-white text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300"
+                        className="group inline-flex items-center justify-center w-full h-12 px-2 gap-2 bg-gray-900 text-white text-[12px] font-mono font-bold uppercase tracking-[0.08em] border-2 border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300"
                     >
                         {t("hero.viewWork")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
                     </a>
@@ -146,7 +146,7 @@ const Hero = () => {
                         href="/Assad_Allah_CV.pdf"
                         target="_blank"
                         rel="noreferrer"
-                        className="group inline-flex items-center justify-center gap-3 min-w-[220px] px-8 py-4 bg-transparent text-gray-900 text-xs font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
+                        className="group inline-flex items-center justify-center w-full h-12 px-2 gap-2 bg-transparent text-gray-900 text-[12px] font-mono font-bold uppercase tracking-[0.08em] border-2 border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
                     >
                         {t("hero.downloadCv")} <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
                     </a>
@@ -196,8 +196,7 @@ const StaticLine = ({ content, className }) => {
                 if (m) {
                     return (
                         <span key={i} className="whitespace-nowrap">
-                            <RevealWord progress={scrollYProgress} start={start} end={end} highlight>{m[1].replace(/_/g, "\u00a0")}</RevealWord>
-                            {m[2]}
+                            <RevealWord progress={scrollYProgress} start={start} end={end} highlight>{m[1].replace(/_/g, "\u00a0") + m[2]}</RevealWord>
                         </span>
                     );
                 }
