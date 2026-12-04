@@ -32,7 +32,7 @@ const socialLinks = [
 const Contact = () => {
     const { t, isAr } = useT("contact");
     return (
-        <section id="contact" className="py-10 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
+        <section id="contact" className="pt-10 pb-24 md:py-40 px-6 md:px-12 bg-black text-white relative overflow-hidden">
             <div className="container max-w-7xl mx-auto relative z-10">
                 {/* HEADLINE */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-32 border-b border-white/20 pb-8">
@@ -62,9 +62,9 @@ const Contact = () => {
                             <span className="block text-[13px] md:text-sm font-mono font-bold uppercase tracking-[0.2em] mb-2">
                                 WhatsApp {isAr ? "· الأسرع" : "· fastest reply"}
                             </span>
-                            <span dir="ltr" className="block text-[28px] md:text-7xl font-black leading-none tracking-tight">{socialLinks[0].value}</span>
+                            <span dir="ltr" className="block whitespace-nowrap text-[min(7.4vw,28px)] md:text-7xl font-black leading-none tracking-tight">{socialLinks[0].value}</span>
                         </div>
-                        <ArrowUpRight className="shrink-0 w-9 h-9 md:w-14 md:h-14 rtl:-scale-x-100 group-hover:rotate-45 transition-transform duration-500" />
+                        <span className="shrink-0 rtl:-scale-x-100"><ArrowUpRight className="w-8 h-8 md:w-14 md:h-14" /></span>
                     </motion.a>
 
                     <motion.a
@@ -79,7 +79,7 @@ const Contact = () => {
                             <span className="block text-[12px] md:text-xs font-mono font-bold uppercase tracking-[0.2em] text-gray-400 group-hover:text-black mb-1">Email</span>
                             <span dir="ltr" className="block text-[18px] md:text-4xl font-bold break-all">{socialLinks[1].value}</span>
                         </div>
-                        <ArrowUpRight className="shrink-0 w-6 h-6 md:w-9 md:h-9 rtl:-scale-x-100" />
+                        <span className="shrink-0 rtl:-scale-x-100"><ArrowUpRight className="w-6 h-6 md:w-9 md:h-9" /></span>
                     </motion.a>
 
                     <div className="grid grid-cols-2 gap-4 md:gap-6">
