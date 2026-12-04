@@ -97,14 +97,14 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 </button>
             </motion.nav>
 
-            {/* Mobile: hamburger (always on the physical left, clear of the language toggle) + drawer */}
+            {/* Mobile: hamburger sits opposite the language toggle (mirrored in Arabic); drawer opens from the same side */}
             <button
                 type="button"
                 aria-label="Menu"
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
                 className="md:hidden fixed top-2 z-[60] p-3 flex flex-col gap-[5px] bg-[#FAFAFA]/80 backdrop-blur border border-gray-200 transition-all duration-300"
-                style={{ left: "0.5rem", opacity: hidden && !open ? 0 : 1, transform: hidden && !open ? "translateY(-70px)" : "none", pointerEvents: hidden && !open ? "none" : "auto" }}
+                style={{ ...(ar ? { right: "0.5rem" } : { left: "0.5rem" }), opacity: hidden && !open ? 0 : 1, transform: hidden && !open ? "translateY(-70px)" : "none", pointerEvents: hidden && !open ? "none" : "auto" }}
             >
                 <span className="block w-5 h-[2px] bg-gray-900" />
                 <span className="block w-5 h-[2px] bg-gray-900" />
@@ -122,24 +122,24 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                             className="absolute inset-0 bg-black/45 backdrop-blur-[6px]"
                         />
                         <motion.aside
-                            initial={{ clipPath: "inset(0 100% 0 0)", x: -24 }}
-                            animate={{ clipPath: "inset(0 0% 0 0)", x: 0 }}
-                            exit={{ clipPath: "inset(0 100% 0 0)", x: -24, transition: { duration: 0.42, ease: [0.76, 0, 0.24, 1] } }}
+                            initial={{ clipPath: ar ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", x: ar ? 24 : -24 }}
+                            animate={{ clipPath: "inset(0 0 0 0)", x: 0 }}
+                            exit={{ clipPath: ar ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", x: ar ? 24 : -24, transition: { duration: 0.42, ease: [0.76, 0, 0.24, 1] } }}
                             transition={{ duration: 0.62, ease: [0.76, 0, 0.24, 1] }}
                             drag="x"
                             dragConstraints={{ left: 0, right: 0 }}
-                            dragElastic={{ left: 0.4, right: 0 }}
+                            dragElastic={ar ? { left: 0, right: 0.4 } : { left: 0.4, right: 0 }}
                             onDragEnd={(_, info) => {
-                                if (info.offset.x < -70 || info.velocity.x < -400) setOpen(false);
+                                if (ar ? (info.offset.x > 70 || info.velocity.x > 400) : (info.offset.x < -70 || info.velocity.x < -400)) setOpen(false);
                             }}
-                            style={{ left: 0, width: "min(90vw, 380px)", touchAction: "pan-y" }}
-                            className="absolute top-0 bottom-0 bg-[#FAFAFA] border-r-2 border-gray-900 px-6 pt-4 pb-7 flex flex-col overflow-hidden"
+                            style={{ ...(ar ? { right: 0 } : { left: 0 }), width: "min(90vw, 380px)", touchAction: "pan-y" }}
+                            className={`absolute top-0 bottom-0 bg-[#FAFAFA] ${ar ? "border-l-2" : "border-r-2"} border-gray-900 px-6 pt-4 pb-7 flex flex-col overflow-hidden`}
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400">
                                     {ar ? "القائمة" : "Index"}
                                 </span>
-                                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="relative w-10 h-10 -mr-2 active:bg-yellow-200">
+                                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="relative w-10 h-10 -me-2 active:bg-yellow-200">
                                     <span className="absolute left-1/2 top-1/2 w-5 h-[2px] bg-gray-900 -translate-x-1/2 rotate-45" />
                                     <span className="absolute left-1/2 top-1/2 w-5 h-[2px] bg-gray-900 -translate-x-1/2 -rotate-45" />
                                 </button>

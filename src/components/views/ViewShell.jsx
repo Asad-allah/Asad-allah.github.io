@@ -9,7 +9,7 @@ const ViewShell = ({ title, onClose, children }) => {
   const isAr = lang === "ar";
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
-      <div className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur border-b border-gray-200 pl-4 pr-[84px] md:pl-12 md:pr-28 py-3 flex items-center justify-between gap-4">
+      <div className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur border-b border-gray-200 ps-4 pe-[84px] md:ps-12 md:pe-28 py-3 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={onClose}
