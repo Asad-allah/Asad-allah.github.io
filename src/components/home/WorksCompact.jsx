@@ -1,3 +1,4 @@
+import { motion as Motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageContext";
 import { shell, workHome } from "@/data/innerContent";
@@ -41,7 +42,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       <div className="max-w-6xl mx-auto px-6 md:px-12">
         {/* My products — sticky stacking cards on phones: each card slides over the previous as you scroll */}
         <h3 className="md:hidden text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
-        <div className="md:hidden mb-14">
+        <div className="md:hidden pb-[42svh]">
           {PRODUCT_IDS.map((id, i) => {
             const c = byId(id);
             if (!c) return null;
@@ -88,8 +89,8 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       </div>
     </Slide>
 
-    <Slide id="clients" z={4} className="py-16 md:py-28">
-      <div className="max-w-6xl mx-auto px-6 md:px-12">
+    <Slide id="clients" className="pt-8 pb-16 md:py-28">
+      <Motion.div initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -62% 0px" }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="max-w-6xl mx-auto px-6 md:px-12">
         {/* Client work — typographic rows, no invented imagery */}
         <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
         <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
@@ -124,7 +125,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
           {C.allCases}
           <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "←" : "→"}</span>
         </button>
-      </div>
+      </Motion.div>
     </Slide>
     </>
   );

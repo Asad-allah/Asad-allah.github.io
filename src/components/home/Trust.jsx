@@ -11,7 +11,7 @@ const Trust = () => {
   const C = trust[lang] || trust.en;
 
   return (
-    <Slide id="trust" z={5} last className="px-6 md:px-12 py-16 md:py-28">
+    <Slide id="trust" fade={false} className="px-6 md:px-12 py-16 md:py-28">
       <div className="max-w-5xl mx-auto">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <MaskTitle className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-10 md:mb-14">{C.title}</MaskTitle>
