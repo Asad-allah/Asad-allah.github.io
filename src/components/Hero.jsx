@@ -41,12 +41,13 @@ const Hero = () => {
     const pinRef = useRef(null);
     return (
         <div ref={pinRef}>
-        <div className="md:sticky md:top-14">
-        <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
+        <div className="hero-stage md:sticky md:top-14 md:h-[calc(100vh-56px)] md:overflow-hidden md:bg-[#FAFAFA]">
+        <div className="hidden md:block absolute inset-0"><MagneticDotBackground /></div>
+        <div className="hero-slide relative md:will-change-transform">
+        <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] md:bg-transparent text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
-            <HeroSystem wrapRef={pinRef} />
-            {/* MAGNETIC DOTS BACKGROUND */}
-            <MagneticDotBackground />
+            {/* MAGNETIC DOTS BACKGROUND (mobile; desktop has it on the stage) */}
+            <div className="md:hidden absolute inset-0"><MagneticDotBackground /></div>
 
             {/* Massive Typography & IMAGE - CENTERED STACK w/ OVERLAP */}
             <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-0">
@@ -121,7 +122,7 @@ const Hero = () => {
             </div>
 
             {/* ROLE HEADLINE, VALUE PROP & CTAS */}
-            <div className="relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
+            <div className="md:hidden relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
                 <motion.p
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -178,15 +179,30 @@ const Hero = () => {
             {/* Bottom Scroll Indicator */}
             <motion.div
                 style={{ opacity }}
-                className="flex flex-col items-center gap-2 z-30 mt-24"
+                className="md:hidden flex flex-col items-center gap-2 z-30 mt-24"
             >
                 <div className="w-[1px] h-12 bg-gradient-to-b from-gray-200 to-black/50" />
                 <span className="text-[10px] uppercase tracking-widest text-gray-400">{t("hero.scroll")}</span>
             </motion.div>
 
         </section >
+        <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "3.5vw" }}>
+            <div className="pointer-events-auto" style={{ maxWidth: "min(31vw, 440px)" }}>
+                {t("hero.taglineLines").map((line, i) => (
+                    <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} content={line}
+                        className={`text-[1.9vw] font-light leading-[1.5] text-gray-900 font-sans ${i ? "mt-4" : ""}`} />
+                ))}
+                <div className="mt-8 flex">
+                    <a href="#contact" className="group inline-flex items-center justify-center gap-2 h-[50px] px-5 bg-yellow-400 text-black text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors duration-200">
+                        {t("hero.bookCta")} <span>{isAr ? "\u2190" : "\u2192"}</span>
+                    </a>
+                </div>
+            </div>
         </div>
-        <div aria-hidden="true" className="hidden md:block h-[300vh]" />
+        </div>
+        <HeroSystem wrapRef={pinRef} />
+        </div>
+        <div aria-hidden="true" className="hero-spacer hidden md:block h-[420vh]" />
         </div>
     );
 };
@@ -207,6 +223,21 @@ const RevealWord = ({ progress, start, end, highlight, children }) => {
     }
     return <motion.span style={{ opacity, y, color }} className="inline-block">{children}</motion.span>;
 };
+
+const PlainLine = ({ content, className }) => (
+    <p className={className}>
+        {content.split(" ").map((word, i) => {
+            const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
+            if (m) return (
+                <span key={i} className="whitespace-nowrap relative inline-block font-serif italic font-bold text-black px-1">
+                    <span className="relative z-10">{m[1].replace(/_/g, "\u00a0") + m[2]}</span>
+                    <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm z-0" />
+                </span>
+            );
+            return <span key={i}>{word.replace(/_/g, " ")} </span>;
+        })}
+    </p>
+);
 
 const StaticLine = ({ content, className }) => {
     const ref = useRef(null);

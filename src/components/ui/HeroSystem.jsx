@@ -1,68 +1,82 @@
 import { useEffect, useRef } from "react";
 import html from "./hsHtml";
 
-// Demo (preview only): scroll-driven hero. Files, Excel, chat and calls appear one after another at random spots,
-// gather into a dashboard (the writing and photo step aside), then a cloud and a phone join. SAMPLE DATA only.
-// Transforms, opacity and SVG stroke-dashoffset only. Desktop only.
-const SD = 0.56, X0 = 44, Y0 = 373, MIDY = 536;
-const CX = 750, CW = 110, PX = 916;
-// [key, x, y, w, h, scatter cx, cy (design px), rot, scale]
+// Demo (preview only): scroll-driven hero. The name, photo and role box never move or resize.
+// Files, Excel, chat and calls appear one after another at random non-overlapping spots across the screen.
+// Then the hero slides up, the intro paragraph comes in on the left, and the pieces gather into a dashboard beside it,
+// followed by a cloud and a phone. SAMPLE DATA only. Transforms, opacity and SVG stroke-dashoffset only. Desktop only.
+const SD = 0.5, X0 = 486, MIDY = 356, Y0 = MIDY - 290 * SD;
+const CX = 1084, CW = 86, PX = 1204;
+// [key, x, y, w, h (dashboard px), scatter scale (stage px per design px), rot]
 const ITEMS = [
-  ["doc", 30, 60, 240, 490, 100, 205, -7, 1.0],
-  ["k2", 286, 60, 170, 96, 255, 215, 6, 1.0],
-  ["msgs", 840, 60, 250, 330, 1235, 190, 6, 1.0],
-  ["sheet", 286, 414, 538, 136, 1150, 645, -4, 1.0],
-  ["k1", 286, 60, 170, 96, 320, 85, -8, 1.0],
-  ["calls", 840, 406, 250, 144, 1045, 325, 5, 1.0],
-  ["chart", 286, 172, 538, 226, 235, 650, -4, 0.85],
-  ["k3", 654, 60, 170, 96, 345, 325, -5, 1.0],
+  ["doc", 30, 60, 240, 490, 0.62, -7],
+  ["k2", 286, 60, 170, 96, 0.8, 6],
+  ["msgs", 840, 60, 250, 330, 0.56, 6],
+  ["sheet", 286, 414, 538, 136, 0.5, -4],
+  ["k1", 286, 60, 170, 96, 0.8, -8],
+  ["calls", 840, 406, 250, 144, 0.66, 5],
+  ["chart", 286, 172, 538, 226, 0.5, -4],
+  ["k3", 654, 60, 170, 96, 0.8, -5],
 ];
-const KPOS = { k1: 286, k2: 470, k3: 654 };
 const cl = (v) => Math.min(1, Math.max(0, v));
 const ez = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const TG = { k1: [128, ""], k2: [94, "%"], k3: [12, "%"] };
+const rng = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 const HeroSystem = ({ wrapRef }) => {
   const root = useRef(null);
   useEffect(() => {
     const wrap = wrapRef.current, el = root.current; if (!wrap || !el) return;
-    const hero = wrap.querySelector(".hero-sec");
+    const stage = wrap.querySelector(".hero-stage"), slide = wrap.querySelector(".hero-slide"), spacer = wrap.querySelector(".hero-spacer"), hero = wrap.querySelector(".hero-sec");
     const names = hero.querySelector(".hero-names"), role = hero.querySelector(".hero-role"), photo = hero.querySelector(".hero-photo-inner"), btn = hero.querySelector('a[href="#work"]');
     const force = new URLSearchParams(window.location.search).get("hsp");
-    const sys = el.querySelector(".hs-sys"), dash = el.querySelector(".hs-dash"), frame = el.querySelector(".hs-frame");
+    const sys = el.querySelector(".hs-sys"), frame = el.querySelector(".hs-frame");
     const nodes = [...el.querySelectorAll(".hs-it")];
     const cloud = el.querySelector(".hs-cloud"), phone = el.querySelector(".hs-phone"), l1 = el.querySelector("#hs-l1"), l2 = el.querySelector("#hs-l2"), flow = el.querySelectorAll(".hs-flow"), nd = el.querySelectorAll(".hs-nd");
     const pk1 = el.querySelector("#hs-pk1"), pk2 = el.querySelector("#hs-pk2"), pl1 = el.querySelector("#hs-pl1");
-    let raf = 0, wrapTop = 0, vh = innerHeight, S = 1, g = {};
+    let raf = 0, wrapTop = 0, L = 1, D = 700, DS = 700, pos = [];
     const layout = () => {
-      vh = innerHeight; wrapTop = wrap.getBoundingClientRect().top + scrollY;
-      [names, role, photo].forEach((n) => n && (n.style.transform = "none"));
-      const hr = hero.getBoundingClientRect(), r = (n) => { const b = n.getBoundingClientRect(); return { l: b.left - hr.left, t: b.top - hr.top, w: b.width, h: b.height }; };
-      const b = r(btn); const nr = r(names), rr = r(role), pr = r(photo);
-      S = Math.max(0.6, Math.min(1.25, (vh - 56) / 712, (b.l - 24) / 1040));
-      sys.style.transform = `scale(${S})`;
-      const ns = Math.min(0.66, (330 * S) / nr.w), nBottom = 18 * S + nr.h * ns;
-      const ps = Math.min(0.42, (400 * S) / pr.h);
-      g = { n: { tx: 48 - nr.l, ty: 18 * S - nr.t, s: ns }, r: { tx: 48 - rr.l, ty: nBottom + 20 * S - rr.t, s: 0.9 }, p: { ty: 8 * S - pr.t, s: ps } };
-      names.style.transformOrigin = "0 0"; role.style.transformOrigin = "0 0"; photo.style.transformOrigin = "50% 0";
+      slide.style.transform = "none";
+      const sr = stage.getBoundingClientRect(); D = sr.height; DS = hero.offsetHeight;
+      wrapTop = wrap.getBoundingClientRect().top + scrollY; L = spacer.offsetHeight;
+      const S = Math.max(0.5, Math.min(sr.width / 1366, D / 712)), offY = (D - 712 * S) / 2;
+      sys.style.transform = `translate(0px,${offY}px) scale(${S})`;
+      // obstacles in design px: name, photo (central part), position box, buttons
+      const box = (n, ix = 0) => { const b = n.getBoundingClientRect(); return [(b.left - sr.left) / S + ix * b.width / S, (b.top - sr.top - offY) / S, (b.right - sr.left) / S - ix * b.width / S, (b.bottom - sr.top - offY) / S]; };
+      const obs = [box(names), box(photo, 0.2), box(role), box(btn.parentElement)].map(([a, b, c, d]) => [a - 22, b - 22, c + 22, d + 22]);
+      const R = rng(7), placed = []; pos = [];
+      const W = sr.width / S, H = 712;
+      const order = ITEMS.map((_, i) => i).sort((i, j) => ITEMS[j][3] * ITEMS[j][4] * ITEMS[j][5] ** 2 - ITEMS[i][3] * ITEMS[i][4] * ITEMS[i][5] ** 2);
+      order.forEach((i) => {
+        const [, , , w, h, sc, rot] = ITEMS[i]; let s2 = sc, ok = null;
+        for (let pass = 0; pass < 8 && !ok; pass++, s2 *= 0.92) {
+          const r = Math.abs(rot) * Math.PI / 180, bw = (w * Math.cos(r) + h * Math.sin(r)) * s2, bh = (w * Math.sin(r) + h * Math.cos(r)) * s2;
+          for (let t = 0; t < 2500 && !ok; t++) {
+            const cx = 20 + bw / 2 + R() * (W - 40 - bw), cy = 14 + bh / 2 + R() * (H - 28 - bh);
+            const rc = [cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2];
+            const hit = (o, pad) => rc[0] < o[2] + pad && rc[2] > o[0] - pad && rc[1] < o[3] + pad && rc[3] > o[1] - pad;
+            if (obs.some((o) => hit(o, 0)) || placed.some((o) => hit(o, 16))) continue;
+            ok = { cx, cy, s: s2, rc };
+          }
+        }
+        if (!ok) ok = { cx: 60 + i * 40, cy: 60, s: sc * 0.6, rc: [0, 0, 0, 0] };
+        placed.push(ok.rc); pos[i] = ok;
+      });
     };
     const draw = () => {
       raf = 0;
-      const prog = force != null ? Number(force) : cl((56 - (wrapTop - scrollY)) / (vh * 2.9));
-      const P = 2 * cl(prog / 0.9), q = cl(P - 1);
-      // writing and photo step aside while the pieces gather
-      const e1 = ez(cl((P - 0.3) / 0.55));
-      const st = (n, k, tr) => { n.style.transform = `translate(${tr.tx * k}px,${tr.ty * k}px) scale(${1 - (1 - tr.s) * k})`; };
-      st(names, e1, g.n); st(role, e1, g.r); photo.style.transform = `translate(0px,${g.p.ty * e1}px) scale(${1 - (1 - g.p.s) * e1})`;
-      const f = ez(cl((P - 0.36) / 0.64)), pp = cl((P - 0.3) / 0.7);
-      frame.style.opacity = f;
+      const raw = force != null ? Number(force) * 0.9 : (scrollY - (wrapTop - 56)) / L;
+      const T = cl(raw / 0.9);
+      const sl = ez(cl((T - 0.47) / 0.24));
+      slide.style.transform = `translate3d(0,${-DS * sl}px,0)`;
+      const f = ez(cl((T - 0.5) / 0.22)), pp = cl((T - 0.5) / 0.24);
+      frame.style.opacity = ez(cl((T - 0.58) / 0.14));
       nodes.forEach((n, i) => {
-        const [k, , , w, h, cx, cy, rot, sc] = ITEMS[i];
-        const a = cl((P - 0.03 - i * 0.045) / 0.07);
-        const fx = X0 + (ITEMS[i][1] + w / 2) * SD, fy = Y0 + (ITEMS[i][2] + h / 2) * SD;
-        const dx = (cx - fx) / SD, dy = (cy - fy) / SD;
-        const ap = ez(a), sc0 = (sc * 0.82) + 0.18 * ap;
-        const scl = sc0 + (1 - sc0) * f;
+        const [k, x, y, w, h, , rot] = ITEMS[i], p = pos[i]; if (!p) return;
+        const a = cl((T - 0.04 - i * 0.04) / 0.06), ap = ez(a);
+        const fx = X0 + (x + w / 2) * SD, fy = Y0 + (y + h / 2) * SD;
+        const dx = (p.cx - fx) / SD, dy = (p.cy - fy) / SD;
+        const sc0 = (p.s / SD) * (0.8 + 0.2 * ap), scl = sc0 + (1 - sc0) * f;
         n.style.opacity = a;
         n.style.transform = `translate(${dx * (1 - f)}px,${dy * (1 - f) + (1 - ap) * 40 * (1 - f)}px) rotate(${rot * (1 - f)}deg) scale(${scl})`;
         if (TG[k]) { const t = TG[k]; n.querySelector(".n").textContent = (k === "k3" ? "+" : "") + Math.round(t[0] * cl((pp - 0.45) / 0.4)) + t[1]; n.querySelectorAll(".dl").forEach((d) => (d.style.strokeDashoffset = 1 - cl((pp - 0.6) / 0.3))); }
@@ -73,6 +87,7 @@ const HeroSystem = ({ wrapRef }) => {
         if (k === "sheet") n.querySelectorAll(".rw").forEach((b2, j) => b2.querySelectorAll(".c").forEach((c) => (c.style.opacity = cl((pp - 0.6 - j * 0.06) / 0.08))));
       });
       // cloud, then phone, then the data-flow
+      const q = cl((T - 0.7) / 0.3);
       const co = cl((q - 0.05) / 0.2), ph = cl((q - 0.4) / 0.25);
       cloud.style.opacity = co; cloud.style.transform = `translateY(${(1 - ez(co)) * 24}px)`;
       phone.style.opacity = ph; phone.style.transform = `translateY(${(1 - ez(ph)) * 40}px) scale(.5)`;
@@ -80,7 +95,7 @@ const HeroSystem = ({ wrapRef }) => {
       nd[0].style.opacity = cl((q - 0.22) / 0.05); nd[1].style.opacity = cl((q - 0.3) / 0.05); nd[2].style.opacity = cl((q - 0.6) / 0.05); nd[3].style.opacity = cl((q - 0.75) / 0.05);
       flow[0].style.opacity = cl((q - 0.42) / 0.08); flow[1].style.opacity = cl((q - 0.8) / 0.08);
       pk1.textContent = Math.round(128 * cl((q - 0.75) / 0.2)); pk2.textContent = Math.round(94 * cl((q - 0.75) / 0.2)) + "%"; pl1.style.strokeDashoffset = 1 - cl((q - 0.8) / 0.2);
-      el.style.visibility = P < 0.005 ? "hidden" : "visible";
+      el.style.visibility = T < 0.005 ? "hidden" : "visible";
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(draw); };
     layout(); draw();
