@@ -25,10 +25,10 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
   return (
     <>
     <Slide id="work" className="py-16 md:py-28">
-      <div className="max-w-6xl mx-auto px-6 md:px-12">
-        <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
-        <MaskTitle className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</MaskTitle>
-        <p className="text-gray-500 text-sm md:text-base mb-10 md:mb-14">{C.intro}</p>
+      <div className="max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto px-6 md:px-12">
+        <span className="block text-[10px] md:text-[13px] font-mono font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">{C.label}</span>
+        <MaskTitle className="font-serif italic text-3xl md:text-6xl text-gray-900 mb-4 md:mb-6">{C.title}</MaskTitle>
+        <p className="text-gray-600 text-sm md:text-2xl leading-[1.6] mb-10 md:mb-14">{C.intro}</p>
 
         <div className="mb-14 md:mb-20">
           <BuilderScene src={builderScenes.build.src} line={builderScenes.build.line} flip />
@@ -39,7 +39,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       {/* My products — pinned scroll sequence on desktop (the previous site's fixed-scroll feel) */}
       <WorksPinned productIds={PRODUCT_IDS} onOpenCase={onOpenCase} />
 
-      <div className="max-w-6xl mx-auto px-6 md:px-12">
+      <div className="max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto px-6 md:px-12">
         {/* My products — sticky stacking cards on phones: each card slides over the previous as you scroll */}
         <h3 className="md:hidden text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
         <div className="md:hidden pb-[4svh]">
@@ -90,7 +90,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
     </Slide>
 
     <Slide id="clients" className="pt-4 pb-16 md:py-28">
-      <div className="max-w-6xl mx-auto px-6 md:px-12">
+      <div className="max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto px-6 md:px-12">
         {/* Client work — typographic rows, no invented imagery */}
         <Motion.h3 initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.6, delay: 0, ease: [0.22, 1, 0.36, 1] }} className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</Motion.h3>
         <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
@@ -105,10 +105,10 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
                 initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.6, delay: 0.12 * (ci + 1), ease: [0.22, 1, 0.36, 1] }}
                 className="group w-full text-start flex items-center gap-4 md:gap-8 py-5 md:py-6 px-2 md:px-4 transition-colors hover:bg-white"
               >
-                <span className="font-serif italic text-2xl md:text-3xl text-gray-300 group-hover:text-yellow-400 transition-colors shrink-0">{c.no}</span>
+                <span className="font-serif italic text-2xl md:text-4xl text-gray-400 group-hover:text-yellow-400 transition-colors shrink-0">{c.no}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-serif italic text-lg md:text-2xl text-gray-900 leading-snug truncate">{c.title}</span>
-                  <span className="block text-gray-500 text-[13px] md:text-sm mt-1 truncate">
+                  <span className="block font-serif italic text-lg md:text-3xl text-gray-900 leading-snug truncate">{c.title}</span>
+                  <span className="block text-gray-600 text-[13px] md:text-lg mt-1 truncate">
                     <span className="[background:linear-gradient(transparent_74%,rgba(253,224,71,0.55)_74%)]">{c.highlight}</span>
                   </span>
                 </span>

@@ -39,7 +39,7 @@ const ScrollRevealText = ({ text, progress, range = [0, 1] }) => {
   const words = text.split(" ");
   const step = (range[1] - range[0]) / words.length;
   return (
-    <p className="text-gray-900 leading-[1.4] md:leading-[1.6] mb-4 md:mb-8 text-sm md:text-xl flex flex-wrap gap-x-1.5 md:gap-x-2 font-medium">
+    <p className="text-gray-900 leading-[1.4] md:leading-[1.6] mb-4 md:mb-8 text-sm md:text-2xl flex flex-wrap gap-x-1.5 md:gap-x-2 font-medium">
       {words.map((word, i) => (
         <RevealWord key={i} word={word} i={i} step={step} range={range} progress={progress} />
       ))}
@@ -126,7 +126,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
       style={{ opacity, scale, y, display, zIndex: 10 }}
       className="absolute inset-0 flex items-center justify-center pointer-events-none will-change-transform"
     >
-      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[72rem] md:h-[75vh] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
+      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[72rem] lg:max-w-[84rem] 2xl:max-w-[96rem] md:h-[78vh] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
         <div className="w-full md:w-[48%] h-[38%] md:h-full relative overflow-hidden bg-gray-50 p-2 md:p-3">
           <div className="w-full h-full overflow-hidden relative shadow-sm">
             <img
@@ -144,19 +144,19 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
           <Motion.div style={{ y: contentY, opacity: contentOpacity }}>
             <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-6">
               <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-yellow-300" />
-              <span className="font-mono text-[10px] md:text-sm font-bold uppercase tracking-wider text-gray-500">
+              <span className="font-mono text-[10px] md:text-base font-bold uppercase tracking-wider text-gray-600">
                 {work.cat}
               </span>
             </div>
-            <h3 className="text-3xl md:text-6xl font-bold text-gray-900 mb-3 md:mb-6 tracking-tight leading-[1.05]">
+            <h3 className="text-3xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-3 md:mb-6 tracking-tight leading-[1.05]">
               <span className="block">{work.name}</span>
             </h3>
-            <div className="mb-6 md:mb-10 max-w-lg">
+            <div className="mb-6 md:mb-10 max-w-lg lg:max-w-2xl">
               <ScrollRevealText text={work.desc} progress={layerProgress} range={[-0.1, 0.3]} />
             </div>
             <div className="flex flex-wrap gap-2 mb-6 md:mb-12">
               {work.tags.slice(0, 4).map((tag) => (
-                <span key={tag} className="px-2 py-1 md:px-3 md:py-1 bg-gray-100 text-gray-600 text-[10px] md:text-xs font-semibold uppercase tracking-wide">
+                <span key={tag} className="px-2 py-1 md:px-3 md:py-1 bg-gray-100 text-gray-600 text-[10px] md:text-sm font-semibold uppercase tracking-wide">
                   {tag}
                 </span>
               ))}
@@ -169,7 +169,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
               <div className="w-10 h-10 md:w-14 md:h-14 bg-gray-900 text-white flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FBBF24] group-hover:text-black shadow-xl">
                 <ArrowUpRight className="w-4 h-4 md:w-6 md:h-6 rtl:-scale-x-100" />
               </div>
-              <span className="font-bold text-xs md:text-sm uppercase tracking-widest text-gray-900 border-b border-transparent group-hover:border-black transition-colors">
+              <span className="font-bold text-xs md:text-base uppercase tracking-widest text-gray-900 border-b border-transparent group-hover:border-black transition-colors">
                 {readCta}
               </span>
             </button>

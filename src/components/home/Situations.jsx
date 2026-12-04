@@ -56,7 +56,7 @@ const StatementReveal = ({ text, highlights, rtl }) => {
   return (
     <h2
       ref={ref}
-      className="font-serif italic text-3xl md:text-5xl lg:text-6xl text-gray-900 leading-[1.25] max-w-[26ch] mb-14 md:mb-24"
+      className="font-serif italic text-3xl md:text-6xl lg:text-7xl text-gray-900 leading-[1.25] max-w-[26ch] lg:max-w-[30ch] mb-14 md:mb-24"
     >
       {words.map((w, i) => (
         <span key={i}>
@@ -136,13 +136,13 @@ const Situations = () => {
 
   return (
     <Slide id="situations" z={2} className="px-6 md:px-12 py-16 md:py-32">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-5xl md:max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto">
         <motion.span
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-8 md:mb-12"
+          className="block text-[10px] md:text-[13px] font-mono font-bold uppercase tracking-[0.3em] text-gray-500 mb-8 md:mb-12"
         >
           {C.label}
         </motion.span>
@@ -154,7 +154,7 @@ const Situations = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 mb-8 md:mb-10 border-b border-gray-900 pb-3"
+          className="text-[11px] md:text-[15px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 mb-8 md:mb-10 border-b border-gray-900 pb-3"
         >
           {C.title}
         </motion.h3>
@@ -164,7 +164,7 @@ const Situations = () => {
         </div>
 
         <ReadingCards items={C.items} />
-        <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6">
+        <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-8">
           {C.items.map((item, i) => (
             <motion.div
               key={i}
@@ -172,16 +172,16 @@ const Situations = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px -8% 0px" }}
               transition={{ duration: 0.55, delay: i * 0.08, ease: "easeOut" }}
-              className="group bg-white border border-gray-200 p-6 md:p-8 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1"
+              className="group bg-white border border-gray-300 p-6 md:p-10 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1"
             >
               <div className="flex items-start justify-between mb-4">
-                <span className="block font-serif italic text-2xl text-gray-300 group-hover:text-yellow-400 transition-colors">
+                <span className="block font-serif italic text-2xl md:text-5xl text-gray-400 group-hover:text-yellow-400 transition-colors">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <SituationIcon i={i} />
               </div>
-              <p className="font-serif italic text-lg md:text-xl text-gray-900 leading-snug mb-3">«{item.q}»</p>
-              <p className="text-gray-600 text-[15px] leading-[1.8]">{item.a}</p>
+              <p className="font-serif italic text-lg md:text-3xl text-gray-900 leading-snug mb-4">«{item.q}»</p>
+              <p className="text-gray-700 text-[15px] md:text-xl leading-[1.8]">{item.a}</p>
             </motion.div>
           ))}
         </div>
