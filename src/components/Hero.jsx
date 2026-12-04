@@ -39,7 +39,7 @@ const Hero = () => {
     const nameStyle = fx === "1" ? { y: yText, x: nameX } : fx === "2" ? { y: yText, scale: nameScale } : { y: yText };
 
     return (
-        <section className="hero-sec relative min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
+        <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
@@ -89,7 +89,7 @@ const Hero = () => {
                             initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
                     )}
-                    {fx === "3" && <div className="hidden md:block"><HeroOrbit /></div>}
+                    {fx === "3" && <HeroOrbit />}
                     <motion.div style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
                     {fx === "3" ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" /> : (
                     <img

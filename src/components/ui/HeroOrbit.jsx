@@ -1,115 +1,139 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
-// Demo: two crossing tilted rings (magic-circle) around the whole hero. Icon badges travel the rings on scroll,
-// passing in front of the figure and behind the hero boxes/buttons. The cursor pushes icons off their path
-// (hover) or drags them (press), and a spring brings them back.
+// Demo: one loop around the head + hero buttons. On scroll the icons peel off, spiral down with the page and
+// dock at their own section, where a ring expands as if the section were born from the icon.
 const IC = {
-  roadmap: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
-  backlog: <path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01" />,
-  workflow: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="15" width="6" height="6" rx="1" /><path d="M9 6h6a3 3 0 013 3v6" /></>,
-  data: <><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></>,
-  stories: <><path d="M9 11l3 3 8-8" /><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9" /></>,
-  ai: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
+  situations: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  work: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18" /></>,
+  clients: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2 .7 3.5 2.5 3.5 5.6" /></>,
+  trust: <><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
+  contact: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
 };
-// [icon, ring index, phase]
-const ITEMS = [
-  ["roadmap", 0, 0.2], ["workflow", 0, 2.3], ["ai", 0, 4.3],
-  ["backlog", 1, 1.1], ["data", 1, 3.2], ["stories", 1, 5.2],
-];
-const RINGS = [{ tilt: (-9 * Math.PI) / 180, ry: 0.085 }, { tilt: (9 * Math.PI) / 180, ry: 0.085 }];
-const PER_PX = 0.0048;
+const ITEMS = ["situations", "work", "clients", "trust", "contact"];
 const YEL = "#FACC15";
-const CY = 0.3; // ring centre as a fraction of the photo height (hero boxes/buttons level)
+const ease = (t) => t * t * (3 - 2 * t);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const HeroOrbit = () => {
-  const box = useRef(null), els = useRef([]), cv = useRef([]);
+  const els = useRef([]), pulses = useRef([]), cv = useRef([]), backs = useRef([]);
+  const [heroEl, setHeroEl] = useState(null);
+  useEffect(() => { setHeroEl(document.querySelector(".hero-sec")); }, []);
   useEffect(() => {
-    const el = box.current; if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, last = performance.now(), vis = true, down = false;
-    const mouse = { x: -9999, y: -9999 };
-    const st = els.current.map(() => ({ ox: 0, oy: 0, vx: 0, vy: 0 }));
-    const io = new IntersectionObserver((e) => { vis = e[0].isIntersecting; }, { rootMargin: "50px" });
-    io.observe(el);
-    const dim = () => { const w = el.clientWidth, h = el.clientHeight; return { w, h, rx: w * 0.78, ry: h * 0.085 }; };
-    const pos = (a, rx, ry, tilt) => {
-      const x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry;
-      return [x0 * Math.cos(tilt) - y0 * Math.sin(tilt), x0 * Math.sin(tilt) + y0 * Math.cos(tilt)];
-    };
-    const layout = () => {
-      const { w, h } = dim();
-      cv.current.forEach((c) => { if (c) { c.width = w; c.height = h; } });
-    };
-    const onMove = (e) => { const r = el.getBoundingClientRect(); mouse.x = e.clientX - r.left - r.width / 2; mouse.y = e.clientY - r.top - r.height * CY; };
-    const onDown = () => { down = true; }, onUp = () => { down = false; };
+    const hero = document.querySelector(".hero-sec");
+    if (!hero) return;
+    let raf = 0, vis = true;
+    const hist = ITEMS.map(() => []);
+    const st = ITEMS.map(() => ({ docked: false, hov: 0, hover: false }));
+    const cache = ITEMS.map(() => ({ el: null }));
+    const cs = cv.current, ctxs = cs.map((c) => c.getContext("2d"));
+    const size = () => cs.forEach((c) => { c.width = window.innerWidth; c.height = window.innerHeight; });
+    size(); window.addEventListener("resize", size);
+    const enter = ITEMS.map((_, i) => () => { st[i].hover = true; });
+    const leave = ITEMS.map((_, i) => () => { st[i].hover = false; });
+    ITEMS.forEach((_, i) => { const e = els.current[i]; if (!e) return; e.addEventListener("mouseenter", enter[i]); e.addEventListener("mouseleave", leave[i]); });
     const frame = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (vis) {
-        const { rx, ry } = dim();
-        const sy = reduce ? 0 : Math.min(window.scrollY, 1600);
-        const { w, h } = dim();
-        const ctxs = cv.current.map((c) => c && c.getContext("2d"));
-        ctxs.forEach((c) => c && c.clearRect(0, 0, w, h));
-        const blob = (c, x, y, r, al) => {
-          const g = c.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, `rgba(250,204,21,${al})`); g.addColorStop(1, "rgba(250,204,21,0)");
-          c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
-        };
-        const idle = reduce ? 0 : now / 1000 * 0.12;
-        els.current.forEach((c, i) => {
-          if (!c) return;
-          const [, ri, ph] = ITEMS[i], R = RINGS[ri];
-          const a = ph + (ri ? -1 : 1) * (sy * PER_PX + idle);
-          const [bx, by] = pos(a, rx, rx * 0 + ry, R.tilt);
-          const s = st[i];
-          // spring toward orbit (offset -> 0); cursor repels on hover, attracts while pressed
-          let fx = -s.ox * 38, fy = -s.oy * 38;
-          const dx = bx + s.ox - mouse.x, dy = by + s.oy - mouse.y, d = Math.hypot(dx, dy) || 1;
-          if (down) { if (d < 220) { fx += (-dx / d) * Math.min(d, 160) * 9; fy += (-dy / d) * Math.min(d, 160) * 9; } }
-          else if (d < 130) { const k = (130 - d) / 130; fx += (dx / d) * k * 2600; fy += (dy / d) * k * 2600; }
-          s.vx = (s.vx + fx * dt) * Math.pow(0.012, dt); s.vy = (s.vy + fy * dt) * Math.pow(0.012, dt);
-          s.ox += s.vx * dt; s.oy += s.vy * dt;
-          const dir = ri ? -1 : 1;
-          for (let k = 0; k < 46; k++) {
-            const ak = a - dir * k * 0.02;
-            const [tx, ty] = pos(ak, rx, ry, R.tilt);
-            const wob = Math.sin(now / 420 + k * 0.35 + i) * 3.5 * (k / 46);
-            const f = 1 - k / 46;
-            const front = Math.sin(ak) > 0 ? 1 : 0;
-            const cx = tx + (k ? 0 : s.ox) + w / 2, cy = ty + (k ? 0 : s.oy) + h * CY + wob;
-            if (ctxs[front]) blob(ctxs[front], cx, cy, 4 + f * 13, 0.18 + f * 0.6);
-          }
-          const dep = (Math.sin(a) + 1) / 2;
-          c.style.transform = `translate3d(${bx + s.ox}px, ${by + s.oy}px, 0) translate(-50%, -50%) scale(${0.78 + dep * 0.3})`;
-          c.style.opacity = String(0.55 + dep * 0.45);
-          c.style.zIndex = Math.sin(a) > 0 ? "20" : "0";
-        });
-      }
       raf = requestAnimationFrame(frame);
+      const vw = window.innerWidth, vh = window.innerHeight, s = window.scrollY;
+      const hr = hero.getBoundingClientRect();
+      const live = hr.bottom > -vh * 0.2 || st.some((x) => x.docked) || s > 0;
+      ctxs.forEach((x) => x.clearRect(0, 0, vw, vh));
+      const cx = vw / 2, cy = hr.top + Math.min(hr.height * 0.5, vh * 0.58);
+      const rx = vw * 0.5, ry = Math.min(vh * 0.33, 280);
+      const n = ITEMS.length;
+      const push = [];
+      window.__orbitPush = push;
+      ITEMS.forEach((id, i) => {
+        const e = els.current[i]; if (!e) return;
+        const sec = document.getElementById(id);
+        const sr = sec ? sec.getBoundingClientRect() : null;
+        // ring position (scroll + idle drive the angle)
+        const a = (i / n) * Math.PI * 2 + 0.5 + (reduce ? 0 : s * 0.0042 + now / 1000 * 0.1);
+        const tilt = -0.07;
+        const x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry;
+        const rpx = cx + x0 * Math.cos(tilt) - y0 * Math.sin(tilt), rpy = cy + x0 * Math.sin(tilt) + y0 * Math.cos(tilt);
+        // flight: ring -> row along the lower viewport (spiral) -> section anchor
+        const p = ease(clamp((s - 60 - i * 70) / (vh * 0.7)));
+        const rowX = vw * (0.14 + 0.18 * i), rowY = vh * 0.82;
+                const fx = rowX, fy0 = rowY;
+        const anchorY = sr ? sr.top + 56 : 1e5;
+        const d = ease(clamp((rowY - anchorY) / (vh * 0.3)));
+        const fy = fy0 + (anchorY - fy0) * d, fxx = fx + (vw * 0.06 + 28 - fx) * d;
+        const x = rpx + (fxx - rpx) * p, y = rpy + (fy - rpy) * p;
+        const dep = p > 0.25 ? 1 : (1 - p * 4) * (Math.sin(a) + 1) / 2 + p * 4;
+        const sc0 = p < 0.25 ? (0.5 + dep * 0.8) * (1 - p * 4) + p * 4 : 1;
+        if (p < 0.6) push.push([x, y]);
+        const o = st[i];
+        o.hov += ((o.hover ? 1 : 0) - o.hov) * 0.18;
+        const fade = sr ? clamp((anchorY - vh * 0.1) / (vh * 0.25)) : 1;
+        const op = (0.3 + dep * 0.7) * fade;
+        e.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${sc0 * (1 + o.hov * 0.7)})`;
+        e.style.opacity = String(op);
+        const bl = ((1 - dep) * 3.2 * (1 - clamp(p * 4))).toFixed(2);
+        e.style.filter = bl > 0.05 ? `blur(${bl}px)` : "none";
+        const back = p < 0.05 && dep < 0.5, b = backs.current[i];
+        if (b) {
+          b.style.transform = `translate3d(${x - hr.left}px, ${y - hr.top}px, 0) translate(-50%, -50%) scale(${sc0})`;
+          b.style.opacity = back ? String(op) : "0"; b.style.filter = e.style.filter;
+        }
+        if (back) { e.style.opacity = "0"; e.style.pointerEvents = "none"; }
+        e.style.pointerEvents = op > 0.3 ? "auto" : "none";
+        if (p < 0.05 && dep < 0.5) { e.style.opacity = "0"; e.style.pointerEvents = "none"; }
+        e.style.zIndex = String(o.hover ? 60 : 50);
+        const docked = d >= 0.98;
+        if (docked && !o.docked && pulses.current[i]) {
+          pulses.current[i].style.left = x + "px"; pulses.current[i].style.top = y + "px";
+          pulses.current[i].animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 0.7 }, { transform: "translate(-50%,-50%) scale(14)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.7,.2,1)" });
+        }
+        if (!docked && o.docked && pulses.current[i]) {
+          pulses.current[i].style.left = x + "px"; pulses.current[i].style.top = y + "px";
+          pulses.current[i].animate([{ transform: "translate(-50%,-50%) scale(14)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0.7 }], { duration: 450, easing: "ease-in" });
+        }
+        o.docked = docked;
+        // liquid trail
+        const h = hist[i]; h.push([x, y, op, dep]); if (h.length > 46) h.shift();
+        if (!docked && vis) {
+          for (let k = 0; k < h.length; k++) {
+            const f = k / h.length, [tx, ty, to, td] = h[k];
+            const ctx = ctxs[td < 0.5 ? 0 : 1];
+            const r = (3 + f * 10) * (0.7 + td * 0.4), g = ctx.createRadialGradient(tx, ty, 0, tx, ty, r);
+            g.addColorStop(0, `rgba(250,204,21,${(0.12 + f * 0.6) * to * (0.35 + td * 0.65)})`); g.addColorStop(1, "rgba(250,204,21,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, r, 0, 6.2832); ctx.fill();
+          }
+        }
+      });
     };
-    layout();
-    window.addEventListener("resize", layout);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("mouseup", onUp);
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("resize", layout); window.removeEventListener("mousemove", onMove); window.removeEventListener("mousedown", onDown); window.removeEventListener("mouseup", onUp); };
+    return () => { window.__orbitPush = []; cancelAnimationFrame(raf); window.removeEventListener("resize", size); };
   }, []);
-
-  return (
-    <div ref={box} aria-hidden="true" className="absolute inset-0 pointer-events-none">
-      <svg width="0" height="0" className="absolute" aria-hidden="true"><filter id="orbit-goo"><feGaussianBlur stdDeviation="6" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" /></filter></svg>
-      <canvas ref={(e) => (cv.current[0] = e)} className="absolute inset-0 w-full h-full" style={{ zIndex: 0, filter: "url(#orbit-goo)" }} />
-      <canvas ref={(e) => (cv.current[1] = e)} className="absolute inset-0 w-full h-full" style={{ zIndex: 19, filter: "url(#orbit-goo)" }} />
-      <div className="absolute left-1/2 w-0 h-0" style={{ top: `${CY * 100}%` }}>
-        {ITEMS.map(([k], i) => (
-          <span key={k} ref={(e) => (els.current[i] = e)} className="absolute left-0 top-0 grid place-items-center w-[44px] h-[44px] rounded-full bg-[#FAFAFA] border border-gray-900 text-gray-900 shadow-[2px_2px_0_0_rgba(17,24,39,1)] will-change-transform">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{IC[k]}</svg>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
+  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return ([createPortal(
+    <div aria-hidden="true" className="hidden md:block fixed inset-0 pointer-events-none" style={{ zIndex: 40 }}>
+      <svg width="0" height="0" className="absolute"><filter id="orbit-goo"><feGaussianBlur stdDeviation="5" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" /></filter><filter id="orbit-goo-far"><feGaussianBlur stdDeviation="9" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 9 -3" /></filter></svg>
+      <canvas ref={(e) => (cv.current[0] = e)} className="absolute inset-0 w-full h-full" style={{ filter: "url(#orbit-goo-far)", opacity: 0.6 }} />
+      <canvas ref={(e) => (cv.current[1] = e)} className="absolute inset-0 w-full h-full" style={{ filter: "url(#orbit-goo)" }} />
+      {ITEMS.map((id, i) => (
+        <span key={id} ref={(e) => (pulses.current[i] = e)} className="absolute w-[44px] h-[44px] rounded-full border border-[#FACC15] opacity-0" />
+      ))}
+      {ITEMS.map((id, i) => (
+        <button key={id} type="button" tabIndex={-1} onClick={() => go(id)} ref={(e) => (els.current[i] = e)} className="absolute left-0 top-0 grid place-items-center w-[44px] h-[44px] rounded-full bg-[#FAFAFA] border border-gray-900 text-gray-900 shadow-[2px_2px_0_0_rgba(17,24,39,1)] will-change-transform cursor-pointer">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{IC[id]}</svg>
+        </button>
+      ))}
+    </div>,
+    document.body, "front"
+  ),
+  heroEl && createPortal(
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none hidden md:block" style={{ zIndex: -1 }}>
+      {ITEMS.map((id, i) => (
+        <span key={id} ref={(e) => (backs.current[i] = e)} className="absolute left-0 top-0 grid place-items-center w-[44px] h-[44px] rounded-full bg-[#FAFAFA] border border-gray-900 text-gray-900 opacity-0">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{IC[id]}</svg>
+        </span>
+      ))}
+    </div>,
+    heroEl, "back"
+  )]);
 };
 
 export default HeroOrbit;
