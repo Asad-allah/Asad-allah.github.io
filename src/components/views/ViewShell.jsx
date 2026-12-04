@@ -9,7 +9,7 @@ const ViewShell = ({ title, onClose, children }) => {
   const isAr = lang === "ar";
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
-      <div className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur border-b border-gray-200 px-4 md:px-12 py-3 flex items-center justify-between gap-4">
+      <div className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur border-b border-gray-200 pl-4 pr-[84px] md:pl-12 md:pr-28 py-3 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={onClose}
@@ -18,7 +18,7 @@ const ViewShell = ({ title, onClose, children }) => {
           <span className="transition-transform duration-300 group-hover:-translate-x-1 rtl:group-hover:translate-x-1">{isAr ? "→" : "←"}</span>
           {S.back}
         </button>
-        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400">{title}</span>
+        <span className="hidden md:block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400">{title}</span>
       </div>
       {children}
     </div>

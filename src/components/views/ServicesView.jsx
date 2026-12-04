@@ -11,6 +11,14 @@ const fade = {
   transition: { duration: 0.55, ease: "easeOut" },
 };
 
+// Staggered item reveal: slide from the reading side, delay by index.
+const item = (i, x = 0) => ({
+  initial: { opacity: 0, y: 24, x },
+  whileInView: { opacity: 1, y: 0, x: 0 },
+  viewport: { once: true, margin: "0px 0px -6% 0px" },
+  transition: { duration: 0.55, delay: Math.min(i, 6) * 0.09, ease: [0.22, 1, 0.36, 1] },
+});
+
 const ServicesView = ({ onClose }) => {
   const { lang } = useLang();
   const S = shell[lang] || shell.en;
@@ -20,8 +28,16 @@ const ServicesView = ({ onClose }) => {
     <ViewShell title={S.services} onClose={onClose}>
       <div className="px-4 md:px-12 max-w-4xl mx-auto pb-16 md:pb-24">
         <header className="pt-10 md:pt-16 pb-10 md:pb-14">
-          <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-4">{S.services}</span>
-          <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 leading-tight max-w-[24ch]">{C.intro}</h2>
+          <motion.span {...item(0)} className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-4">{S.services}</motion.span>
+          <motion.h2 {...item(1)} className="font-serif italic text-3xl md:text-5xl text-gray-900 leading-tight max-w-[24ch]">{C.intro}</motion.h2>
+          <motion.span
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, delay: 0.4, ease: "easeOut" }}
+            style={{ transformOrigin: lang === "ar" ? "right" : "left" }}
+            className="block h-[3px] w-24 bg-yellow-300 mt-6"
+          />
         </header>
 
         {/* How I can help */}
@@ -30,10 +46,10 @@ const ServicesView = ({ onClose }) => {
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.helpTitle}</h3>
           <div className="space-y-4">
             {C.help.map((x, i) => (
-              <div key={i} className="group flex items-start gap-4 md:gap-6 bg-white border border-gray-200 px-5 md:px-7 py-5 transition-all duration-300 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] hover:-translate-y-0.5">
+              <motion.div key={i} {...item(i, lang === "ar" ? 30 : -30)} className="group flex items-start gap-4 md:gap-6 bg-white border border-gray-200 px-5 md:px-7 py-5 transition-all duration-300 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] hover:-translate-y-0.5">
                 <span className="font-serif italic text-2xl md:text-3xl text-gray-300 group-hover:text-yellow-400 transition-colors">{String(i + 1).padStart(2, "0")}</span>
                 <p className="text-gray-700 text-[15px] md:text-[17px] leading-[1.8]">{x}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </motion.section>
@@ -44,10 +60,16 @@ const ServicesView = ({ onClose }) => {
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.valueTitle}</h3>
           <div className="space-y-4">
             {C.value.map((x, i) => (
-              <div key={i} className="flex items-start gap-4 px-1">
-                <span className="mt-1 flex items-center justify-center w-6 h-6 bg-yellow-300 text-gray-900 text-xs font-bold shrink-0">✓</span>
+              <motion.div key={i} {...item(i)} className="flex items-start gap-4 px-1">
+                <motion.span
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: "spring", stiffness: 380, damping: 18, delay: Math.min(i, 6) * 0.09 + 0.2 }}
+                  className="mt-1 flex items-center justify-center w-6 h-6 bg-yellow-300 text-gray-900 text-xs font-bold shrink-0"
+                >✓</motion.span>
                 <p className="text-gray-700 text-[15px] md:text-[17px] leading-[1.8]">{x}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </motion.section>
@@ -66,7 +88,14 @@ const ServicesView = ({ onClose }) => {
         <motion.section {...fade} className="py-10 md:py-14 border-t border-gray-200">
           <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">04</span>
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-6">{C.aiTitle}</h3>
-          <p className="font-serif italic text-xl md:text-2xl text-gray-900 mb-5 [background:linear-gradient(transparent_74%,rgba(253,224,71,0.55)_74%)] inline-block">{C.aiKey}</p>
+          <motion.p
+            initial={{ backgroundSize: "0% 100%" }}
+            whileInView={{ backgroundSize: "100% 100%" }}
+            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+            transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
+            style={{ backgroundImage: "linear-gradient(transparent 74%, rgba(253,224,71,0.55) 74%)", backgroundRepeat: "no-repeat", backgroundPosition: lang === "ar" ? "right" : "left" }}
+            className="font-serif italic text-xl md:text-2xl text-gray-900 mb-5 inline-block"
+          >{C.aiKey}</motion.p>
           <p className="text-gray-700 text-[15px] md:text-[17px] leading-[1.9] max-w-[62ch]">{C.aiBody}</p>
         </motion.section>
 
@@ -75,10 +104,10 @@ const ServicesView = ({ onClose }) => {
           <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">05</span>
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.listTitle}</h3>
           <div className="flex flex-wrap gap-2.5">
-            {C.list.map((x) => (
-              <span key={x} className="text-[12px] md:text-[13px] font-mono px-4 py-2 bg-white border border-gray-200 text-gray-700 hover:border-gray-900 hover:text-gray-900 transition-colors">
+            {C.list.map((x, i) => (
+              <motion.span key={x} initial={{ opacity: 0, scale: 0.85, y: 12 }} whileInView={{ opacity: 1, scale: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -4% 0px" }} transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.05, ease: "easeOut" }} className="text-[12px] md:text-[13px] font-mono px-4 py-2 bg-white border border-gray-200 text-gray-700 hover:border-gray-900 hover:text-gray-900 transition-colors">
                 {x}
-              </span>
+              </motion.span>
             ))}
           </div>
         </motion.section>
