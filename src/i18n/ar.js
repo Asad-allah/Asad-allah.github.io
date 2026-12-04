@@ -14,6 +14,9 @@ const ar = {
     skills: "المهارات",
     work: "الأعمال",
     caseStudies: "دراسات الحالة",
+    situations: "كيف بساعدك",
+    services: "الخدمات",
+    about: "نبذة عني",
     contact: "التواصل",
     cv: "تحميل السيرة الذاتية",
   },
@@ -25,7 +28,7 @@ const ar = {
     lastName: "الإبراهيم",
     imageAlt: "صور أسد الله",
     viewWork: "عرض أعمالي",
-    downloadCv: "تحميل السيرة الذاتية",
+    downloadCv: "تحميل CV",
     taglineLines: [
       "*الجسر* بين احتياجاتك وبين *تعقيد_الشيفرة_البرمجية*. *أقود_بناء_الأنظمة* مع فرق بأي حجم، أو بمفردي في المشاريع الفردية. مهما كان احتياجك",
       "مشروعك هو قصة نرويها سويا.",
@@ -308,7 +311,7 @@ const ar = {
   },
   // Phase 10 wording approved by the user on WhatsApp ("نفذ", Dec 1).
   blueprint: {
-    label: "06 / المخطط",
+    label: "04 / المخطط",
     title: "تحليل الأنظمة والتوثيق",
     voidCta: "ادخل الفراغ",
     docs: [
@@ -351,7 +354,7 @@ const ar = {
     ],
   },
   contact: {
-    label: "07 / التواصل",
+    label: "05 / التواصل",
     titleA: "لنبدأ",
     titleB: "الحوار.",
     linkedinValue: "تواصل معي",

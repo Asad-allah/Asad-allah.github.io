@@ -1,99 +1,204 @@
-import { motion, useScroll, useSpring } from "framer-motion";
 import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useT } from "@/i18n/Localized";
+import { useLang } from "@/i18n/LanguageContext";
 
-const navItems = [
-    { id: "hero", label: "Intro", labelKey: "nav.intro", href: "#" },
-    { id: "experience", label: "Timeline", labelKey: "nav.timeline", href: "#experience" },
-    { id: "education", label: "Academic", labelKey: "nav.academic", href: "#education" },
-    { id: "skills", label: "Skills", labelKey: "nav.skills", href: "#skills" },
-    { id: "work", label: "Work", labelKey: "nav.work", href: "#work" },
-    { id: "case-studies", label: "Case Studies", labelKey: "nav.caseStudies", href: "#case-studies" },
-    { id: "contact", label: "Contact", labelKey: "nav.contact", href: "#contact" },
+// Desktop top bar links: home sections, then the inner pages, then contact.
+const anchorItems = [
+    { id: "situations", labelKey: "nav.situations" },
+    { id: "work", labelKey: "nav.work" },
+];
+const viewItems = [
+    { view: "cases", labelKey: "nav.caseStudies" },
+    { view: "services", labelKey: "nav.services" },
+    { view: "about", labelKey: "nav.about" },
 ];
 
-const StickyNav = () => {
+const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
     const { t } = useT("nav");
-    const [activeSection, setActiveSection] = useState("hero");
+    const { lang, toggleLang } = useLang();
+    const ar = lang === "ar";
+    const [atContact, setAtContact] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [hidden, setHidden] = useState(false);
 
-    // Scroll progress bar
-    const { scrollYProgress } = useScroll();
-    const scaleY = useSpring(scrollYProgress, {
-        stiffness: 100,
-        damping: 30,
-        restDelta: 0.001
-    });
-
-    // Handle Active State on Scroll
+    // Hamburger: hide while scrolling down, show again on scroll up or near the top.
     useEffect(() => {
-        const handleScroll = () => {
-            const sections = navItems.map(item => item.id);
-            const scrollPosition = window.scrollY + 200; // Offset
-
-            for (const section of sections) {
-                if (section === "hero" && window.scrollY < 400) {
-                    setActiveSection("hero");
-                    break;
-                }
-                const element = document.getElementById(section);
-                if (element) {
-                    const { offsetTop, offsetHeight } = element;
-                    if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-                        setActiveSection(section);
-                        break;
-                    }
-                }
-            }
+        let anchor = window.scrollY;
+        const onScroll = () => {
+            const y = window.scrollY;
+            if (y < 80) { setHidden(false); anchor = y; return; }
+            if (y > anchor + 8) { setHidden(true); anchor = y; }
+            else if (y < anchor - 12) { setHidden(false); anchor = y; }
         };
-
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
+    useEffect(() => {
+        if (inView) setOpen(false);
+    }, [inView]);
+
+    // Which section is in view when the menu opens (drives the active marker)
+    useEffect(() => {
+        if (!open) return;
+        const c = document.getElementById("contact");
+        setAtContact(!!c && c.getBoundingClientRect().top < window.innerHeight * 0.5);
+    }, [open]);
+
+    // Lock page scroll while the menu is open
+    useEffect(() => {
+        if (!open) return;
+        const prev = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = "hidden";
+        return () => { document.documentElement.style.overflow = prev; };
+    }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e) => e.key === "Escape" && setOpen(false);
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [open]);
+
+    if (inView) return null;
+
+    const go = (fn) => () => {
+        setOpen(false);
+        setTimeout(fn, 330);
+    };
+    const linkCls = "hover:text-gray-900 transition-colors";
+
     return (
-        <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="fixed left-6 md:left-12 top-1/2 -translate-y-1/2 z-50 hidden min-[1700px]:flex flex-col gap-6 text-xs font-mono tracking-widest uppercase text-gray-400 mix-blend-difference"
-        >
-            {/* PROGRESS LINE */}
-            <div className="absolute left-[-24px] top-0 bottom-0 w-[2px] bg-gray-200/20">
-                <motion.div
-                    style={{ scaleY, originY: 0 }}
-                    className="w-full h-full bg-yellow-400"
-                />
-            </div>
-
-            {navItems.map((item) => (
-                <a
-                    key={item.id}
-                    href={item.href}
-                    className={`nav-link transition-all duration-300 origin-left flex items-center gap-2 ${activeSection === item.id
-                        ? "text-yellow-400 font-bold scale-110 translate-x-2"
-                        : "hover:text-white hover:translate-x-1"
-                        }`}
-                >
-                    {activeSection === item.id && (
-                        <motion.div
-                            layoutId="activeDot"
-                            className="w-1.5 h-1.5 bg-yellow-400 rounded-full"
-                        />
-                    )}
-                    {t(item.labelKey)}
-                </a>
-            ))}
-
-            <div className="w-8 h-[1px] bg-gray-500/50 my-2" />
-
-            <a
-                href="/Assad_Allah_CV.pdf"
-                target="_blank"
-                className="font-bold text-white border-b border-white pb-1 hover:text-yellow-400 hover:border-yellow-400 transition-all hover:pb-2"
+        <>
+            {/* Desktop: top bar */}
+            <motion.nav
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4, duration: 0.5 }}
+                className="hidden md:flex fixed top-0 inset-x-0 z-50 items-center gap-8 ps-12 pe-28 h-14 bg-[#FAFAFA]/90 backdrop-blur border-b border-gray-200 text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-gray-500"
             >
-                {t("nav.cv")}
-            </a>
-        </motion.div>
+                <button type="button" onClick={() => onGoHome?.("hero")} className="text-gray-900 hover:text-yellow-600 transition-colors">
+                    AA
+                </button>
+                <span className="h-4 w-px bg-gray-300" />
+                {anchorItems.map((i) => (
+                    <button key={i.id} type="button" onClick={() => onGoHome?.(i.id)} className={linkCls}>
+                        {t(i.labelKey)}
+                    </button>
+                ))}
+                {viewItems.map((i) => (
+                    <button key={i.view} type="button" onClick={() => onOpenView?.(i.view)} className={linkCls}>
+                        {t(i.labelKey)}
+                    </button>
+                ))}
+                <button type="button" onClick={() => onGoHome?.("contact")} className={linkCls}>
+                    {t("nav.contact")}
+                </button>
+            </motion.nav>
+
+            {/* Mobile: hamburger sits opposite the language toggle (mirrored in Arabic); drawer opens from the same side */}
+            <button
+                type="button"
+                aria-label="Menu"
+                aria-expanded={open}
+                onClick={() => setOpen(true)}
+                className="md:hidden fixed top-2 z-[60] p-3 flex flex-col gap-[5px] bg-[#FAFAFA]/80 backdrop-blur border border-gray-200 transition-all duration-300"
+                style={{ ...(ar ? { right: "0.5rem" } : { left: "0.5rem" }), opacity: hidden && !open ? 0 : 1, transform: hidden && !open ? "translateY(-70px)" : "none", pointerEvents: hidden && !open ? "none" : "auto" }}
+            >
+                <span className="block w-5 h-[2px] bg-gray-900" />
+                <span className="block w-5 h-[2px] bg-gray-900" />
+                <span className="block w-5 h-[2px] bg-gray-900" />
+            </button>
+            <AnimatePresence>
+                {open && (
+                    <div className="md:hidden fixed inset-0 z-[80]" key="menu-root">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3, ease: "easeOut" }}
+                            onClick={() => setOpen(false)}
+                            className="absolute inset-0 bg-black/45 backdrop-blur-[6px]"
+                        />
+                        <motion.aside
+                            initial={{ clipPath: ar ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", x: ar ? 24 : -24 }}
+                            animate={{ clipPath: "inset(0 0 0 0)", x: 0 }}
+                            exit={{ clipPath: ar ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", x: ar ? 24 : -24, transition: { duration: 0.42, ease: [0.76, 0, 0.24, 1] } }}
+                            transition={{ duration: 0.62, ease: [0.76, 0, 0.24, 1] }}
+                            drag="x"
+                            dragConstraints={{ left: 0, right: 0 }}
+                            dragElastic={ar ? { left: 0, right: 0.4 } : { left: 0.4, right: 0 }}
+                            onDragEnd={(_, info) => {
+                                if (ar ? (info.offset.x > 70 || info.velocity.x > 400) : (info.offset.x < -70 || info.velocity.x < -400)) setOpen(false);
+                            }}
+                            style={{ ...(ar ? { right: 0 } : { left: 0 }), width: "min(90vw, 380px)", touchAction: "pan-y" }}
+                            className={`absolute top-0 bottom-0 bg-[#FAFAFA] ${ar ? "border-l-2" : "border-r-2"} border-gray-900 px-6 pt-4 pb-7 flex flex-col overflow-hidden`}
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400">
+                                    {ar ? "القائمة" : "Index"}
+                                </span>
+                                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="relative w-10 h-10 -me-2 active:bg-yellow-200">
+                                    <span className="absolute left-1/2 top-1/2 w-5 h-[2px] bg-gray-900 -translate-x-1/2 rotate-45" />
+                                    <span className="absolute left-1/2 top-1/2 w-5 h-[2px] bg-gray-900 -translate-x-1/2 -rotate-45" />
+                                </button>
+                            </div>
+
+                            <nav className="mt-6 flex flex-col" aria-label="Menu">
+                                {[...viewItems.map((i) => ({ key: i.view, label: t(i.labelKey), run: () => onOpenView?.(i.view) })), { key: "contact", label: t("nav.contact"), run: () => onGoHome?.("contact"), active: atContact }].map((l, idx) => (
+                                    <div key={l.key} className="overflow-hidden border-b border-gray-200">
+                                        <motion.button
+                                            type="button"
+                                            initial={{ y: "110%" }}
+                                            animate={{ y: 0 }}
+                                            transition={{ duration: 0.7, delay: 0.28 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                                            onClick={go(l.run)}
+                                            className="group w-full flex items-baseline gap-4 py-4 text-start active:bg-yellow-100"
+                                        >
+                                            <span className="text-[10px] font-mono font-bold tracking-[0.2em] text-gray-400 w-6 shrink-0" dir="ltr">
+                                                {String(idx + 1).padStart(2, "0")}
+                                            </span>
+                                            <span className={`relative leading-[1.1] text-gray-900 ${ar ? "text-[34px] font-bold" : "font-serif italic text-[38px]"}`}>
+                                                <span className={l.active ? "[background:linear-gradient(transparent_72%,rgba(253,224,71,0.8)_72%)]" : ""}>{l.label}</span>
+                                            </span>
+                                            {l.active && <span className="ms-auto self-center w-2 h-2 bg-yellow-400 rounded-full shrink-0" />}
+                                        </motion.button>
+                                    </div>
+                                ))}
+                            </nav>
+
+                            <motion.div
+                                initial={{ opacity: 0, y: 16 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.6, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                                className="mt-auto pt-8"
+                            >
+                                <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-3">
+                                    {ar ? "تواصل" : "Say hello"}
+                                </span>
+                                <a href="mailto:contact@asad-allah.com" dir="ltr" className="block text-[15px] font-medium text-gray-900 border-b-2 border-yellow-300 w-fit pb-0.5 mb-3 text-left">
+                                    contact@asad-allah.com
+                                </a>
+                                <a href="https://wa.me/963992397741" target="_blank" rel="noreferrer" dir="ltr" className="block w-fit text-[13px] font-mono text-gray-600 mb-6 text-left">
+                                    WhatsApp +963 992397741
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={toggleLang}
+                                    dir="ltr"
+                                    aria-label="Language"
+                                    className="inline-flex items-center text-[11px] font-mono font-bold tracking-[0.2em] border border-gray-900"
+                                >
+                                    <span className={`px-4 py-2 ${!ar ? "bg-gray-900 text-white" : "text-gray-500"}`}>EN</span>
+                                    <span className={`px-4 py-2 ${ar ? "bg-gray-900 text-white" : "text-gray-500"}`} style={{ fontFamily: '"IBM Plex Sans Arabic", sans-serif' }}>عربي</span>
+                                </button>
+                            </motion.div>
+                        </motion.aside>
+                    </div>
+                )}
+            </AnimatePresence>
+        </>
     );
 };
 

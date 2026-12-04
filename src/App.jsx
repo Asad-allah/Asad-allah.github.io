@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { AnimatePresence, motion as Motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { AnimatePresence, motion as Motion, useScroll, useTransform } from "framer-motion";
 
 // Enhanced UI Components
 import EnhancedCursor from "@/components/ui/EnhancedCursor";
@@ -12,18 +12,46 @@ import LanguageToggle from "@/components/ui/LanguageToggle";
 import Localized from "@/i18n/Localized";
 import DraftBadge from "@/components/ui/DraftBadge";
 
-// Section Components
+// Home sections (simplified)
 import Hero from "@/components/Hero";
-import ExperienceTimeline from "@/components/ExperienceTimeline";
-import Education from "@/components/Education";
-import SkillsMatrix from "@/components/SkillsMatrix";
-import ProjectsPinned from "@/components/ProjectsPinned";
-import CaseStudy from "@/components/CaseStudy";
-import BusinessAnalysis from "@/components/BusinessAnalysis";
+import EndingPortal from "@/components/EndingPortal";
+import Situations from "@/components/home/Situations";
+import WorksCompact from "@/components/home/WorksCompact";
+import Trust from "@/components/home/Trust";
+import Slide from "@/components/ui/Slide";
 import Contact from "@/components/Contact";
+import BuilderScene from "@/components/home/BuilderScene";
+import { builderScenes } from "@/data/builderScenes";
+
+// Inner views (click-through)
+import CaseFilesView from "@/components/views/CaseFilesView";
+import ServicesView from "@/components/views/ServicesView";
+import AboutView from "@/components/views/AboutView";
+
+const viewTransition = {
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -12 },
+  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+};
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  // ?snap skips the intro loader (used for visual verification screenshots); ?intro=0 skips only the loader without the snap CSS overrides
+  const [isLoading, setIsLoading] = useState(
+    () => !(typeof window !== "undefined" && (new URLSearchParams(window.location.search).has("snap") || new URLSearchParams(window.location.search).get("intro") === "0"))
+  );
+  // null = home. Otherwise { name: "cases" | "services" | "about", caseId? }
+  // ?view=cases|services|about (&case=<id>) opens an inner view directly (deep links + verification screenshots)
+  const [view, setView] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("view");
+    if (name === "cases" || name === "services" || name === "about") {
+      return { name, caseId: params.get("case") };
+    }
+    return null;
+  });
+  const savedScroll = useRef(0);
 
   useEffect(() => {
     // Simulate loading time for dramatic effect
@@ -33,6 +61,71 @@ function App() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("snap")) {
+      document.documentElement.dataset.snap = "1";
+    }
+  }, []);
+
+  const openView = (name, caseId = null) => {
+    savedScroll.current = window.scrollY;
+    setView({ name, caseId });
+  };
+
+  const closeView = () => setView(null);
+
+  // Footer links open inner views through a window event
+  useEffect(() => {
+    const h = (e) => openView(e.detail);
+    window.addEventListener("open-view", h);
+    return () => window.removeEventListener("open-view", h);
+  });
+
+  // Nav anchor clicked: if an inner view is open, close it first, then scroll to the section
+  const goHomeTo = (anchorId) => {
+    const scroll = () => {
+      if (anchorId === "hero") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const el = document.getElementById(anchorId);
+        const slide = el?.closest("[data-slide]");
+        if (el && slide && slide.parentElement) {
+          let top = slide.parentElement.getBoundingClientRect().top + window.scrollY;
+          for (let s = slide.previousElementSibling; s; s = s.previousElementSibling) top += s.offsetHeight;
+          top += el.getBoundingClientRect().top - slide.getBoundingClientRect().top;
+          window.scrollTo({ top, behavior: "smooth" });
+        } else {
+          el?.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    };
+    if (view) {
+      savedScroll.current = 0;
+      setView(null);
+      requestAnimationFrame(() => requestAnimationFrame(scroll));
+    } else {
+      scroll();
+    }
+  };
+
+  useEffect(() => {
+    if (view) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      window.scrollTo({ top: savedScroll.current, behavior: "instant" });
+    }
+  }, [view]);
+
+  // Esc closes an inner view
+  useEffect(() => {
+    if (!view) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closeView();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [view]);
 
   return (
     <div className="bg-[#FAFAFA] min-h-screen">
@@ -103,38 +196,71 @@ function App() {
 
         {/* Navigation */}
         <Localized section="nav">
-          <StickyNav />
+          <StickyNav onOpenView={openView} onGoHome={goHomeTo} inView={view !== null} />
         </Localized>
         <LanguageToggle />
         <DraftBadge />
 
         {/* Main Content */}
-        <main className="min-h-screen bg-transparent text-gray-900 antialiased selection:bg-yellow-300 selection:text-black relative">
+        <main className={`min-h-screen bg-transparent ${view === null ? "md:pt-14" : ""} text-gray-900 antialiased selection:bg-yellow-300 selection:text-black relative`}>
           <div className="relative z-10">
-            <Localized section="hero">
-              <Hero />
-            </Localized>
-            <Localized section="experience">
-              <ExperienceTimeline />
-            </Localized>
-            <Localized section="education">
-              <Education />
-            </Localized>
-            <Localized section="skills">
-              <SkillsMatrix />
-            </Localized>
-            <Localized section="work">
-              <ProjectsPinned />
-            </Localized>
-            <Localized section="caseStudies">
-              <CaseStudy />
-            </Localized>
-            <Localized section="blueprint">
-              <BusinessAnalysis />
-            </Localized>
-            <Localized section="contact">
-              <Contact />
-            </Localized>
+            <AnimatePresence mode="wait">
+              {view === null && (
+                <Motion.div key="home" {...viewTransition}>
+                  <div className="relative">
+                  <Slide as="div" id="intro" z={1} first>
+                  <Localized section="hero">
+                    <Hero />
+                  </Localized>
+                  <section className="px-6 md:px-12 pt-14 md:pt-24 pb-4 md:pb-8 bg-[#FAFAFA]">
+                    <div className="max-w-5xl mx-auto">
+                      <BuilderScene src={builderScenes.problem.src} line={builderScenes.problem.line} />
+                    </div>
+                  </section>
+                  </Slide>
+                  <Localized section="situations">
+                    <Situations />
+                  </Localized>
+                  <Localized section="work">
+                    <WorksCompact
+                      onOpenCase={(id) => openView("cases", id)}
+                      onOpenAllCases={() => openView("cases")}
+                    />
+                  </Localized>
+                  <Localized section="trust">
+                    <Trust />
+                  </Localized>
+                  </div>
+                  {/* The closing transition: the original site's ending, with the call scene as its fading slide */}
+                  <EndingPortal />
+                  <Localized section="contact">
+                    <Contact />
+                  </Localized>
+                </Motion.div>
+              )}
+
+              {view?.name === "cases" && (
+                <Motion.div key="cases" {...viewTransition}>
+                  <Localized section="caseFiles">
+                    <CaseFilesView initialId={view.caseId} onClose={closeView} />
+                  </Localized>
+                </Motion.div>
+              )}
+
+              {view?.name === "services" && (
+                <Motion.div key="services" {...viewTransition}>
+                  <Localized section="servicesView">
+                    <ServicesView onClose={closeView} />
+                  </Localized>
+                </Motion.div>
+              )}
+
+              {view?.name === "about" && (
+                <Motion.div key="about" {...viewTransition}>
+                  <AboutView onClose={closeView} />
+                </Motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </main>
       </div>

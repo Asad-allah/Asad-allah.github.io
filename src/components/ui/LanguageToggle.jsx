@@ -15,7 +15,7 @@ const LanguageToggle = () => {
       onClick={toggleLang}
       dir="ltr"
       className="lang-toggle absolute top-2 md:top-4 z-[70] p-2 select-none"
-      style={{ insetInlineEnd: "0.5rem" }}
+      style={ar ? { left: "0.5rem" } : { right: "0.5rem" }}
     >
       <span className="relative flex w-[56px] h-[24px] rounded-full bg-[#EFF0F2]">
         <span

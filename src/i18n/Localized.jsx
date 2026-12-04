@@ -10,7 +10,7 @@ const Localized = ({ section, children }) => {
   const { lang } = useLang();
   if (lang !== "ar" || !arReady[section]) return children;
   return (
-    <div lang="ar" dir="rtl" className="ar-scope">
+    <div lang="ar" dir="rtl" className="ar-scope contents">
       {children}
     </div>
   );
