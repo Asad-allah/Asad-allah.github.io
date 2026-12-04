@@ -58,11 +58,14 @@ const Contact = () => {
                         viewport={{ once: true }}
                         className="group flex items-center justify-between gap-4 bg-yellow-300 text-gray-900 px-5 py-7 md:px-10 md:py-14 hover:bg-white transition-colors duration-300"
                     >
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex items-center gap-3 md:gap-6">
+                            <svg viewBox="0 0 24 24" className="w-8 h-8 md:w-16 md:h-16 shrink-0" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.2-3.58.94.96-3.49-.22-.36a9.44 9.44 0 0 1-1.45-5.04c0-5.22 4.25-9.47 9.48-9.47 2.53 0 4.9.99 6.69 2.78a9.4 9.4 0 0 1 2.77 6.7c0 5.22-4.25 9.46-9.47 9.46zM20.5 3.49A11.35 11.35 0 0 0 12.05.1C5.78.1.68 5.2.68 11.47c0 2 .52 3.96 1.52 5.69L.58 23.1l6.06-1.59a11.36 11.36 0 0 0 5.4 1.38h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.89-3.32-8.03z"/></svg>
+                            <div className="min-w-0">
                             <span className="block text-[13px] md:text-sm font-mono font-bold uppercase tracking-[0.2em] mb-2">
                                 WhatsApp {isAr ? "· الأسرع" : "· fastest reply"}
                             </span>
-                            <span dir="ltr" className="block whitespace-nowrap text-[min(7.4vw,28px)] md:text-7xl font-black leading-none tracking-tight">{socialLinks[0].value}</span>
+                            <span dir="ltr" className="block whitespace-nowrap text-[min(5.6vw,28px)] md:text-7xl font-black leading-none tracking-tight">{socialLinks[0].value}</span>
+                            </div>
                         </div>
                         <span className="shrink-0 rtl:-scale-x-100"><ArrowUpRight className="w-8 h-8 md:w-14 md:h-14" /></span>
                     </motion.a>
