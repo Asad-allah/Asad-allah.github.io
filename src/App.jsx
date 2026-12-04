@@ -20,6 +20,7 @@ import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
 import Slide from "@/components/ui/Slide";
 import Contact from "@/components/Contact";
+import useSmoothScroll from "@/useSmoothScroll";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -36,6 +37,7 @@ const viewTransition = {
 };
 
 function App() {
+  useSmoothScroll();
   // ?snap skips the intro loader (used for visual verification screenshots); ?intro=0 skips only the loader without the snap CSS overrides
   const [isLoading, setIsLoading] = useState(
     () => !(typeof window !== "undefined" && (new URLSearchParams(window.location.search).has("snap") || new URLSearchParams(window.location.search).get("intro") === "0"))
