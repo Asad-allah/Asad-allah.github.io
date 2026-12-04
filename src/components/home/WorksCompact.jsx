@@ -31,7 +31,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
         <p className="text-gray-600 text-sm md:text-2xl leading-[1.6] mb-10 md:mb-14">{C.intro}</p>
 
         <div className="mb-14 md:mb-20">
-          <BuilderScene src={builderScenes.build.src} line={builderScenes.build.line} flip />
+          <BuilderScene src={builderScenes.build.src} under={builderScenes.build.under} line={builderScenes.build.line} flip />
         </div>
 
       </div>

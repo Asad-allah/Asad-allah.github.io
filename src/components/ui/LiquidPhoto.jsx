@@ -42,7 +42,7 @@ const LiquidPhoto = ({ src, under, alt, className, plain }) => {
       const rad = Math.min(W * 0.2, 70 + dist * 1.4);
       for (let i = 1; i <= steps; i++) blob(px + ((x - px) * i) / steps, py + ((y - py) * i) / steps, rad);
       if (!last.active) zap.flash = 1;
-      zap.x = x; zap.y = y; zap.t = performance.now();
+      zap.x = x; zap.y = y; zap.t = performance.now(); until = zap.t + 3500;
       last.x = x; last.y = y; last.active = true;
     };
     const lastSY = { v: window.scrollY };
@@ -50,6 +50,7 @@ const LiquidPhoto = ({ src, under, alt, className, plain }) => {
       if (!mctx) return;
       const sy = window.scrollY, d = Math.abs(sy - lastSY.v); lastSY.v = sy;
       if (plain || sy > 700) return;
+      until = performance.now() + 3500;
       const y = Math.min(1, sy / 450) * H * 0.95;
       const rad = Math.max(70, W * 0.16);
       for (let x = -rad * 0.3; x <= W + rad * 0.3; x += rad * 0.55) blob(x, y, rad);
@@ -90,7 +91,16 @@ const LiquidPhoto = ({ src, under, alt, className, plain }) => {
         bolt(c, zap.x, zap.y, Math.random() * 6.28, 30 + Math.random() * 40);
       }
     };
+    let vis = true, until = 0, cleared = false;
+    const io = new IntersectionObserver((e) => { vis = e[0].isIntersecting; }, { rootMargin: "100px" });
+    io.observe(box);
     const tick = () => {
+      const now = performance.now();
+      if (!vis || now > until) {
+        if (!cleared && ctx) { ctx.clearRect(0, 0, W, H); mctx && mctx.clearRect(0, 0, W, H); fxc.current && fxc.current.getContext("2d").clearRect(0, 0, W, H); cleared = true; }
+        raf = requestAnimationFrame(tick); return;
+      }
+      cleared = false;
       if (ctx && mctx && scan) {
         mctx.globalCompositeOperation = "destination-out";
         mctx.fillStyle = "rgba(0,0,0,0.035)"; mctx.fillRect(0, 0, W, H);
@@ -111,7 +121,7 @@ const LiquidPhoto = ({ src, under, alt, className, plain }) => {
     window.addEventListener("resize", setup);
     window.addEventListener("scroll", onScroll, { passive: true });
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); img.removeEventListener("load", start); window.removeEventListener("mousemove", move); window.removeEventListener("resize", setup); window.removeEventListener("scroll", onScroll); };
+    return () => { cancelAnimationFrame(raf); io.disconnect(); img.removeEventListener("load", start); window.removeEventListener("mousemove", move); window.removeEventListener("resize", setup); window.removeEventListener("scroll", onScroll); };
   }, [src, under, plain]);
   return (
     <div ref={wrap} className={`relative ${className || ""}`}>

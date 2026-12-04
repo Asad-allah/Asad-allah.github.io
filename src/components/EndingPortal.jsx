@@ -157,7 +157,7 @@ const EndingPortal = () => {
                 }}
                 className="container max-w-5xl mx-auto relative z-10 py-8 md:py-32"
             >
-                <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
+                <BuilderScene src={builderScenes.call.src} under={builderScenes.call.under} line={builderScenes.call.line} flip />
             </motion.div>
 
             {/*
