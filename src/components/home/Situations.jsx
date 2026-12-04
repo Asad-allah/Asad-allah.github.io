@@ -1,8 +1,76 @@
-import { motion } from "framer-motion";
+import { useMemo, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { situations } from "@/data/innerContent";
 import BuilderScene from "./BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
+
+// Split the statement into words, marking the ones a highlight phrase covers.
+const splitStatement = (text, highlights = []) => {
+  const ranges = [];
+  const lower = text.toLowerCase();
+  for (const h of highlights) {
+    const needle = h.toLowerCase();
+    let idx = lower.indexOf(needle);
+    while (idx !== -1) {
+      ranges.push([idx, idx + needle.length]);
+      idx = lower.indexOf(needle, idx + 1);
+    }
+  }
+  let pos = 0;
+  return text.split(" ").map((w) => {
+    const start = pos;
+    const end = pos + w.length;
+    pos = end + 1;
+    return { text: w, hl: ranges.some(([a, b]) => start < b && end > a) };
+  });
+};
+
+// One word of the statement: fills in as scroll progresses, yellow marker wipe on key words.
+const StatementWord = ({ progress, range, highlighted, rtl, children }) => {
+  const opacity = useTransform(progress, range, [0.12, 1]);
+  const markerScale = useTransform(progress, [range[0], Math.min(range[0] + 0.05, 1)], [0, 1]);
+  return (
+    <span className="relative inline-block">
+      {highlighted && (
+        <motion.span
+          aria-hidden="true"
+          style={{ scaleX: markerScale, transformOrigin: rtl ? "right" : "left" }}
+          className="absolute -inset-x-1 inset-y-0 [background:linear-gradient(transparent_76%,rgba(253,224,71,0.55)_76%)]"
+        />
+      )}
+      <motion.span style={{ opacity }} className="relative">
+        {children}
+      </motion.span>
+    </span>
+  );
+};
+
+// The value statement: progressive word-by-word scroll reveal with yellow marker on key words.
+const StatementReveal = ({ text, highlights, rtl }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.3"] });
+  const words = useMemo(() => splitStatement(text, highlights), [text, highlights]);
+  return (
+    <h2
+      ref={ref}
+      className="font-serif italic text-3xl md:text-5xl lg:text-6xl text-gray-900 leading-[1.25] max-w-[26ch] mb-14 md:mb-24"
+    >
+      {words.map((w, i) => (
+        <span key={i}>
+          <StatementWord
+            progress={scrollYProgress}
+            range={[i / words.length, (i + 1) / words.length]}
+            highlighted={w.hl}
+            rtl={rtl}
+          >
+            {w.text}
+          </StatementWord>{" "}
+        </span>
+      ))}
+    </h2>
+  );
+};
 
 // The value statement + "how I help, by where you stand". Few words, generous air.
 const Situations = () => {
@@ -22,15 +90,7 @@ const Situations = () => {
           {C.label}
         </motion.span>
 
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="font-serif italic text-3xl md:text-5xl lg:text-6xl text-gray-900 leading-[1.25] max-w-[26ch] mb-14 md:mb-24"
-        >
-          {C.statement}
-        </motion.h2>
+        <StatementReveal text={C.statement} highlights={C.statementHighlights} rtl={lang === "ar"} />
 
         <motion.h3
           initial={{ opacity: 0 }}

@@ -180,7 +180,7 @@ function App() {
 
         {/* Navigation */}
         <Localized section="nav">
-          <StickyNav onOpenView={openView} onGoHome={goHomeTo} />
+          <StickyNav onOpenView={openView} onGoHome={goHomeTo} inView={view !== null} />
         </Localized>
         <LanguageToggle />
         <DraftBadge />

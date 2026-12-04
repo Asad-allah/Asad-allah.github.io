@@ -45,6 +45,7 @@ export const situations = {
     label: "01 / How I help",
     statement:
       "I improve and develop businesses. I solve business problems and I speak the dev team's language. And I can deliver a complete project, from A to Z.",
+    statementHighlights: ["improve", "solve", "dev team's language", "A to Z"],
     title: "How I help — by where you stand",
     items: [
       { q: "Your POS goes down and sales are lost", a: "I build you a backup system that keeps selling through the outage and syncs every sale back." },
@@ -57,6 +58,7 @@ export const situations = {
     label: "01 / كيف بساعدك",
     statement:
       "بحسّن الشغل وبطوّره. بحلّ مشاكل البزنس وبفهم الفريق البرمجي. وقادر أسلّم مشروع كامل للعميل، من الألف للياء.",
+    statementHighlights: ["بحسّن", "بحلّ", "الفريق البرمجي", "من الألف للياء"],
     title: "كيف بساعدك — حسب وضعك",
     items: [
       { q: "نظام الكاشير بيوقّف وبيخسّرك مبيعات", a: "ببنيلك نظام احتياطي يشتغل وقت العطل ويرجّع المبيعات." },
