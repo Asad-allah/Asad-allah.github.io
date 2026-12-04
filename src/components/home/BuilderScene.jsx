@@ -45,7 +45,6 @@ const BuilderScene = ({ src, line, flip = false }) => {
         <motion.img
           src={src}
           alt=""
-          loading="lazy"
           style={reduceMotion ? undefined : { y: parallaxY }}
           className="w-full h-auto select-none pointer-events-none"
           {...idle}
