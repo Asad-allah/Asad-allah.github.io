@@ -88,10 +88,10 @@ const Hero = () => {
                 </motion.div>
                 <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
                     <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
-                        {t("hero.viewWork")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
+                        {t("hero.viewWork")}
                     </a>
                     <a href="/Assad_Allah_CV.pdf" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-transparent text-gray-900 text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300">
-                        {t("hero.downloadCv")} <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
+                        {t("hero.downloadCv")}
                     </a>
                 </div>
                 </div>
@@ -138,17 +138,17 @@ const Hero = () => {
                 >
                     <a
                         href="#work"
-                        className="group inline-flex items-center justify-center w-full h-12 px-2 gap-2 whitespace-nowrap bg-gray-900 text-white text-[12px] font-mono font-bold uppercase tracking-[0.08em] border-2 border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300"
+                        className="group inline-flex items-center justify-center w-full h-12 px-3 whitespace-nowrap bg-gray-900 text-white text-[12px] font-mono font-bold uppercase tracking-[0.08em] border-2 border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300"
                     >
-                        {t("hero.viewWork")} <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "\u2190" : "\u2192"}</span>
+                        {t("hero.viewWork")}
                     </a>
                     <a
                         href="/Assad_Allah_CV.pdf"
                         target="_blank"
                         rel="noreferrer"
-                        className="group inline-flex items-center justify-center w-full h-12 px-2 gap-2 whitespace-nowrap bg-transparent text-gray-900 text-[12px] font-mono font-bold uppercase tracking-[0.08em] border-2 border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
+                        className="group inline-flex items-center justify-center w-full h-12 px-3 whitespace-nowrap bg-transparent text-gray-900 text-[12px] font-mono font-bold uppercase tracking-[0.08em] border-2 border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
                     >
-                        {t("hero.downloadCv")} <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
+                        {t("hero.downloadCv")}
                     </a>
                 </motion.div>
             </div>
