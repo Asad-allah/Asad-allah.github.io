@@ -3,6 +3,7 @@ import { useLang } from "@/i18n/LanguageContext";
 import { shell, servicesContent } from "@/data/innerContent";
 import ViewShell from "./ViewShell";
 import Diagram from "./Diagrams";
+import { ReadingCards } from "@/components/home/Situations";
 
 const fade = {
   initial: { opacity: 0, y: 20 },
@@ -18,6 +19,19 @@ const item = (i, x = 0) => ({
   viewport: { once: true, margin: "0px 0px -6% 0px" },
   transition: { duration: 0.55, delay: Math.min(i, 6) * 0.09, ease: [0.22, 1, 0.36, 1] },
 });
+
+
+// Desktop: same staggered reveal the home Situations cards use.
+const OutcomeCard = ({ o, i }) => (
+  <motion.li
+    {...item(i)}
+    className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-[border-color,box-shadow] duration-300"
+  >
+    <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
+    <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
+    <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
+  </motion.li>
+);
 
 const ServicesView = ({ onClose }) => {
   const { lang } = useLang();
@@ -103,13 +117,13 @@ const ServicesView = ({ onClose }) => {
         <motion.section {...fade} className="py-10 md:py-14 border-t border-gray-200">
           <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">05</span>
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.listTitle}</h3>
-          <div className="flex flex-wrap gap-2.5">
-            {C.list.map((x, i) => (
-              <motion.span key={x} initial={{ opacity: 0, scale: 0.85, y: 12 }} whileInView={{ opacity: 1, scale: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -4% 0px" }} transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.05, ease: "easeOut" }} className="text-[12px] md:text-[13px] font-mono px-4 py-2 bg-white border border-gray-200 text-gray-700 hover:border-gray-900 hover:text-gray-900 transition-colors">
-                {x}
-              </motion.span>
+          <ReadingCards quote={false} items={C.outcomes.map((o) => ({ q: o.title, a: o.text }))} />
+          <ol className="hidden md:grid grid-cols-2 gap-5 list-none">
+            {C.outcomes.map((o, i) => (
+              <OutcomeCard key={o.title} o={o} i={i} />
             ))}
-          </div>
+          </ol>
+          <p className="mt-6 text-[15px] md:text-base text-gray-500 border-s-2 border-yellow-300 ps-4">{C.outcomesNote}</p>
         </motion.section>
 
         {/* CTA */}
