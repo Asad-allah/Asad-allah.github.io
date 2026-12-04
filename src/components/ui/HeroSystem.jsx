@@ -30,29 +30,34 @@ const HeroSystem = ({ wrapRef }) => {
     const stage = wrap.querySelector(".hero-stage"), slide = wrap.querySelector(".hero-slide"), spacer = wrap.querySelector(".hero-spacer"), hero = wrap.querySelector(".hero-sec");
     const names = hero.querySelector(".hero-names"), role = hero.querySelector(".hero-role"), photo = hero.querySelector(".hero-photo-inner"), btn = hero.querySelector('a[href="#work"]');
     const force = new URLSearchParams(window.location.search).get("hsp");
-    const sys = el.querySelector(".hs-sys"), frame = el.querySelector(".hs-frame");
+    const sys = el.querySelector(".hs-sys"), grp = el.querySelector(".hs-grp"), frame = el.querySelector(".hs-frame");
     const nodes = [...el.querySelectorAll(".hs-it")];
     const cloud = el.querySelector(".hs-cloud"), phone = el.querySelector(".hs-phone"), l1 = el.querySelector("#hs-l1"), l2 = el.querySelector("#hs-l2"), flow = el.querySelectorAll(".hs-flow"), nd = el.querySelectorAll(".hs-nd");
     const pk1 = el.querySelector("#hs-pk1"), pk2 = el.querySelector("#hs-pk2"), pl1 = el.querySelector("#hs-pl1");
-    let raf = 0, wrapTop = 0, L = 1, D = 700, DS = 700, pos = [];
+    let raf = 0, wrapTop = 0, L = 1, D = 700, DS = 700, K = 1, pos = [];
     const layout = () => {
       slide.style.transform = "none";
       const sr = stage.getBoundingClientRect(); D = sr.height; DS = hero.offsetHeight;
       wrapTop = wrap.getBoundingClientRect().top + scrollY; L = spacer.offsetHeight;
       const S = Math.max(0.5, Math.min(sr.width / 1366, D / 712)), offY = (D - 712 * S) / 2;
-      sys.style.transform = `translate(0px,${offY}px) scale(${S})`;
+      const offX = Math.max(0, (sr.width - 1366 * S) / 2);
+      const right = (sr.width - offX) / S - 40;
+      K = Math.max(1, Math.min(1.7, (right - X0) / (PX + 115 - X0), (D / S - 80) / 290));
+      grp.style.transform = `translate(${X0 * (1 - K)}px,${MIDY * (1 - K)}px) scale(${K})`;
+      sys.style.transform = `translate(${offX}px,${offY}px) scale(${S})`;
+      stage.style.setProperty("--hs-s", S); stage.style.setProperty("--hs-ox", offX + "px");
       // obstacles in design px: name, photo (central part), position box, buttons
-      const box = (n, ix = 0) => { const b = n.getBoundingClientRect(); return [(b.left - sr.left) / S + ix * b.width / S, (b.top - sr.top - offY) / S, (b.right - sr.left) / S - ix * b.width / S, (b.bottom - sr.top - offY) / S]; };
+      const box = (n, ix = 0) => { const b = n.getBoundingClientRect(); return [(b.left - sr.left - offX) / S + ix * b.width / S, (b.top - sr.top - offY) / S, (b.right - sr.left - offX) / S - ix * b.width / S, (b.bottom - sr.top - offY) / S]; };
       const obs = [box(names), box(photo, 0.2), box(role), box(btn.parentElement)].map(([a, b, c, d]) => [a - 22, b - 22, c + 22, d + 22]);
       const R = rng(7), placed = []; pos = [];
-      const W = sr.width / S, H = 712;
+      const W = 1366 + offX / S, XM = -offX / S, H = 712;
       const order = ITEMS.map((_, i) => i).sort((i, j) => ITEMS[j][3] * ITEMS[j][4] * ITEMS[j][5] ** 2 - ITEMS[i][3] * ITEMS[i][4] * ITEMS[i][5] ** 2);
       order.forEach((i) => {
         const [, , , w, h, sc, rot] = ITEMS[i]; let s2 = sc, ok = null;
         for (let pass = 0; pass < 8 && !ok; pass++, s2 *= 0.92) {
           const r = Math.abs(rot) * Math.PI / 180, bw = (w * Math.cos(r) + h * Math.sin(r)) * s2, bh = (w * Math.sin(r) + h * Math.cos(r)) * s2;
           for (let t = 0; t < 2500 && !ok; t++) {
-            const cx = 20 + bw / 2 + R() * (W - 40 - bw), cy = 14 + bh / 2 + R() * (H - 28 - bh);
+            const cx = XM + 20 + bw / 2 + R() * (W - XM - 40 - bw), cy = 14 + bh / 2 + R() * (H - 28 - bh);
             const rc = [cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2];
             const hit = (o, pad) => rc[0] < o[2] + pad && rc[2] > o[0] - pad && rc[1] < o[3] + pad && rc[3] > o[1] - pad;
             if (obs.some((o) => hit(o, 0)) || placed.some((o) => hit(o, 16))) continue;
@@ -74,9 +79,9 @@ const HeroSystem = ({ wrapRef }) => {
       nodes.forEach((n, i) => {
         const [k, x, y, w, h, , rot] = ITEMS[i], p = pos[i]; if (!p) return;
         const a = cl((T - 0.04 - i * 0.04) / 0.06), ap = ez(a);
-        const fx = X0 + (x + w / 2) * SD, fy = Y0 + (y + h / 2) * SD;
-        const dx = (p.cx - fx) / SD, dy = (p.cy - fy) / SD;
-        const sc0 = (p.s / SD) * (0.8 + 0.2 * ap), scl = sc0 + (1 - sc0) * f;
+        const fx = X0 + (x + w / 2) * SD * K, fy = MIDY + (Y0 + (y + h / 2) * SD - MIDY) * K;
+        const dx = (p.cx - fx) / (SD * K), dy = (p.cy - fy) / (SD * K);
+        const sc0 = (p.s / (SD * K)) * (0.8 + 0.2 * ap), scl = sc0 + (1 - sc0) * f;
         n.style.opacity = a;
         n.style.transform = `translate(${dx * (1 - f)}px,${dy * (1 - f) + (1 - ap) * 40 * (1 - f)}px) rotate(${rot * (1 - f)}deg) scale(${scl})`;
         if (TG[k]) { const t = TG[k]; n.querySelector(".n").textContent = (k === "k3" ? "+" : "") + Math.round(t[0] * cl((pp - 0.45) / 0.4)) + t[1]; n.querySelectorAll(".dl").forEach((d) => (d.style.strokeDashoffset = 1 - cl((pp - 0.6) / 0.3))); }
@@ -108,6 +113,7 @@ const HeroSystem = ({ wrapRef }) => {
   return (
     <div ref={root} aria-hidden="true" className="hs hidden md:block absolute inset-0 pointer-events-none overflow-hidden z-[25]" style={{ visibility: "hidden" }}>
       <div className="hs-sys" style={{ position: "absolute", left: 0, top: 0, width: 1366, height: 712, transformOrigin: "0 0" }}>
+        <div className="hs-grp" style={{ position: "absolute", left: 0, top: 0, width: 1366, height: 712, transformOrigin: "0 0" }}>
         <div className="hs-dash" style={{ position: "absolute", left: X0, top: Y0, width: 1120, height: 580, transformOrigin: "0 0", transform: `scale(${SD})` }}>
           <div className="hs-frame" style={{ position: "absolute", inset: 0, border: "2px solid #111827", background: "#FAFAFA", opacity: 0 }}>
             <b style={{ position: "absolute", left: 20, top: 16, fontSize: 13, letterSpacing: ".2em" }}>DASHBOARD &middot; SAMPLE DATA</b>
@@ -139,6 +145,7 @@ const HeroSystem = ({ wrapRef }) => {
           <div className="m"><u className="av" /><div className="bub"><div className="ln" style={{ width: "70%" }} /><div className="ln" style={{ width: "40%" }} /></div></div>
           <div className="m r"><u className="av" /><div className="bub y"><div className="ln wh" style={{ width: "60%" }} /></div></div>
           <div className="tabs"><i className="y" /><i /><i /><i /></div>
+        </div>
         </div>
       </div>
     </div>

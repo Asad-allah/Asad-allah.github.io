@@ -186,11 +186,11 @@ const Hero = () => {
             </motion.div>
 
         </section >
-        <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "3.5vw" }}>
-            <div className="pointer-events-auto" style={{ maxWidth: "min(31vw, 440px)" }}>
+        <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "calc(var(--hs-ox, 0px) + var(--hs-s, 1) * 48px)" }}>
+            <div className="pointer-events-auto" style={{ width: "calc(var(--hs-s, 1) * 395px)" }}>
                 {t("hero.taglineLines").map((line, i) => (
-                    <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} content={line}
-                        className={`text-[1.9vw] font-light leading-[1.5] text-gray-900 font-sans ${i ? "mt-4" : ""}`} />
+                    <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} content={line} style={{ fontSize: "calc(var(--hs-s, 1) * 26px)" }}
+                        className={`font-light leading-[1.5] text-gray-900 font-sans ${i ? "mt-4" : ""}`} />
                 ))}
                 <div className="mt-8 flex">
                     <a href="#contact" className="group inline-flex items-center justify-center gap-2 h-[50px] px-5 bg-yellow-400 text-black text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors duration-200">
@@ -224,8 +224,8 @@ const RevealWord = ({ progress, start, end, highlight, children }) => {
     return <motion.span style={{ opacity, y, color }} className="inline-block">{children}</motion.span>;
 };
 
-const PlainLine = ({ content, className }) => (
-    <p className={className}>
+const PlainLine = ({ content, className, style }) => (
+    <p className={className} style={style}>
         {content.split(" ").map((word, i) => {
             const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
             if (m) return (
