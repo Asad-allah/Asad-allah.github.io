@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageContext";
 import { shell, workHome } from "@/data/innerContent";
@@ -46,17 +45,13 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
             return (
               <div
                 key={id}
-                className="stack-item mb-6"
-                style={{ top: `${78 + i * 12}px`, zIndex: i + 1 }}
+                className="stack-item mb-10"
+                style={{ top: "72px", zIndex: i + 1 }}
               >
-              <motion.button
+              <button
                 type="button"
                 onClick={() => onOpenCase(id)}
-                initial={{ opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -6% 0px" }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="group relative w-full text-start bg-white border border-gray-200 shadow-[0_-6px_20px_rgba(17,24,39,0.07)] transition-all duration-300 hover:border-gray-900 overflow-hidden"
+                className="group relative w-full text-start bg-white border border-gray-200 shadow-[0_-10px_24px_rgba(17,24,39,0.10)] transition-all duration-300 hover:border-gray-900 overflow-hidden"
               >
                 <span className="absolute top-3 end-3 z-10 text-[9px] font-mono font-bold tracking-[0.2em] text-gray-400 bg-white/85 backdrop-blur-sm px-2 py-1 border border-gray-100">
                   {String(i + 1).padStart(2, "0")} / {String(PRODUCT_IDS.length).padStart(2, "0")}
@@ -66,7 +61,6 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
                     <img
                       src={`${import.meta.env.BASE_URL}${c.image}`}
                       alt={c.title}
-                      loading="lazy"
                       className={`w-full h-40 object-cover ${id === "sheikh" ? "object-center" : "object-top"} transition-transform duration-500 group-hover:scale-[1.03]`}
                     />
                   </div>
@@ -82,7 +76,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
                     <ArrowUpRight size={12} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
                   </span>
                 </div>
-              </motion.button>
+              </button>
               </div>
             );
           })}
