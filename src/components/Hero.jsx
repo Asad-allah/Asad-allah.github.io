@@ -75,7 +75,7 @@ const Hero = () => {
 
                 {/* PHOTO ROW: title left, photo centered, buttons right (desktop) */}
                 <div className="w-full flex flex-col items-center md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-start md:gap-6 lg:gap-10">
-                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
+                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-[3]">
                     <p className="text-xl lg:text-2xl font-bold tracking-tight text-gray-900 leading-[1.2]">
                         {t("hero.roleOwner")}<br /><span className="text-gray-400 font-light">&amp;</span><br />{t("hero.roleAnalyst")}
                     </p>
@@ -108,7 +108,7 @@ const Hero = () => {
                     )}
                     </motion.div>
                 </motion.div>
-                <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
+                <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-[3]">
                     <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
                         {t("hero.viewWork")}
                     </a>
@@ -186,7 +186,7 @@ const Hero = () => {
 
         </section >
         </div>
-        <div aria-hidden="true" className="hidden md:block h-[230vh]" />
+        <div aria-hidden="true" className="hidden md:block h-[260vh]" />
         </div>
     );
 };

@@ -122,3 +122,4 @@ html[data-snap] * {
 .sm-out{--paper:#FAFAFA;--flap:#DADADA;box-shadow:inset 0 0 0 1px rgba(17,24,39,.14)}
 .sm-note::before{content:"";position:absolute;left:5%;right:5%;bottom:3px;height:45%;z-index:-1;border-radius:0 0 40% 40%/0 0 12px 12px;box-shadow:0 11px 7px -7px rgba(17,24,39,.5);transform:rotate(-1.4deg)}
 .sm-note::after{content:"";position:absolute;right:0;bottom:0;width:15px;height:15px;z-index:2;background:linear-gradient(135deg,var(--flap) 0,#fffbd0 49%,#FAFAFA 50%);border-top-left-radius:3px;box-shadow:-2px -2px 3px -1px rgba(17,24,39,.18)}
+.sm-blank{background-image:linear-gradient(180deg,rgba(17,24,39,.09) 0,rgba(17,24,39,0) 9px),repeating-linear-gradient(180deg,transparent 0 13px,rgba(17,24,39,.12) 13px 14px),linear-gradient(180deg,var(--paper),var(--paper))}
