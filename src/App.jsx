@@ -29,10 +29,12 @@ import { builderScenes } from "@/data/builderScenes";
 const ClosingRun = () => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  // Flat paper while the junction with the previous slide is anywhere on screen
+  // (no moving edge), then a neutral gray fade into the exact black of Contact.
   const backgroundColor = useTransform(
     scrollYProgress,
-    [0, 0.28, 0.42, 0.58, 0.72, 0.85, 0.95],
-    ["#FAFAFA", "#E9E8EC", "#CBC9DC", "#8E8AC0", "#413C86", "#14123A", "#050505"]
+    [0, 0.32, 0.42, 0.50, 0.58, 0.66],
+    ["#FAFAFA", "#FAFAFA", "#E5E7EB", "#9CA3AF", "#4B5563", "#000000"]
   );
   return (
     <Motion.div ref={ref} style={{ backgroundColor }}>

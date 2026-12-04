@@ -105,9 +105,7 @@ const EndingPortal = () => {
     // The day-to-night gradient lives on the shared wrapper (ClosingRun in App.jsx),
     // so this section stays transparent and the boundary can never seam.
 
-    // The label follows the sky: dark ink on dusk, light on night.
-    const labelColor = useTransform(scrollYProgress, R([0.30, 0.62]), ["#111827", "#F5F5F5"]);
-    const labelBg = useTransform(scrollYProgress, R([0.30, 0.62]), ["rgba(255,255,255,0.5)", "rgba(255,255,255,0.08)"]);
+
 
     return (
         <motion.section
@@ -147,8 +145,8 @@ const EndingPortal = () => {
 
                     {/* Label that fades out */}
                     <motion.span
-                        style={{ opacity: labelOpacity, color: labelColor, backgroundColor: labelBg }}
-                        className="mt-8 text-[10px] font-mono font-bold tracking-[0.3em] uppercase backdrop-blur-md px-3 py-1 rounded-full border border-gray-200/50"
+                        style={{ opacity: labelOpacity }}
+                        className="mt-8 text-[10px] font-mono font-bold tracking-[0.3em] text-[#050505] uppercase bg-white/50 backdrop-blur-md px-3 py-1 rounded-full border border-gray-200/50"
                     >
                         {isAr ? t("blueprint.voidCta") : "Enter The Void"}
                     </motion.span>
