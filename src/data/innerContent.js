@@ -24,7 +24,7 @@ export const shell = {
     back: "رجوع",
     caseFiles: "ملفات القضايا",
     services: "الخدمات",
-    about: "عني",
+    about: "نبذة عني",
     caseFilesIntro: "مشاريع حقيقية، مشاكل حقيقية. اختر ملفاً.",
     readCta: "اقرأ ملف القضية",
     closeShort: "إغلاق",

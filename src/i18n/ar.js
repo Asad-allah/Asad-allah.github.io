@@ -16,7 +16,7 @@ const ar = {
     caseStudies: "دراسات الحالة",
     situations: "كيف بساعدك",
     services: "الخدمات",
-    about: "عني",
+    about: "نبذة عني",
     contact: "التواصل",
     cv: "تحميل السيرة الذاتية",
   },

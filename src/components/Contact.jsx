@@ -81,7 +81,7 @@ const Contact = () => {
 
                 {/* FOOTER */}
                 <nav className="mt-12 md:mt-32 pt-6 border-t border-white/10 flex flex-wrap gap-x-8 gap-y-3 text-xs font-mono uppercase tracking-widest text-gray-400">
-                    {[["cases", "Case Studies", "دراسات الحالة"], ["services", "Services", "الخدمات"], ["about", "About", "عني"]].map(([v, en, ar]) => (
+                    {[["cases", "Case Studies", "دراسات الحالة"], ["services", "Services", "الخدمات"], ["about", "About", "نبذة عني"]].map(([v, en, ar]) => (
                         <button key={v} type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-view", { detail: v }))} className="hover:text-yellow-400 transition-colors">
                             {isAr ? ar : en}
                         </button>
