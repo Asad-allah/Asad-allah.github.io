@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { shell, servicesContent } from "@/data/innerContent";
 import ViewShell from "./ViewShell";
@@ -18,6 +19,27 @@ const item = (i, x = 0) => ({
   viewport: { once: true, margin: "0px 0px -6% 0px" },
   transition: { duration: 0.55, delay: Math.min(i, 6) * 0.09, ease: [0.22, 1, 0.36, 1] },
 });
+
+
+// Enter and exit with the scroll: rises and fades in as it comes up the screen, fades and lifts out as it leaves the top.
+const OutcomeCard = ({ o, i }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.78, 1], [0, 1, 1, 0]);
+  const y = useTransform(scrollYProgress, [0, 0.2, 0.78, 1], [48, 0, 0, -36]);
+  const scale = useTransform(scrollYProgress, [0, 0.2, 0.78, 1], [0.96, 1, 1, 0.98]);
+  return (
+    <motion.li
+      ref={ref}
+      style={{ opacity, y, scale }}
+      className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-[border-color,box-shadow] duration-300"
+    >
+      <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
+      <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
+      <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
+    </motion.li>
+  );
+};
 
 const ServicesView = ({ onClose }) => {
   const { lang } = useLang();
@@ -105,18 +127,7 @@ const ServicesView = ({ onClose }) => {
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.listTitle}</h3>
           <ol className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 list-none">
             {C.outcomes.map((o, i) => (
-              <motion.li
-                key={o.title}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -6% 0px" }}
-                transition={{ duration: 0.55, delay: Math.min(i, 3) * 0.08, ease: "easeOut" }}
-                className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-all duration-300"
-              >
-                <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
-                <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
-                <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
-              </motion.li>
+              <OutcomeCard key={o.title} o={o} i={i} />
             ))}
           </ol>
           <p className="mt-6 text-[15px] md:text-base text-gray-500 border-s-2 border-yellow-300 ps-4">{C.outcomesNote}</p>
