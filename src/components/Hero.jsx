@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from "fram
 import { useRef, useEffect } from "react";
 import heroImage from "@/assets/hero_opt.webp";
 import robotImage from "@/assets/hero_robot.webp";
-import heroShape from "@/assets/hero_v4.png";
+import heroShape from "@/assets/hero_v4.webp";
 import LiquidPhoto from "./ui/LiquidPhoto";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";

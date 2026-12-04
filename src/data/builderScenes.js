@@ -2,14 +2,14 @@
 // (Gemini, approved account). One story across the scroll:
 // problem -> understanding -> building -> trust -> call.
 import scene1 from "@/assets/builder/scene1-problem.png";
-import scene1Robot from "@/assets/builder/scene1-robot.png";
-import scene2Robot from "@/assets/builder/scene2-robot.png";
+import scene1Robot from "@/assets/builder/scene1-robot.webp";
+import scene2Robot from "@/assets/builder/scene2-robot.webp";
 import scene2 from "@/assets/builder/scene2-understand.png";
-import scene3Robot from "@/assets/builder/scene3-robot.png";
+import scene3Robot from "@/assets/builder/scene3-robot.webp";
 import scene3 from "@/assets/builder/scene3-build.png";
-import scene4Robot from "@/assets/builder/scene4-robot.png";
+import scene4Robot from "@/assets/builder/scene4-robot.webp";
 import scene4 from "@/assets/builder/scene4-trust.png";
-import scene5Robot from "@/assets/builder/scene5-robot.png";
+import scene5Robot from "@/assets/builder/scene5-robot.webp";
 import scene5 from "@/assets/builder/scene5-call.png";
 
 export const builderScenes = {
