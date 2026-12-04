@@ -119,15 +119,15 @@ const CaseFilesView = ({ initialId, onClose }) => {
 
   return (
     <ViewShell title={S.caseFiles} onClose={onClose}>
-      <div className="px-4 md:px-10 pt-8 md:pt-12 max-w-6xl md:max-w-[1500px] mx-auto">
-        <p className="text-gray-600 text-[15px] md:text-xl mb-6 md:mb-10">{S.caseFilesIntro}</p>
+      <div className="px-4 md:px-10 pt-8 md:pt-5 max-w-6xl md:max-w-[1500px] mx-auto">
+        <p className="text-gray-600 text-[15px] md:text-lg mb-6 md:mb-4">{S.caseFilesIntro}</p>
 
         {isMobile ? (
           <StackedCases key={lang} cases={cases} initialId={initialId} />
         ) : (
           <div className="grid grid-cols-[320px_minmax(0,1fr)] gap-10">
             <div className="border-e border-gray-200 pe-6">
-              <div className="flex flex-col gap-1.5 sticky top-24">
+              <div className="flex flex-col gap-1.5 sticky top-20">
                 {cases.map((c) => (
                   <button
                     key={c.id}

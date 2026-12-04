@@ -15,17 +15,19 @@ const useDesktop = () => {
   return d;
 };
 
-const ScrollCard = ({ i = 0, className = "", fallback = {}, children }) => {
+const ScrollCard = ({ i = 0, className = "", fallback = {}, as = "div", id, children }) => {
+  const Tag = motion[as];
   const ref = useRef(null);
   const desktop = useDesktop();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const d = Math.min(i, 3) * 0.035;
-  const opacity = useTransform(scrollYProgress, [0.05 + d, 0.26 + d, 0.76, 0.97], [0, 1, 1, 0]);
-  const y = useTransform(scrollYProgress, [0.05 + d, 0.26 + d, 0.76, 0.97], [48, 0, 0, -28]);
+  const d = Math.min(i, 3) * 0.05;
+  const opacity = useTransform(scrollYProgress, [0.04 + d, 0.28 + d, 0.74, 0.96], [0, 1, 1, 0]);
+  const y = useTransform(scrollYProgress, [0.04 + d, 0.28 + d, 0.74, 0.96], [110, 0, 0, -80]);
+  const scale = useTransform(scrollYProgress, [0.04 + d, 0.28 + d, 0.74, 0.96], [0.9, 1, 1, 0.95]);
   return (
-    <motion.div ref={ref} className={className} {...(desktop ? { style: { opacity, y } } : fallback)}>
+    <Tag ref={ref} id={id} className={className} {...(desktop ? { style: { opacity, y, scale } } : fallback)}>
       {children}
-    </motion.div>
+    </Tag>
   );
 };
 

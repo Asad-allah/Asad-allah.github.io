@@ -5,6 +5,7 @@ import { useLang } from "@/i18n/LanguageContext";
 import { shell } from "@/data/innerContent";
 import Diagram from "./Diagrams";
 import CaseTitle from "./CaseTitle";
+import ScrollCard from "@/components/ui/ScrollCard";
 
 const sectionIcons = [Target, UserRound, Search, Route, TrendingUp];
 
@@ -108,15 +109,15 @@ const CaseFileReader = ({ c }) => {
   return (
     <div ref={rootRef} className="pb-10 md:pb-20">
       {/* Case-file head */}
-      <header className="px-4 md:px-14 pt-8 md:pt-14 pb-8 md:pb-12 max-w-5xl md:max-w-none mx-auto">
-        <div className="flex items-center justify-between gap-x-4 border-y border-gray-900 py-2 md:py-3 mb-8 md:mb-12 text-[12px] md:text-[13px] font-mono font-bold uppercase tracking-[0.15em] md:tracking-[0.25em] text-gray-900">
+      <header className="px-4 md:px-14 pt-8 md:pt-6 pb-8 md:pb-8 max-w-5xl md:max-w-none mx-auto">
+        <div className="flex items-center justify-between gap-x-4 border-y border-gray-900 py-2 md:py-2 mb-8 md:mb-5 text-[12px] md:text-[13px] font-mono font-bold uppercase tracking-[0.15em] md:tracking-[0.25em] text-gray-900">
           <span>{S.caseFile} / No. {c.no}</span>
           <span className="text-gray-700">
             {c.sections.length} {S.sectionsWord}
             {minutes ? ` / ~${minutes} ${S.minRead}` : ""}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 mb-5">
+        <div className="flex flex-wrap items-center gap-2 mb-3 md:mb-4">
           <span
             className={`text-[12px] md:text-[13px] font-mono font-bold uppercase tracking-[0.15em] md:tracking-[0.25em] px-3 py-1.5 ${
               c.statusTone === "yellow" ? "bg-yellow-300 text-gray-900" : "bg-gray-900 text-white"
@@ -130,11 +131,11 @@ const CaseFileReader = ({ c }) => {
             </span>
           ))}
         </div>
-        <h2 className="font-serif italic text-3xl md:text-6xl text-gray-900 leading-tight max-w-[26ch] mb-4 md:mb-6"><CaseTitle title={c.title} /></h2>
-        <p className="text-gray-800 text-base md:text-2xl leading-[1.8] max-w-[70ch] border-s-2 border-yellow-300 ps-4 mb-8 md:mb-12">{c.summary}</p>
+        <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 leading-tight max-w-[34ch] mb-4 md:mb-4"><CaseTitle title={c.title} /></h2>
+        <p className="text-gray-800 text-base md:text-2xl leading-[1.8] max-w-[70ch] border-s-2 border-yellow-300 ps-4 mb-8 md:mb-6">{c.summary}</p>
 
         {/* Highlight stat — the number is the hero */}
-        <motion.div className="mb-8 md:mb-12" initial={{ opacity: 0, y: 28, scale: 0.94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: false, margin: "0px 0px -15% 0px" }} transition={{ duration: 0.7, ease: "easeOut" }}>
+        <motion.div className="mb-8 md:mb-6" initial={{ opacity: 0, y: 28, scale: 0.94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: false, margin: "0px 0px -15% 0px" }} transition={{ duration: 0.7, ease: "easeOut" }}>
           <span className="inline-block font-serif italic text-4xl md:text-7xl text-gray-900 leading-none [background:linear-gradient(transparent_74%,rgba(253,224,71,0.6)_74%)]">
             {c.highlight}
           </span>
@@ -147,7 +148,7 @@ const CaseFileReader = ({ c }) => {
         )}
 
         {c.diagram && (
-          <div className="border border-gray-200 bg-white px-4 md:px-8 py-6 md:py-8 mb-8 md:mb-12">
+          <div className="border border-gray-200 bg-white px-4 md:px-8 py-6 md:py-6 mb-8 md:mb-6">
             <Diagram kind={c.diagram} labels={diagramLabels[lang === "ar" ? "ar" : "en"][c.diagram]} />
           </div>
         )}
@@ -169,7 +170,7 @@ const CaseFileReader = ({ c }) => {
       {/* Body: sticky index + sections */}
       <div className="px-4 md:px-14 max-w-5xl md:max-w-none mx-auto md:grid md:grid-cols-[280px_minmax(0,1fr)] md:gap-16">
         <aside className="hidden md:block">
-          <nav className="sticky top-24 pt-10" aria-label="Case sections">
+          <nav className="sticky top-24 pt-4" aria-label="Case sections">
             <span className="block text-[13px] font-mono font-bold text-gray-700 uppercase tracking-[0.3em] mb-5">{S.contents}</span>
             <ol className="relative border-s border-gray-300">
               <span className="absolute -start-px top-0 w-[2px] bg-yellow-300 transition-[height] duration-150" style={{ height: `${progress * 100}%` }} />
@@ -198,14 +199,7 @@ const CaseFileReader = ({ c }) => {
           {c.sections.map((section, i) => {
             const Icon = sectionIcons[i] || Target;
             return (
-              <motion.section
-                key={i}
-                id={`cf-${c.id}-section-${i}`}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="relative scroll-mt-20 py-8 md:py-14 border-t border-gray-200 first:border-t-0"
+              <ScrollCard as="section" key={i} id={`cf-${c.id}-section-${i}`} fallback={{ initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "0px 0px -10% 0px" }, transition: { duration: 0.6, ease: "easeOut" } }} className="relative scroll-mt-20 py-8 md:py-10 border-t border-gray-200 first:border-t-0"
               >
                 <span aria-hidden="true" className="hidden md:block pointer-events-none select-none absolute end-0 top-8 font-serif italic text-9xl leading-none text-gray-200">
                   {String(i + 1).padStart(2, "0")}
@@ -236,7 +230,7 @@ const CaseFileReader = ({ c }) => {
                     ))
                   )}
                 </div>
-              </motion.section>
+              </ScrollCard>
             );
           })}
         </div>
