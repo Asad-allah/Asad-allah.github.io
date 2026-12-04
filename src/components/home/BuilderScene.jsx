@@ -51,9 +51,9 @@ const BuilderScene = ({ src, line, flip = false, under }) => {
         className="w-full max-w-[300px] md:max-w-[440px] lg:max-w-[540px] 2xl:max-w-[660px] shrink-0"
       >
         {under && canHover ? (
-          <motion.div style={reduceMotion ? {} : { y: parallaxY, scale: parallaxScale }} {...idle}>
+          <div>
             <LiquidPhoto src={src} under={under} alt="" plain />
-          </motion.div>
+          </div>
         ) : (
         <motion.img
           src={src}
