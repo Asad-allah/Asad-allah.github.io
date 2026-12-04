@@ -14,7 +14,6 @@ import DraftBadge from "@/components/ui/DraftBadge";
 
 // Home sections (simplified)
 import Hero from "@/components/Hero";
-import BusinessAnalysis from "@/components/BusinessAnalysis";
 import EndingPortal from "@/components/EndingPortal";
 import Situations from "@/components/home/Situations";
 import WorksCompact from "@/components/home/WorksCompact";
@@ -217,9 +216,6 @@ function App() {
                   </Localized>
                   <Localized section="trust">
                     <Trust />
-                  </Localized>
-                  <Localized section="blueprint">
-                    <BusinessAnalysis />
                   </Localized>
                   {/* The closing transition: the original site's ending, with the call scene as its fading slide */}
                   <EndingPortal />
