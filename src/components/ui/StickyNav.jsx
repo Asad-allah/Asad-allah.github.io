@@ -61,6 +61,36 @@ const StickyNav = ({ onOpenView, onGoHome }) => {
     }, []);
 
     return (
+        <>
+        {/* Top bar for phones and laptops: the inner pages (Case Studies, Services, About) must stay reachable below 1700px. */}
+        <motion.nav
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.6 }}
+            className="fixed top-0 inset-x-0 z-50 flex min-[1700px]:hidden items-center justify-end gap-5 px-5 py-4 text-[10px] font-mono tracking-[0.2em] uppercase text-gray-400 mix-blend-difference"
+        >
+            {viewItems.map((item) => (
+                <button
+                    key={item.view}
+                    type="button"
+                    onClick={() => onOpenView?.(item.view)}
+                    className="hover:text-white transition-colors"
+                >
+                    {t(item.labelKey)}
+                </button>
+            ))}
+            <a
+                href="#contact"
+                onClick={(e) => {
+                    if (!onGoHome) return;
+                    e.preventDefault();
+                    onGoHome("contact");
+                }}
+                className="hover:text-white transition-colors"
+            >
+                {t("nav.contact")}
+            </a>
+        </motion.nav>
         <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -119,6 +149,7 @@ const StickyNav = ({ onOpenView, onGoHome }) => {
                 {t("nav.cv")}
             </a>
         </motion.div>
+        </>
     );
 };
 

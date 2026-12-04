@@ -103,11 +103,17 @@ const EndingPortal = () => {
     const labelOpacity = useTransform(scrollYProgress, R([0.85, 0.88]), [1, 0]);
 
     // "DAY TO NIGHT" TWILIGHT GRADIENT (Organic & Bidirectional)
+    // Starts at the exact twilight the call scene ends on, then drains through dusk
+    // tones into total black — no hard edge, no grey band.
     const backgroundColor = useTransform(
         scrollYProgress,
-        R([0.30, 0.50, 0.70, 0.90]),
-        ["#FAFAFA", "#E5E7EB", "#1e1b4b", "#050505"] // White -> Grey -> Midnight Blue -> Total Black
+        R([0.0, 0.22, 0.42, 0.60, 0.76, 0.90]),
+        ["#D9D7E0", "#C3C1D6", "#8E8AC0", "#413C86", "#14123A", "#050505"]
     );
+
+    // The label follows the sky: dark ink on dusk, light on night.
+    const labelColor = useTransform(scrollYProgress, R([0.30, 0.62]), ["#111827", "#F5F5F5"]);
+    const labelBg = useTransform(scrollYProgress, R([0.30, 0.62]), ["rgba(255,255,255,0.5)", "rgba(255,255,255,0.08)"]);
 
     return (
         <motion.section
@@ -148,8 +154,8 @@ const EndingPortal = () => {
 
                     {/* Label that fades out */}
                     <motion.span
-                        style={{ opacity: labelOpacity }}
-                        className="mt-8 text-[10px] font-mono font-bold tracking-[0.3em] text-[#050505] uppercase bg-white/50 backdrop-blur-md px-3 py-1 rounded-full border border-gray-200/50"
+                        style={{ opacity: labelOpacity, color: labelColor, backgroundColor: labelBg }}
+                        className="mt-8 text-[10px] font-mono font-bold tracking-[0.3em] uppercase backdrop-blur-md px-3 py-1 rounded-full border border-gray-200/50"
                     >
                         {isAr ? t("blueprint.voidCta") : "Enter The Void"}
                     </motion.span>
@@ -216,7 +222,7 @@ const PortalBackground = ({ progress, remap }) => {
 
     return (
         <motion.div
-            className="w-full h-full bg-[#050505] relative overflow-hidden"
+            className="w-full h-full bg-transparent relative overflow-hidden"
             animate={shake}
         >
             {/* Falling Stars (Slow & Majestic) */}

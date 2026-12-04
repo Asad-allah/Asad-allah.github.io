@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { AnimatePresence, motion as Motion } from "framer-motion";
+import { AnimatePresence, motion as Motion, useScroll, useTransform } from "framer-motion";
 
 // Enhanced UI Components
 import EnhancedCursor from "@/components/ui/EnhancedCursor";
@@ -22,6 +22,21 @@ import Trust from "@/components/home/Trust";
 import Contact from "@/components/Contact";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
+
+// The final call scene: dusk begins here, so the background drains from paper to
+// twilight as the reader scrolls through, handing the exact same color to EndingPortal.
+const CallSceneSection = () => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const backgroundColor = useTransform(scrollYProgress, [0.2, 0.95], ["#FAFAFA", "#D9D7E0"]);
+  return (
+    <Motion.section ref={ref} style={{ backgroundColor }} className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24">
+      <div className="max-w-5xl mx-auto">
+        <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
+      </div>
+    </Motion.section>
+  );
+};
 
 // Inner views (click-through)
 import CaseFilesView from "@/components/views/CaseFilesView";
@@ -214,11 +229,8 @@ function App() {
                   <Localized section="blueprint">
                     <BusinessAnalysis />
                   </Localized>
-                  <section className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24 bg-[#FAFAFA]">
-                    <div className="max-w-5xl mx-auto">
-                      <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
-                    </div>
-                  </section>
+                  <CallSceneSection />
+
                   {/* The closing transition: day drains to night, the void opens, and the page carries the reader into Contact */}
                   <EndingPortal />
                   <Localized section="contact">
