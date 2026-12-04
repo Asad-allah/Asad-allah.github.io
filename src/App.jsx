@@ -14,6 +14,7 @@ import DraftBadge from "@/components/ui/DraftBadge";
 
 // Home sections (simplified)
 import Hero from "@/components/Hero";
+import BusinessAnalysis from "@/components/BusinessAnalysis";
 import Situations from "@/components/home/Situations";
 import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
@@ -214,6 +215,9 @@ function App() {
                       <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
                     </div>
                   </section>
+                  <Localized section="blueprint">
+                    <BusinessAnalysis />
+                  </Localized>
                   <Localized section="contact">
                     <Contact />
                   </Localized>

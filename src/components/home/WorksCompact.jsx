@@ -5,6 +5,7 @@ import { shell, workHome } from "@/data/innerContent";
 import { caseFilesEn } from "@/data/caseFilesEn";
 import { caseFilesAr } from "@/data/caseFilesAr";
 import BuilderScene from "./BuilderScene";
+import WorksPinned from "./WorksPinned";
 import { builderScenes } from "@/data/builderScenes";
 
 // Compact selected work: real product visuals, two lines each, click-through to the case file.
@@ -20,8 +21,8 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
   const byId = (id) => cases.find((c) => c.id === id);
 
   return (
-    <section id="work" className="px-6 md:px-12 py-16 md:py-28 bg-[#FAFAFA]">
-      <div className="max-w-6xl mx-auto">
+    <section id="work" className="py-16 md:py-28 bg-[#FAFAFA]">
+      <div className="max-w-6xl mx-auto px-6 md:px-12">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <h2 className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</h2>
         <p className="text-gray-500 text-sm md:text-base mb-10 md:mb-14">{C.intro}</p>
@@ -30,9 +31,15 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
           <BuilderScene src={builderScenes.build.src} line={builderScenes.build.line} flip />
         </div>
 
-        {/* My products — real visuals */}
-        <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-14 md:mb-20">
+      </div>
+
+      {/* My products — pinned scroll sequence on desktop (the previous site's fixed-scroll feel) */}
+      <WorksPinned productIds={PRODUCT_IDS} onOpenCase={onOpenCase} />
+
+      <div className="max-w-6xl mx-auto px-6 md:px-12">
+        {/* My products — compact grid on phones */}
+        <h3 className="md:hidden text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
+        <div className="md:hidden grid sm:grid-cols-2 gap-4 mb-14">
           {PRODUCT_IDS.map((id, i) => {
             const c = byId(id);
             if (!c) return null;
@@ -74,7 +81,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
         </div>
 
         {/* Client work — typographic rows, no invented imagery */}
-        <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
+        <h3 className="mt-14 md:mt-20 text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
         <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
           {CLIENT_IDS.map((id) => {
             const c = byId(id);

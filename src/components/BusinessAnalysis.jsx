@@ -248,7 +248,7 @@ const BusinessAnalysis = () => {
                 >
                     <div>
                         <span className="text-xs font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 block">
-                            {isAr ? t("blueprint.label") : "06 / The Blueprint"}
+                            {isAr ? t("blueprint.label") : "04 / The Blueprint"}
                         </span>
                         <h2 className="text-xl md:text-6xl font-bold text-gray-900 mt-4 tracking-tight uppercase whitespace-normal xl:whitespace-nowrap">
                             {isAr ? t("blueprint.title") : <>System Analysis &amp; Documentation</>}

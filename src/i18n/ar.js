@@ -311,7 +311,7 @@ const ar = {
   },
   // Phase 10 wording approved by the user on WhatsApp ("نفذ", Dec 1).
   blueprint: {
-    label: "06 / المخطط",
+    label: "04 / المخطط",
     title: "تحليل الأنظمة والتوثيق",
     voidCta: "ادخل الفراغ",
     docs: [
@@ -354,7 +354,7 @@ const ar = {
     ],
   },
   contact: {
-    label: "04 / التواصل",
+    label: "05 / التواصل",
     titleA: "لنبدأ",
     titleB: "الحوار.",
     linkedinValue: "تواصل معي",
