@@ -4,6 +4,7 @@ import { useLang } from "@/i18n/LanguageContext";
 import { situations } from "@/data/innerContent";
 import Slide from "@/components/ui/Slide";
 import SituationIcon from "./SituationIcon";
+import ScrollCard from "@/components/ui/ScrollCard";
 import BuilderScene from "./BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -166,14 +167,7 @@ const Situations = () => {
         <ReadingCards items={C.items} />
         <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-8">
           {C.items.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-              transition={{ duration: 0.55, delay: i * 0.08, ease: "easeOut" }}
-              className="group bg-white border border-gray-300 p-6 md:p-10 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1"
-            >
+            <ScrollCard key={i} i={i} className="group bg-white border border-gray-300 p-6 md:p-10 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1">
               <div className="flex items-start justify-between mb-4">
                 <span className="block font-serif italic text-2xl md:text-5xl text-gray-400 group-hover:text-yellow-400 transition-colors">
                   {String(i + 1).padStart(2, "0")}
@@ -182,7 +176,7 @@ const Situations = () => {
               </div>
               <p className="font-serif italic text-lg md:text-3xl text-gray-900 leading-snug mb-4">«{item.q}»</p>
               <p className="text-gray-700 text-[15px] md:text-xl leading-[1.8]">{item.a}</p>
-            </motion.div>
+            </ScrollCard>
           ))}
         </div>
       </div>

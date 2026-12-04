@@ -3,6 +3,7 @@ import { useLang } from "@/i18n/LanguageContext";
 import { shell, servicesContent } from "@/data/innerContent";
 import ViewShell from "./ViewShell";
 import Diagram from "./Diagrams";
+import ScrollCard from "@/components/ui/ScrollCard";
 import { ReadingCards } from "@/components/home/Situations";
 
 const fade = {
@@ -23,14 +24,14 @@ const item = (i, x = 0) => ({
 
 // Desktop: same staggered reveal the home Situations cards use.
 const OutcomeCard = ({ o, i }) => (
-  <motion.li
-    {...item(i)}
+  <ScrollCard
+    i={i}
     className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-[border-color,box-shadow] duration-300"
   >
     <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
     <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
     <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
-  </motion.li>
+  </ScrollCard>
 );
 
 const ServicesView = ({ onClose }) => {
