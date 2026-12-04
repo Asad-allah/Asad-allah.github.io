@@ -2,6 +2,7 @@
 // (Gemini, approved account). One story across the scroll:
 // problem -> understanding -> building -> trust -> call.
 import scene1 from "@/assets/builder/scene1-problem.png";
+import scene1Robot from "@/assets/builder/scene1-robot.png";
 import scene2 from "@/assets/builder/scene2-understand.png";
 import scene3 from "@/assets/builder/scene3-build.png";
 import scene4 from "@/assets/builder/scene4-trust.png";
@@ -10,6 +11,7 @@ import scene5 from "@/assets/builder/scene5-call.png";
 export const builderScenes = {
   problem: {
     src: scene1,
+    under: scene1Robot,
     line: { en: "Your work shouldn't feel like this.", ar: "شغلك ما لازم يكون هالقد صعب." },
   },
   understand: {

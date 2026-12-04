@@ -2,12 +2,13 @@ import { useEffect, useRef } from "react";
 
 // Demo: cursor "liquid" reveal. Top layer = the photo. Under it, the robot version (same pose/cutout). The mouse paints soft blobs
 // into a mask; an SVG goo filter turns them into liquid edges; the mask fades so it heals back.
+const NO_MASK = {};
 const MASK_STYLE = {
   maskImage: "radial-gradient(ellipse 100% 100% at 50% 0%, black 80%, transparent 100%)",
   WebkitMaskImage: "radial-gradient(ellipse 100% 100% at 50% 0%, black 80%, transparent 100%)",
 };
 
-const LiquidPhoto = ({ src, under, alt, className }) => {
+const LiquidPhoto = ({ src, under, alt, className, plain }) => {
   const wrap = useRef(null), imgRef = useRef(null), cvs = useRef(null), fxc = useRef(null);
   useEffect(() => {
     const img = imgRef.current, canvas = cvs.current, box = wrap.current;
@@ -32,7 +33,8 @@ const LiquidPhoto = ({ src, under, alt, className }) => {
     const move = (e) => {
       if (!mctx) return;
       const r = box.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const k = r.width ? W / r.width : 1, kk = r.height ? H / r.height : 1;
+      const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * kk;
       if (x < -60 || y < -60 || x > W + 60 || y > H + 60) { last.active = false; return; }
       const px = last.active ? last.x : x, py = last.active ? last.y : y;
       const dist = Math.hypot(x - px, y - py);
@@ -47,7 +49,7 @@ const LiquidPhoto = ({ src, under, alt, className }) => {
     const onScroll = () => {
       if (!mctx) return;
       const sy = window.scrollY, d = Math.abs(sy - lastSY.v); lastSY.v = sy;
-      if (sy > 700) return;
+      if (plain || sy > 700) return;
       const y = Math.min(1, sy / 450) * H * 0.95;
       const rad = Math.max(70, W * 0.16);
       for (let x = -rad * 0.3; x <= W + rad * 0.3; x += rad * 0.55) blob(x, y, rad);
@@ -110,7 +112,7 @@ const LiquidPhoto = ({ src, under, alt, className }) => {
     window.addEventListener("scroll", onScroll, { passive: true });
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); img.removeEventListener("load", start); window.removeEventListener("mousemove", move); window.removeEventListener("resize", setup); window.removeEventListener("scroll", onScroll); };
-  }, [src, under]);
+  }, [src, under, plain]);
   return (
     <div ref={wrap} className={`relative ${className || ""}`}>
       <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -119,8 +121,8 @@ const LiquidPhoto = ({ src, under, alt, className }) => {
           <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
         </filter>
       </svg>
-      <img ref={imgRef} src={src} alt={alt} className="w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110" style={MASK_STYLE} />
-      <canvas ref={cvs} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" style={{ ...MASK_STYLE }} />
+      <img ref={imgRef} src={src} alt={alt} className={plain ? "w-full h-auto" : "w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110"} style={plain ? NO_MASK : MASK_STYLE} />
+      <canvas ref={cvs} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" style={plain ? NO_MASK : MASK_STYLE} />
       <canvas ref={fxc} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />
     </div>
   );

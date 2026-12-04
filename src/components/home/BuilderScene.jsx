@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import LiquidPhoto from "@/components/ui/LiquidPhoto";
 import { useLang } from "@/i18n/LanguageContext";
 
 // The Builder narrates one story beat. Ink illustration + one short line, generous air.
@@ -10,11 +11,12 @@ import { useLang } from "@/i18n/LanguageContext";
 const FADE = import.meta.env.VITE_SCENE_FADE === "1";
 const FADE_MASK = "linear-gradient(to bottom, #000 72%, transparent 100%)";
 
-const BuilderScene = ({ src, line, flip = false }) => {
+const BuilderScene = ({ src, line, flip = false, under }) => {
   const reduceMotion = useReducedMotion();
   const { lang } = useLang();
   const text = line[lang] || line.en;
   const ref = useRef(null);
+  const canHover = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // Light parallax: the illustration drifts against the scroll direction.
   const { scrollYProgress } = useScroll({
@@ -48,6 +50,11 @@ const BuilderScene = ({ src, line, flip = false }) => {
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-[300px] md:max-w-[440px] lg:max-w-[540px] 2xl:max-w-[660px] shrink-0"
       >
+        {under && canHover ? (
+          <motion.div style={reduceMotion ? {} : { y: parallaxY, scale: parallaxScale }} {...idle}>
+            <LiquidPhoto src={src} under={under} alt="" plain />
+          </motion.div>
+        ) : (
         <motion.img
           src={src}
           alt=""
@@ -55,6 +62,7 @@ const BuilderScene = ({ src, line, flip = false }) => {
           className="w-full h-auto select-none pointer-events-none"
           {...idle}
         />
+        )}
       </motion.div>
       <motion.p
         initial={reduceMotion ? false : { opacity: 0, y: 20 }}
