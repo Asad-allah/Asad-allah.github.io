@@ -71,7 +71,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
                 className="md:hidden fixed top-2 z-[60] p-3 flex flex-col gap-[5px] bg-[#FAFAFA]/80 backdrop-blur border border-gray-200"
-                style={{ insetInlineStart: "0.5rem" }}
+                style={{ left: "0.5rem" }}
             >
                 <span className="block w-5 h-[2px] bg-gray-900" />
                 <span className="block w-5 h-[2px] bg-gray-900" />
@@ -94,10 +94,10 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                             animate={{ x: 0 }}
                             exit={{ x: "var(--from)" }}
                             transition={{ duration: 0.28, ease: "easeOut" }}
-                            style={{ "--from": document.documentElement.dir === "rtl" ? "100%" : "-100%", insetInlineStart: 0 }}
-                            className="md:hidden fixed top-0 bottom-0 z-[90] w-[78%] max-w-[300px] bg-[#FAFAFA] border-e border-gray-900 px-6 pt-5 flex flex-col"
+                            style={{ "--from": "-100%", left: 0 }}
+                            className="md:hidden fixed top-0 bottom-0 z-[90] w-[78%] max-w-[300px] bg-[#FAFAFA] border-r border-gray-900 px-6 pt-5 flex flex-col"
                         >
-                            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="self-end text-2xl leading-none text-gray-900 p-2 -me-2">
+                            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="self-end text-2xl leading-none text-gray-900 p-2 -mr-2">
                                 ×
                             </button>
                             <div className="mt-6 flex flex-col text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900">
