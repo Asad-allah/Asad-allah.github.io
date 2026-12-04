@@ -24,7 +24,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
 
   return (
     <>
-    <Slide id="work" z={3} className="py-16 md:py-28">
+    <Slide id="work" className="py-16 md:py-28">
       <div className="max-w-6xl mx-auto px-6 md:px-12">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <MaskTitle className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</MaskTitle>
@@ -42,7 +42,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       <div className="max-w-6xl mx-auto px-6 md:px-12">
         {/* My products — sticky stacking cards on phones: each card slides over the previous as you scroll */}
         <h3 className="md:hidden text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
-        <div className="md:hidden pb-[42svh]">
+        <div className="md:hidden pb-[4svh]">
           {PRODUCT_IDS.map((id, i) => {
             const c = byId(id);
             if (!c) return null;
@@ -89,19 +89,20 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       </div>
     </Slide>
 
-    <Slide id="clients" className="pt-8 pb-16 md:py-28">
-      <Motion.div initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -62% 0px" }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="max-w-6xl mx-auto px-6 md:px-12">
+    <Slide id="clients" className="pt-4 pb-16 md:py-28">
+      <div className="max-w-6xl mx-auto px-6 md:px-12">
         {/* Client work — typographic rows, no invented imagery */}
-        <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
+        <Motion.h3 initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.6, delay: 0, ease: [0.22, 1, 0.36, 1] }} className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</Motion.h3>
         <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
-          {CLIENT_IDS.map((id) => {
+          {CLIENT_IDS.map((id, ci) => {
             const c = byId(id);
             if (!c) return null;
             return (
-              <button
+              <Motion.button
                 key={id}
                 type="button"
                 onClick={() => onOpenCase(id)}
+                initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.6, delay: 0.12 * (ci + 1), ease: [0.22, 1, 0.36, 1] }}
                 className="group w-full text-start flex items-center gap-4 md:gap-8 py-5 md:py-6 px-2 md:px-4 transition-colors hover:bg-white"
               >
                 <span className="font-serif italic text-2xl md:text-3xl text-gray-300 group-hover:text-yellow-400 transition-colors shrink-0">{c.no}</span>
@@ -112,20 +113,21 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
                   </span>
                 </span>
                 <ArrowUpRight size={20} className="shrink-0 text-gray-400 transition-all group-hover:text-gray-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-              </button>
+              </Motion.button>
             );
           })}
         </div>
 
-        <button
+        <Motion.button
           type="button"
           onClick={onOpenAllCases}
+          initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="group inline-flex items-center gap-3 px-8 py-4 bg-gray-900 text-white text-[12px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors"
         >
           {C.allCases}
           <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "←" : "→"}</span>
-        </button>
-      </Motion.div>
+        </Motion.button>
+      </div>
     </Slide>
     </>
   );

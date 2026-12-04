@@ -46,7 +46,7 @@ const Hero = () => {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, ease: "easeOut" }}
-                        className="text-[10vw] md:text-[6vw] font-[800] tracking-[-0.04em] leading-[0.9] text-center text-gray-900 select-none whitespace-nowrap"
+                        className="text-[10vw] md:text-[6vw] rtl:text-[12.5vw] rtl:md:text-[7vw] rtl:leading-[0.75] font-[800] tracking-[-0.04em] leading-[0.9] text-center text-gray-900 select-none whitespace-nowrap"
                     >
                         {t("hero.firstName")}
                     </motion.h1>
@@ -55,7 +55,7 @@ const Hero = () => {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
-                        className="text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] text-center uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-600 to-gray-300"
+                        className="text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] rtl:-mt-2 text-center uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-600 to-gray-300"
                     >
                         {t("hero.lastName")}
                     </motion.h1>
