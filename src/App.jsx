@@ -234,7 +234,7 @@ function App() {
                   </Localized>
                   </div>
                   {/* The closing transition: the original site's ending, with the call scene as its fading slide */}
-                  <EndingPortal />
+                  <EndingPortal onContact={() => goHomeTo("contact")} />
                   <Localized section="contact">
                     <Contact />
                   </Localized>

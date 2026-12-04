@@ -14,7 +14,7 @@ const CROSS_SECONDS = 2;
  * content inside the fading slide: the final call scene instead of the
  * documents grid, exactly as the user asked.
  */
-const EndingPortal = () => {
+const EndingPortal = ({ onContact }) => {
     const { t, isAr } = useT("blueprint");
     const containerRef = useRef(null);
     const [, setIsLocked] = useState(false);
@@ -157,7 +157,7 @@ const EndingPortal = () => {
                 }}
                 className="container max-w-5xl mx-auto relative z-10 py-8 md:py-6 md:min-h-[calc(100svh-56px)] md:flex md:items-center md:justify-center"
             >
-                <BuilderScene src={builderScenes.call.src} under={builderScenes.call.under} line={builderScenes.call.line} flip />
+                <BuilderScene src={builderScenes.call.src} under={builderScenes.call.under} line={builderScenes.call.line} flip cta={onContact ? { onClick: onContact, label: { en: "Get in touch now", ar: "تواصل معي الآن" } } : undefined} />
             </motion.div>
 
             {/*
