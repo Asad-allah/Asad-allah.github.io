@@ -1,12 +1,15 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import heroImage from "@/assets/hero_opt.webp";
+import robotImage from "@/assets/hero_robot.webp";
+import LiquidPhoto from "./ui/LiquidPhoto";
 import heroShape from "@/assets/hero_v4.png";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";
 
 const Hero = () => {
     const { t, isAr } = useT("hero");
+    const canHover = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const { scrollY } = useScroll();
     const yText = useTransform(scrollY, [0, 500], [0, 150]); // Text moves slower
     const yImage = useTransform(scrollY, [0, 500], [0, 50]);  // Image stays grounded
@@ -57,6 +60,7 @@ const Hero = () => {
                     transition={{ duration: 1.2, ease: "easeOut" }}
                     className="relative w-[85%] md:w-[min(50vw,670px)] max-w-[600px] md:max-w-[670px] z-20 mt-0 md:-mt-[7.5vw] overflow-visible" // Mobile: Wider image, less negative margin
                 >
+                    {canHover ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} /> : (
                     <img
                         src={heroImage}
                         alt={t("hero.imageAlt")}
@@ -67,6 +71,7 @@ const Hero = () => {
                             WebkitMaskImage: 'radial-gradient(ellipse 100% 100% at 50% 0%, black 80%, transparent 100%)' // Cleaner oval mask
                         }}
                     />
+                    )}
                 </motion.div>
                 <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
                     <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
