@@ -18,6 +18,7 @@ import EndingPortal from "@/components/EndingPortal";
 import Situations from "@/components/home/Situations";
 import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
+import Slide from "@/components/ui/Slide";
 import Contact from "@/components/Contact";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
@@ -87,7 +88,16 @@ function App() {
       if (anchorId === "hero") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
+        const el = document.getElementById(anchorId);
+        const slide = el?.closest("[data-slide]");
+        if (el && slide && slide.parentElement) {
+          let top = slide.parentElement.getBoundingClientRect().top + window.scrollY;
+          for (let s = slide.previousElementSibling; s; s = s.previousElementSibling) top += s.offsetHeight;
+          top += el.getBoundingClientRect().top - slide.getBoundingClientRect().top;
+          window.scrollTo({ top, behavior: "smooth" });
+        } else {
+          el?.scrollIntoView({ behavior: "smooth" });
+        }
       }
     };
     if (view) {
@@ -197,6 +207,8 @@ function App() {
             <AnimatePresence mode="wait">
               {view === null && (
                 <Motion.div key="home" {...viewTransition}>
+                  <div className="relative">
+                  <Slide as="div" id="intro" z={1} first>
                   <Localized section="hero">
                     <Hero />
                   </Localized>
@@ -205,6 +217,7 @@ function App() {
                       <BuilderScene src={builderScenes.problem.src} line={builderScenes.problem.line} />
                     </div>
                   </section>
+                  </Slide>
                   <Localized section="situations">
                     <Situations />
                   </Localized>
@@ -217,6 +230,7 @@ function App() {
                   <Localized section="trust">
                     <Trust />
                   </Localized>
+                  </div>
                   {/* The closing transition: the original site's ending, with the call scene as its fading slide */}
                   <EndingPortal />
                   <Localized section="contact">

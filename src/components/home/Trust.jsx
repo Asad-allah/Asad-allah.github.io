@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { trust } from "@/data/innerContent";
 import MaskTitle from "@/components/ui/MaskTitle";
+import Slide from "@/components/ui/Slide";
 import BuilderScene from "./BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -10,7 +11,7 @@ const Trust = () => {
   const C = trust[lang] || trust.en;
 
   return (
-    <section id="trust" className="px-6 md:px-12 py-16 md:py-28 bg-[#FAFAFA]">
+    <Slide id="trust" z={5} last className="px-6 md:px-12 py-16 md:py-28">
       <div className="max-w-5xl mx-auto">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <MaskTitle className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-10 md:mb-14">{C.title}</MaskTitle>
@@ -33,7 +34,7 @@ const Trust = () => {
           ))}
         </div>
       </div>
-    </section>
+    </Slide>
   );
 };
 

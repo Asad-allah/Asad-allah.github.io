@@ -4,6 +4,7 @@ import { shell, workHome } from "@/data/innerContent";
 import { caseFilesEn } from "@/data/caseFilesEn";
 import { caseFilesAr } from "@/data/caseFilesAr";
 import MaskTitle from "@/components/ui/MaskTitle";
+import Slide from "@/components/ui/Slide";
 import BuilderScene from "./BuilderScene";
 import WorksPinned from "./WorksPinned";
 import { builderScenes } from "@/data/builderScenes";
@@ -21,7 +22,8 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
   const byId = (id) => cases.find((c) => c.id === id);
 
   return (
-    <section id="work" className="py-16 md:py-28 bg-[#FAFAFA]">
+    <>
+    <Slide id="work" z={3} className="py-16 md:py-28">
       <div className="max-w-6xl mx-auto px-6 md:px-12">
         <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">{C.label}</span>
         <MaskTitle className="font-serif italic text-3xl md:text-5xl text-gray-900 mb-4">{C.title}</MaskTitle>
@@ -83,8 +85,13 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
           })}
         </div>
 
+      </div>
+    </Slide>
+
+    <Slide id="clients" z={4} className="py-16 md:py-28">
+      <div className="max-w-6xl mx-auto px-6 md:px-12">
         {/* Client work — typographic rows, no invented imagery */}
-        <h3 className="mt-14 md:mt-20 text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
+        <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-2">{C.clientsTitle}</h3>
         <div className="divide-y divide-gray-200 border-b border-gray-200 mb-10 md:mb-14">
           {CLIENT_IDS.map((id) => {
             const c = byId(id);
@@ -118,7 +125,8 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
           <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">{isAr ? "←" : "→"}</span>
         </button>
       </div>
-    </section>
+    </Slide>
+    </>
   );
 };
 

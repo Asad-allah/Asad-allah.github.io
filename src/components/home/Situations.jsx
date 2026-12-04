@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "@/i18n/LanguageContext";
 import { situations } from "@/data/innerContent";
+import Slide from "@/components/ui/Slide";
 import BuilderScene from "./BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -72,13 +73,68 @@ const StatementReveal = ({ text, highlights, rtl }) => {
   );
 };
 
+
+// Mobile reading effect: the four situations are pinned one card at a time.
+// Each card takes the screen in turn (fade + slight rise), the others are hidden until their turn.
+const ReadingCard = ({ item, i, n, progress }) => {
+  const seg = 1 / n;
+  const a = i * seg;
+  const b = (i + 1) * seg;
+  const first = i === 0;
+  const last = i === n - 1;
+  const opacity = useTransform(
+    progress,
+    [a - 0.05, a + 0.03, b - 0.06, b + 0.01],
+    [first ? 1 : 0, 1, 1, last ? 1 : 0]
+  );
+  const y = useTransform(
+    progress,
+    [a - 0.05, a + 0.03, b - 0.06, b + 0.01],
+    [first ? 0 : 36, 0, 0, last ? 0 : -36]
+  );
+  return (
+    <motion.div
+      style={{ opacity, y }}
+      className="col-start-1 row-start-1 bg-white border border-gray-900 shadow-[6px_6px_0_0_#FDE047] p-6 self-center"
+    >
+      <span className="block font-serif italic text-4xl text-gray-300 mb-5">{String(i + 1).padStart(2, "0")}</span>
+      <p className="font-serif italic text-2xl text-gray-900 leading-snug mb-4">«{item.q}»</p>
+      <p className="text-gray-600 text-[16px] leading-[1.8]">{item.a}</p>
+    </motion.div>
+  );
+};
+
+const ReadingBar = ({ i, n, progress }) => {
+  const seg = 1 / n;
+  const opacity = useTransform(progress, [i * seg - 0.02, i * seg + 0.02, (i + 1) * seg - 0.02, (i + 1) * seg + 0.02], [i === 0 ? 1 : 0.25, 1, 1, i === n - 1 ? 1 : 0.25]);
+  return <motion.span style={{ opacity }} className="h-[3px] w-8 bg-gray-900" />;
+};
+
+const ReadingCards = ({ items }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const n = items.length;
+  return (
+    <div ref={ref} className="md:hidden relative" style={{ height: `calc(100svh * ${(n * 0.8 + 1).toFixed(1)})` }}>
+      <div className="sticky top-0 h-[100svh] flex flex-col justify-center">
+        <div className="flex gap-2 mb-6">
+          {items.map((_, i) => <ReadingBar key={i} i={i} n={n} progress={scrollYProgress} />)}
+        </div>
+        <div className="grid">
+          {items.map((item, i) => <ReadingCard key={i} item={item} i={i} n={n} progress={scrollYProgress} />)}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // The value statement + "how I help, by where you stand". Few words, generous air.
 const Situations = () => {
   const { lang } = useLang();
   const C = situations[lang] || situations.en;
 
   return (
-    <section id="situations" className="px-6 md:px-12 py-16 md:py-32 bg-[#FAFAFA]">
+    <Slide id="situations" z={2} className="px-6 md:px-12 py-16 md:py-32">
       <div className="max-w-5xl mx-auto">
         <motion.span
           initial={{ opacity: 0 }}
@@ -106,7 +162,8 @@ const Situations = () => {
           <BuilderScene src={builderScenes.understand.src} line={builderScenes.understand.line} />
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+        <ReadingCards items={C.items} />
+        <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6">
           {C.items.map((item, i) => (
             <motion.div
               key={i}
@@ -125,7 +182,7 @@ const Situations = () => {
           ))}
         </div>
       </div>
-    </section>
+    </Slide>
   );
 };
 
