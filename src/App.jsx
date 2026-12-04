@@ -27,8 +27,10 @@ import { builderScenes } from "@/data/builderScenes";
 // twilight as the reader scrolls through, handing the exact same color to EndingPortal.
 const CallSceneSection = () => {
   const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const backgroundColor = useTransform(scrollYProgress, [0.2, 0.95], ["#FAFAFA", "#D9D7E0"]);
+  // "end end": the dusk handoff color lands exactly when the section bottom reaches
+  // the viewport bottom — the same moment EndingPortal enters, so no seam.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const backgroundColor = useTransform(scrollYProgress, [0.25, 1], ["#FAFAFA", "#D9D7E0"]);
   return (
     <Motion.section ref={ref} style={{ backgroundColor }} className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24">
       <div className="max-w-5xl mx-auto">
