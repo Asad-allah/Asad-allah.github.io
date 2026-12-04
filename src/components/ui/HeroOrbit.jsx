@@ -55,11 +55,11 @@ const HeroOrbit = () => {
         const rpx = cx + x0 * Math.cos(tilt) - y0 * Math.sin(tilt), rpy = cy + x0 * Math.sin(tilt) + y0 * Math.cos(tilt);
         // flight: ring -> row along the lower viewport (spiral) -> section anchor
         const p = ease(clamp((s - 60 - i * 70) / (vh * 0.7)));
-        const rowX = vw * (0.14 + 0.18 * i), rowY = vh * 0.82;
+        const left = i % 2 === 0, laneX = left ? vw * 0.06 : vw * 0.94, rowX = laneX, rowY = vh * (0.82 - 0.17 * Math.floor(i / 2));
                 const fx = rowX, fy0 = rowY;
         const anchorY = sr ? sr.top + 56 : 1e5;
         const d = ease(clamp((rowY - anchorY) / (vh * 0.3)));
-        const fy = fy0 + (anchorY - fy0) * d, fxx = fx + (vw * 0.06 + 28 - fx) * d;
+        const fy = fy0 + (anchorY - fy0) * d, fxx = fx + ((left ? vw * 0.06 + 28 : vw * 0.94 - 28) - fx) * d;
         const x = rpx + (fxx - rpx) * p, y = rpy + (fy - rpy) * p;
         const dep = p > 0.25 ? 1 : (1 - p * 4) * (Math.sin(a) + 1) / 2 + p * 4;
         const sc0 = p < 0.25 ? (0.5 + dep * 0.8) * (1 - p * 4) + p * 4 : 1;
