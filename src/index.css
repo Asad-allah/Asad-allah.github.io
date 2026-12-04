@@ -96,3 +96,14 @@ html[data-snap] * {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* Mobile product cards: sticky stacking (each card slides over the previous).
+   Positional, not animated; disabled under reduced motion so cards just flow. */
+.stack-item {
+  position: sticky;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-item {
+    position: static;
+  }
+}

@@ -15,6 +15,7 @@ import DraftBadge from "@/components/ui/DraftBadge";
 // Home sections (simplified)
 import Hero from "@/components/Hero";
 import BusinessAnalysis from "@/components/BusinessAnalysis";
+import EndingPortal from "@/components/EndingPortal";
 import Situations from "@/components/home/Situations";
 import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
@@ -210,14 +211,16 @@ function App() {
                   <Localized section="trust">
                     <Trust />
                   </Localized>
+                  <Localized section="blueprint">
+                    <BusinessAnalysis />
+                  </Localized>
                   <section className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24 bg-[#FAFAFA]">
                     <div className="max-w-5xl mx-auto">
                       <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
                     </div>
                   </section>
-                  <Localized section="blueprint">
-                    <BusinessAnalysis />
-                  </Localized>
+                  {/* The closing transition: day drains to night, the void opens, and the page carries the reader into Contact */}
+                  <EndingPortal />
                   <Localized section="contact">
                     <Contact />
                   </Localized>

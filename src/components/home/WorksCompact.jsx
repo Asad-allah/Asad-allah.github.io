@@ -37,30 +37,37 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       <WorksPinned productIds={PRODUCT_IDS} onOpenCase={onOpenCase} />
 
       <div className="max-w-6xl mx-auto px-6 md:px-12">
-        {/* My products — compact grid on phones */}
+        {/* My products — sticky stacking cards on phones: each card slides over the previous as you scroll */}
         <h3 className="md:hidden text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
-        <div className="md:hidden grid sm:grid-cols-2 gap-4 mb-14">
+        <div className="md:hidden mb-14">
           {PRODUCT_IDS.map((id, i) => {
             const c = byId(id);
             if (!c) return null;
             return (
-              <motion.button
+              <div
                 key={id}
+                className="stack-item mb-6"
+                style={{ top: `${78 + i * 12}px`, zIndex: i + 1 }}
+              >
+              <motion.button
                 type="button"
                 onClick={() => onOpenCase(id)}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-                transition={{ duration: 0.55, delay: i * 0.07, ease: "easeOut" }}
-                className="group text-start bg-white border border-gray-200 transition-all duration-300 hover:border-gray-900 hover:shadow-[8px_8px_0_0_#FDE047] hover:-translate-y-1 overflow-hidden"
+                viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative w-full text-start bg-white border border-gray-200 shadow-[0_-6px_20px_rgba(17,24,39,0.07)] transition-all duration-300 hover:border-gray-900 overflow-hidden"
               >
+                <span className="absolute top-3 end-3 z-10 text-[9px] font-mono font-bold tracking-[0.2em] text-gray-400 bg-white/85 backdrop-blur-sm px-2 py-1 border border-gray-100">
+                  {String(i + 1).padStart(2, "0")} / {String(PRODUCT_IDS.length).padStart(2, "0")}
+                </span>
                 {c.image && (
                   <div className="border-b border-gray-200 overflow-hidden">
                     <img
                       src={`${import.meta.env.BASE_URL}${c.image}`}
                       alt={c.title}
                       loading="lazy"
-                      className="w-full h-36 md:h-40 object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                      className={`w-full h-40 object-cover ${id === "sheikh" ? "object-center" : "object-top"} transition-transform duration-500 group-hover:scale-[1.03]`}
                     />
                   </div>
                 )}
@@ -76,6 +83,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
                   </span>
                 </div>
               </motion.button>
+              </div>
             );
           })}
         </div>
