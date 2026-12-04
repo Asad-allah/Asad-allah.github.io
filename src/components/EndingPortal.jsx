@@ -4,8 +4,8 @@ import { useT } from "@/i18n/Localized";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
-// Length of the automatic glide to Contact (the original was 2.5s).
-const CROSS_SECONDS = 5;
+// Length of the automatic glide to Contact (was 5s, original 2.5s; sped up on request).
+const CROSS_SECONDS = 2;
 
 /**
  * The closing transition, copied 1:1 from the original site's ending
