@@ -107,13 +107,61 @@ export const GrowthDiagram = ({ labels }) => (
   </svg>
 );
 
-const Diagram = ({ kind, labels }) => {
-  if (kind === "migration") return <MigrationDiagram labels={labels} />;
-  if (kind === "kiosk") return <KioskDiagram labels={labels} />;
-  if (kind === "sync") return <SyncDiagram labels={labels} />;
-  if (kind === "clicks") return <ClicksDiagram labels={labels} />;
-  if (kind === "growth") return <GrowthDiagram labels={labels} />;
+// Phone layout: real HTML steps with body-size text (the SVGs above are for md+ only).
+// Each step: number + label (+ optional sub line). The last step is the highlighted one.
+const stepsFor = (kind, l) => {
+  if (kind === "migration") return [{ t: l[0], s: l[1] }, { t: `${l[2]} ${l[3]}` }, { t: l[4], s: l[5], hl: true }];
+  if (kind === "kiosk") return [0, 1, 2, 3].map((k) => ({ t: l[k], s: `${k * 3 + 1}-${k * 3 + 3}`, hl: k === 3 }));
+  if (kind === "sync") return [{ t: l[0], s: l[1] }, { t: l[2] }, { t: l[3], s: l[4], hl: true }];
   return null;
+};
+
+const MobileSteps = ({ kind, labels, stair = false, caption }) => {
+  const steps = kind === "growth" ? labels.map((t, i) => ({ t, hl: i === labels.length - 1 })) : stepsFor(kind, labels);
+  const stairing = kind === "growth" || stair;
+  return (
+    <div className="flex flex-col gap-3">
+      {steps.map((st, i) => (
+        <div
+          key={i}
+          style={stairing ? { width: `${58 + (i * 42) / Math.max(1, steps.length - 1)}%` } : undefined}
+          className={`flex items-baseline gap-4 px-4 py-4 border-2 ${st.hl ? "bg-yellow-300 border-gray-900" : "bg-white border-gray-300"}`}
+        >
+          <span className="font-mono text-[13px] font-bold text-gray-500 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+          <span className="min-w-0">
+            <span className={`block text-[18px] leading-snug text-gray-900 ${st.hl ? "font-extrabold" : "font-bold"}`}>{st.t}</span>
+            {st.s && <span className="block text-[15px] leading-snug text-gray-600 mt-1">{st.s}</span>}
+          </span>
+        </div>
+      ))}
+      {caption && <p className="font-mono text-[12px] font-bold uppercase tracking-[0.15em] text-gray-500 mt-1">{caption}</p>}
+    </div>
+  );
+};
+
+const MobileClicks = ({ labels }) => (
+  <div className="flex flex-col gap-3">
+    <div className="w-full px-4 py-4 border-2 border-gray-300 bg-white text-[18px] font-bold text-gray-500">{labels[0]}</div>
+    <div className="w-[54%] px-4 py-4 border-2 border-gray-900 bg-yellow-300 text-[18px] font-extrabold text-gray-900">{labels[1]}</div>
+  </div>
+);
+
+const Diagram = ({ kind, labels }) => {
+  const svg =
+    kind === "migration" ? <MigrationDiagram labels={labels} /> :
+    kind === "kiosk" ? <KioskDiagram labels={labels} /> :
+    kind === "sync" ? <SyncDiagram labels={labels} /> :
+    kind === "clicks" ? <ClicksDiagram labels={labels} /> :
+    kind === "growth" ? <GrowthDiagram labels={labels} /> : null;
+  if (!svg) return null;
+  return (
+    <>
+      <div className="md:hidden">
+        {kind === "clicks" ? <MobileClicks labels={labels} /> : <MobileSteps kind={kind} labels={labels} caption={kind === "kiosk" ? labels[4] : undefined} />}
+      </div>
+      <div className="hidden md:block">{svg}</div>
+    </>
+  );
 };
 
 export default Diagram;
