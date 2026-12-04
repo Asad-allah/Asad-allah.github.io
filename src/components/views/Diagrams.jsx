@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+import { useScroll, useMotionValueEvent } from "framer-motion";
 // Custom vector visuals in the site's editorial style (ink / warm paper / yellow).
 // Every diagram is drawn from the case's real, published content — no generic art.
 
@@ -116,35 +118,57 @@ const stepsFor = (kind, l) => {
   return null;
 };
 
-const MobileSteps = ({ kind, labels, stair = false, caption }) => {
-  const steps = kind === "growth" ? labels.map((t, i) => ({ t, hl: i === labels.length - 1 })) : stepsFor(kind, labels);
-  const stairing = kind === "growth" || stair;
+// Scroll-driven active step: as the diagram scrolls through the screen the highlight
+// moves step by step (done = muted with a check, active = yellow, upcoming = plain).
+const useActiveStep = (n) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.78", "end 0.55"] });
+  const [active, setActive] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setActive(Math.max(0, Math.min(n - 1, Math.floor(v * n))));
+  });
+  return [ref, active];
+};
+
+const MobileSteps = ({ kind, labels, caption }) => {
+  const steps = kind === "growth" ? labels.map((t) => ({ t })) : stepsFor(kind, labels);
+  const [ref, active] = useActiveStep(steps.length);
+  const stairing = kind === "growth";
   return (
-    <div className="flex flex-col gap-3">
-      {steps.map((st, i) => (
-        <div
-          key={i}
-          style={stairing ? { width: `${58 + (i * 42) / Math.max(1, steps.length - 1)}%` } : undefined}
-          className={`flex items-baseline gap-4 px-4 py-4 border-2 ${st.hl ? "bg-yellow-300 border-gray-900" : "bg-white border-gray-300"}`}
-        >
-          <span className="font-mono text-[13px] font-bold text-gray-500 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-          <span className="min-w-0">
-            <span className={`block text-[18px] leading-snug text-gray-900 ${st.hl ? "font-extrabold" : "font-bold"}`}>{st.t}</span>
-            {st.s && <span className="block text-[15px] leading-snug text-gray-600 mt-1">{st.s}</span>}
-          </span>
-        </div>
-      ))}
+    <div ref={ref} className="flex flex-col gap-3">
+      {steps.map((st, i) => {
+        const on = i === active;
+        const done = i < active;
+        return (
+          <div
+            key={i}
+            style={stairing ? { width: `${58 + (i * 42) / Math.max(1, steps.length - 1)}%` } : undefined}
+            className={`flex items-baseline gap-4 px-4 py-4 border-2 transition-all duration-500 ease-out ${
+              on ? "bg-yellow-300 border-gray-900 scale-[1.02] shadow-[4px_4px_0_0_#111827]" : done ? "bg-gray-50 border-gray-200" : "bg-white border-gray-300"
+            }`}
+          >
+            <span className="font-mono text-[13px] font-bold text-gray-500 shrink-0 transition-colors duration-500">{done ? "✓" : String(i + 1).padStart(2, "0")}</span>
+            <span className="min-w-0">
+              <span className={`block text-[18px] leading-snug transition-colors duration-500 ${on ? "font-extrabold text-gray-900" : done ? "font-bold text-gray-400" : "font-bold text-gray-900"}`}>{st.t}</span>
+              {st.s && <span className={`block text-[15px] leading-snug mt-1 transition-colors duration-500 ${on ? "text-gray-800" : "text-gray-500"}`}>{st.s}</span>}
+            </span>
+          </div>
+        );
+      })}
       {caption && <p className="font-mono text-[12px] font-bold uppercase tracking-[0.15em] text-gray-500 mt-1">{caption}</p>}
     </div>
   );
 };
 
-const MobileClicks = ({ labels }) => (
-  <div className="flex flex-col gap-3">
-    <div className="w-full px-4 py-4 border-2 border-gray-300 bg-white text-[18px] font-bold text-gray-500">{labels[0]}</div>
-    <div className="w-[54%] px-4 py-4 border-2 border-gray-900 bg-yellow-300 text-[18px] font-extrabold text-gray-900">{labels[1]}</div>
-  </div>
-);
+const MobileClicks = ({ labels }) => {
+  const [ref, active] = useActiveStep(2);
+  return (
+    <div ref={ref} className="flex flex-col gap-3">
+      <div className={`w-full px-4 py-4 border-2 text-[18px] font-bold transition-all duration-500 ${active === 0 ? "border-gray-900 bg-white text-gray-900" : "border-gray-200 bg-gray-50 text-gray-400"}`}>{labels[0]}</div>
+      <div className={`w-[54%] px-4 py-4 border-2 text-[18px] transition-all duration-500 ${active === 1 ? "border-gray-900 bg-yellow-300 text-gray-900 font-extrabold shadow-[4px_4px_0_0_#111827]" : "border-gray-300 bg-white text-gray-900 font-bold"}`}>{labels[1]}</div>
+    </div>
+  );
+};
 
 const Diagram = ({ kind, labels }) => {
   const svg =
