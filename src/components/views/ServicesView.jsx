@@ -103,13 +103,23 @@ const ServicesView = ({ onClose }) => {
         <motion.section {...fade} className="py-10 md:py-14 border-t border-gray-200">
           <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-gray-400 mb-6">05</span>
           <h3 className="font-serif italic text-2xl md:text-4xl text-gray-900 mb-8">{C.listTitle}</h3>
-          <div className="flex flex-wrap gap-2.5">
-            {C.list.map((x, i) => (
-              <motion.span key={x} initial={{ opacity: 0, scale: 0.85, y: 12 }} whileInView={{ opacity: 1, scale: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -4% 0px" }} transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.05, ease: "easeOut" }} className="text-[12px] md:text-[13px] font-mono px-4 py-2 bg-white border border-gray-200 text-gray-700 hover:border-gray-900 hover:text-gray-900 transition-colors">
-                {x}
-              </motion.span>
+          <ol className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 list-none">
+            {C.outcomes.map((o, i) => (
+              <motion.li
+                key={o.title}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+                transition={{ duration: 0.55, delay: Math.min(i, 3) * 0.08, ease: "easeOut" }}
+                className="group relative flex flex-col gap-3 bg-white border border-gray-200 px-5 md:px-7 py-6 md:py-8 hover:border-gray-900 hover:shadow-[6px_6px_0_0_#FDE047] transition-all duration-300"
+              >
+                <span className="w-10 h-10 flex items-center justify-center bg-yellow-300 text-gray-900 text-[14px] font-mono font-bold">{String(i + 1).padStart(2, "0")}</span>
+                <h4 className="text-[21px] md:text-[24px] leading-snug font-bold text-gray-900">{o.title}</h4>
+                <p className="text-[16px] md:text-[17px] leading-[1.7] text-gray-600">{o.text}</p>
+              </motion.li>
             ))}
-          </div>
+          </ol>
+          <p className="mt-6 text-[15px] md:text-base text-gray-500 border-s-2 border-yellow-300 ps-4">{C.outcomesNote}</p>
         </motion.section>
 
         {/* CTA */}
