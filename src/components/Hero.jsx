@@ -1,5 +1,5 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { useRef, useEffect } from "react";
 import heroImage from "@/assets/hero_opt.webp";
 import heroShape from "@/assets/hero_v4.png";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
@@ -11,6 +11,27 @@ const Hero = () => {
     const yText = useTransform(scrollY, [0, 500], [0, 150]); // Text moves slower
     const yImage = useTransform(scrollY, [0, 500], [0, 50]);  // Image stays grounded
     const opacity = useTransform(scrollY, [0, 300], [1, 0]); // Scroll indicator fade
+
+    // DEMO photo effects (preview only): ?fx=1 cursor depth, ?fx=2 mask reveal + scroll zoom
+    const fx = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("fx") : null;
+    const mx = useMotionValue(0), my = useMotionValue(0);
+    const sx = useSpring(mx, { stiffness: 70, damping: 16 }), sy = useSpring(my, { stiffness: 70, damping: 16 });
+    const rotY = useTransform(sx, [-1, 1], [-9, 9]);
+    const rotX = useTransform(sy, [-1, 1], [6, -6]);
+    const imgX = useTransform(sx, [-1, 1], [-14, 14]);
+    const nameX = useTransform(sx, [-1, 1], [26, -26]);
+    const nameY = useTransform(sy, [-1, 1], [10, -10]);
+    useEffect(() => {
+        if (fx !== "1") return;
+        const m = (e) => { mx.set((e.clientX / window.innerWidth) * 2 - 1); my.set((e.clientY / window.innerHeight) * 2 - 1); };
+        window.addEventListener("mousemove", m);
+        return () => window.removeEventListener("mousemove", m);
+    }, [fx]);
+    const zoom = useTransform(scrollY, [0, 600], [1, 1.16]);
+    const nameScale = useTransform(scrollY, [0, 600], [1, 0.9]);
+    const photoStyle = fx === "1" ? { y: yImage, x: imgX, rotateX: rotX, rotateY: rotY, transformPerspective: 1100 }
+        : fx === "2" ? { y: yImage, scale: zoom, transformOrigin: "50% 12%" } : { y: yImage };
+    const nameStyle = fx === "1" ? { y: yText, x: nameX } : fx === "2" ? { y: yText, scale: nameScale } : { y: yText };
 
     return (
         <section className="hero-sec relative min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
@@ -24,7 +45,7 @@ const Hero = () => {
                 {/* TEXT GROUP (Background Layer) */}
                 <div className="flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
                     <motion.h1
-                        style={{ y: yText }}
+                        style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, ease: "easeOut" }}
@@ -33,7 +54,7 @@ const Hero = () => {
                         {t("hero.firstName")}
                     </motion.h1>
                     <motion.h1
-                        style={{ y: yText }}
+                        style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
@@ -51,10 +72,10 @@ const Hero = () => {
                     </p>
                 </div>
                 <motion.div
-                    style={{ y: yImage }}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1.2, ease: "easeOut" }}
+                    style={photoStyle}
+                    initial={fx === "2" ? { opacity: 1, clipPath: "inset(100% 0 0 0)" } : { opacity: 0, scale: 0.9 }}
+                    animate={fx === "2" ? { opacity: 1, clipPath: "inset(0% 0 0 0)" } : { opacity: 1, scale: 1 }}
+                    transition={{ duration: fx === "2" ? 1.6 : 1.2, ease: fx === "2" ? [0.22, 1, 0.36, 1] : "easeOut" }}
                     className="relative w-[85%] md:w-[min(50vw,670px)] max-w-[600px] md:max-w-[670px] z-20 mt-0 md:-mt-[7.5vw] overflow-visible" // Mobile: Wider image, less negative margin
                 >
                     <img
