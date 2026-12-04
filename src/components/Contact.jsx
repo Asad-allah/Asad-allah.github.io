@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, Mail, Phone, Facebook, Linkedin, Twitter } from "lucide-react";
+import { ArrowUpRight, Mail, Phone, Facebook } from "lucide-react";
 import { useT } from "@/i18n/Localized";
 
 const socialLinks = [
@@ -22,10 +22,10 @@ const socialLinks = [
         icon: <Facebook className="w-6 h-6" />
     },
     {
-        name: "LinkedIn",
-        value: "Connect with me",
-        href: "https://linkedin.com/in/assad-allah-alebrahim",
-        icon: <Linkedin className="w-6 h-6" />
+        name: "X",
+        value: "Follow on X",
+        href: "https://x.com/",
+        icon: <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
     }
 ];
 
@@ -47,36 +47,59 @@ const Contact = () => {
                     </div>
                 </div>
 
-                {/* LINKS LIST (Architectural Table) */}
-                <div className="flex flex-col">
-                    {socialLinks.map((link, index) => (
-                        <motion.a
-                            key={link.name}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="group relative flex items-center justify-between py-6 md:py-12 border-b border-white/20 hover:bg-white transition-colors duration-500 px-4 -mx-4 cursor-pointer"
-                        >
-                            {/* TEXT CONTENT */}
-                            <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-12 relative z-10">
-                                <span className="text-xs font-mono text-gray-500 uppercase tracking-widest min-w-[100px] group-hover:text-black transition-colors delay-75">
-                                    {link.name}
-                                </span>
-                                <span dir="auto" className="text-sm md:text-5xl font-bold text-gray-300 group-hover:text-black transition-colors duration-300 break-all text-right">
-                                    {isAr && link.name === "LinkedIn" ? t("contact.linkedinValue") : link.value}
-                                </span>
-                            </div>
+                {/* PRIMARY: WhatsApp, then Email, then the rest smaller */}
+                <div className="flex flex-col gap-4 md:gap-6">
+                    <motion.a
+                        href={socialLinks[0].href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="group flex items-center justify-between gap-4 bg-yellow-300 text-gray-900 px-5 py-7 md:px-10 md:py-14 hover:bg-white transition-colors duration-300"
+                    >
+                        <div className="min-w-0">
+                            <span className="block text-[13px] md:text-sm font-mono font-bold uppercase tracking-[0.2em] mb-2">
+                                WhatsApp {isAr ? "· الأسرع" : "· fastest reply"}
+                            </span>
+                            <span dir="ltr" className="block text-[28px] md:text-7xl font-black leading-none tracking-tight">{socialLinks[0].value}</span>
+                        </div>
+                        <ArrowUpRight className="shrink-0 w-9 h-9 md:w-14 md:h-14 rtl:-scale-x-100 group-hover:rotate-45 transition-transform duration-500" />
+                    </motion.a>
 
-                            {/* ARROW ICON */}
-                            <div className="relative z-10 p-3 md:p-4 shrink-0 ml-3 border rounded-none md:rounded-full border-white/20 text-white group-hover:border-black group-hover:text-black group-hover:rotate-45 transition-all duration-500">
-                                <ArrowUpRight size={24} />
-                            </div>
-                        </motion.a>
-                    ))}
+                    <motion.a
+                        href={socialLinks[1].href}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.1 }}
+                        className="group flex items-center justify-between gap-4 border-2 border-white/40 px-5 py-5 md:px-10 md:py-9 hover:bg-white hover:text-black transition-colors duration-300"
+                    >
+                        <div className="min-w-0">
+                            <span className="block text-[12px] md:text-xs font-mono font-bold uppercase tracking-[0.2em] text-gray-400 group-hover:text-black mb-1">Email</span>
+                            <span dir="ltr" className="block text-[18px] md:text-4xl font-bold break-all">{socialLinks[1].value}</span>
+                        </div>
+                        <ArrowUpRight className="shrink-0 w-6 h-6 md:w-9 md:h-9 rtl:-scale-x-100" />
+                    </motion.a>
+
+                    <div className="grid grid-cols-2 gap-4 md:gap-6">
+                        {socialLinks.slice(2).map((link, index) => (
+                            <motion.a
+                                key={link.name}
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: 0.2 + index * 0.1 }}
+                                className="group flex items-center gap-3 border border-white/20 px-4 py-4 md:px-8 md:py-6 hover:bg-white hover:text-black transition-colors duration-300"
+                            >
+                                <span className="shrink-0">{link.icon}</span>
+                                <span className="min-w-0 text-[14px] md:text-lg font-bold text-gray-300 group-hover:text-black truncate">{link.name}</span>
+                            </motion.a>
+                        ))}
+                    </div>
                 </div>
 
                 {/* FOOTER */}
