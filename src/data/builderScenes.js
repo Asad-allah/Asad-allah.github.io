@@ -1,11 +1,11 @@
 // The Builder: ink-line character scenes generated from the site's own hero photo
 // (Gemini, approved account). One story across the scroll:
 // problem -> understanding -> building -> trust -> call.
-import scene1 from "@/assets/builder/scene1-problem.webp";
-import scene2 from "@/assets/builder/scene2-understand.webp";
-import scene3 from "@/assets/builder/scene3-build.webp";
-import scene4 from "@/assets/builder/scene4-trust.webp";
-import scene5 from "@/assets/builder/scene5-call.webp";
+import scene1 from "@/assets/builder/scene1-problem.png";
+import scene2 from "@/assets/builder/scene2-understand.png";
+import scene3 from "@/assets/builder/scene3-build.png";
+import scene4 from "@/assets/builder/scene4-trust.png";
+import scene5 from "@/assets/builder/scene5-call.png";
 
 export const builderScenes = {
   problem: {

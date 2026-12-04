@@ -35,9 +35,9 @@ const viewTransition = {
 };
 
 function App() {
-  // ?snap skips the intro loader (used for visual verification screenshots)
+  // ?snap skips the intro loader (used for visual verification screenshots); ?intro=0 skips only the loader without the snap CSS overrides
   const [isLoading, setIsLoading] = useState(
-    () => !(typeof window !== "undefined" && new URLSearchParams(window.location.search).has("snap"))
+    () => !(typeof window !== "undefined" && (new URLSearchParams(window.location.search).has("snap") || new URLSearchParams(window.location.search).get("intro") === "0"))
   );
   // null = home. Otherwise { name: "cases" | "services" | "about", caseId? }
   // ?view=cases|services|about (&case=<id>) opens an inner view directly (deep links + verification screenshots)
