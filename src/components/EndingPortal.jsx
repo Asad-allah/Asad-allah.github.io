@@ -102,14 +102,8 @@ const EndingPortal = () => {
     const opacity = useTransform(scrollYProgress, R([0.85, 0.90]), [0, 1]);
     const labelOpacity = useTransform(scrollYProgress, R([0.85, 0.88]), [1, 0]);
 
-    // "DAY TO NIGHT" TWILIGHT GRADIENT (Organic & Bidirectional)
-    // Starts at the exact twilight the call scene ends on, then drains through dusk
-    // tones into total black — no hard edge, no grey band.
-    const backgroundColor = useTransform(
-        scrollYProgress,
-        R([0.0, 0.22, 0.42, 0.60, 0.76, 0.90]),
-        ["#D9D7E0", "#C3C1D6", "#8E8AC0", "#413C86", "#14123A", "#050505"]
-    );
+    // The day-to-night gradient lives on the shared wrapper (ClosingRun in App.jsx),
+    // so this section stays transparent and the boundary can never seam.
 
     // The label follows the sky: dark ink on dusk, light on night.
     const labelColor = useTransform(scrollYProgress, R([0.30, 0.62]), ["#111827", "#F5F5F5"]);
@@ -119,7 +113,6 @@ const EndingPortal = () => {
         <motion.section
             id="ending"
             ref={containerRef}
-            style={{ backgroundColor }}
             className="relative w-full h-[160vh] md:h-[220vh]"
             aria-hidden="true"
         >

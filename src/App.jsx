@@ -23,20 +23,26 @@ import Contact from "@/components/Contact";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
-// The final call scene: dusk begins here, so the background drains from paper to
-// twilight as the reader scrolls through, handing the exact same color to EndingPortal.
-const CallSceneSection = () => {
+// The closing run: call scene + night transition share ONE scroll-linked background,
+// so the boundary between them can never show a seam — dusk begins inside the call
+// scene and drains continuously into the night of EndingPortal.
+const ClosingRun = () => {
   const ref = useRef(null);
-  // "end end": the dusk handoff color lands exactly when the section bottom reaches
-  // the viewport bottom — the same moment EndingPortal enters, so no seam.
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const backgroundColor = useTransform(scrollYProgress, [0.25, 1], ["#FAFAFA", "#D9D7E0"]);
+  const backgroundColor = useTransform(
+    scrollYProgress,
+    [0, 0.28, 0.42, 0.58, 0.72, 0.85, 0.95],
+    ["#FAFAFA", "#E9E8EC", "#CBC9DC", "#8E8AC0", "#413C86", "#14123A", "#050505"]
+  );
   return (
-    <Motion.section ref={ref} style={{ backgroundColor }} className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24">
-      <div className="max-w-5xl mx-auto">
-        <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
-      </div>
-    </Motion.section>
+    <Motion.div ref={ref} style={{ backgroundColor }}>
+      <section className="px-6 md:px-12 pt-8 md:pt-16 pb-14 md:pb-24">
+        <div className="max-w-5xl mx-auto">
+          <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
+        </div>
+      </section>
+      <EndingPortal />
+    </Motion.div>
   );
 };
 
@@ -231,10 +237,7 @@ function App() {
                   <Localized section="blueprint">
                     <BusinessAnalysis />
                   </Localized>
-                  <CallSceneSection />
-
-                  {/* The closing transition: day drains to night, the void opens, and the page carries the reader into Contact */}
-                  <EndingPortal />
+                  <ClosingRun />
                   <Localized section="contact">
                     <Contact />
                   </Localized>
