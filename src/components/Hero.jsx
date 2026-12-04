@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { useRef, useEffect } from "react";
+import HeroSystem from "./ui/HeroSystem";
 import heroImage from "@/assets/hero_opt.webp";
 import robotImage from "@/assets/hero_robot.webp";
 import heroShape from "@/assets/hero_v4.webp";
@@ -10,8 +11,8 @@ import { useT } from "@/i18n/Localized";
 const Hero = () => {
     const { t, isAr } = useT("hero");
     const { scrollY } = useScroll();
-    const yText = useTransform(scrollY, [0, 500], [0, 150]); // Text moves slower
-    const yImage = useTransform(scrollY, [0, 500], [0, 50]);  // Image stays grounded
+    const yText = useTransform(scrollY, [0, 500], [0, 0]); // Text moves slower
+    const yImage = useTransform(scrollY, [0, 500], [0, 0]);  // Image stays grounded
     const opacity = useTransform(scrollY, [0, 300], [1, 0]); // Scroll indicator fade
 
     // DEMO photo effects (preview only): ?fx=1 cursor depth, ?fx=2 mask reveal + scroll zoom
@@ -37,9 +38,13 @@ const Hero = () => {
         : fx === "2" ? { y: yImage, transformOrigin: "50% 12%" } : { y: yImage };
     const nameStyle = fx === "1" ? { y: yText, x: nameX } : fx === "2" ? { y: yText, scale: nameScale } : { y: yText };
 
+    const pinRef = useRef(null);
     return (
+        <div ref={pinRef}>
+        <div className="md:sticky md:top-14">
         <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
+            <HeroSystem wrapRef={pinRef} />
             {/* MAGNETIC DOTS BACKGROUND */}
             <MagneticDotBackground />
 
@@ -47,7 +52,7 @@ const Hero = () => {
             <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-0">
 
                 {/* TEXT GROUP (Background Layer) */}
-                <div className="flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
+                <div className="hero-names flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
                     <motion.h1
                         style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
@@ -70,7 +75,7 @@ const Hero = () => {
 
                 {/* PHOTO ROW: title left, photo centered, buttons right (desktop) */}
                 <div className="w-full flex flex-col items-center md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-start md:gap-6 lg:gap-10">
-                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
+                <div className="hero-role hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
                     <p className="text-xl lg:text-2xl font-bold tracking-tight text-gray-900 leading-[1.2]">
                         {t("hero.roleOwner")}<br /><span className="text-gray-400 font-light">&amp;</span><br />{t("hero.roleAnalyst")}
                     </p>
@@ -88,7 +93,7 @@ const Hero = () => {
                             initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
                     )}
-                    <motion.div style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
+                    <motion.div className="hero-photo-inner" style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
                     {fx === "3" ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" /> : (
                     <img
                         src={heroImage}
@@ -180,6 +185,9 @@ const Hero = () => {
             </motion.div>
 
         </section >
+        </div>
+        <div aria-hidden="true" className="hidden md:block h-[300vh]" />
+        </div>
     );
 };
 
