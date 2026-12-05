@@ -16,7 +16,7 @@ const works = [
     desc: "AI language-learning platform with spaced repetition and live video classrooms. Scoped and built end to end with Django, React, Flutter, and LangGraph.",
     link: "https://github.com/Asad-allah/vocab-web",
     color: "#FDE047", 
-    image: `${import.meta.env.BASE_URL}images/vocab_showcase.png`,
+    image: `${import.meta.env.BASE_URL}images/vocab_showcase.webp`,
     year: "2024",
     tags: ["Python", "LangChain", "RAG", "React"],
     shapes: ["torus-knot", "sphere-grid", "helix"]

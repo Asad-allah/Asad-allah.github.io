@@ -82,7 +82,8 @@
 }
 .ar-scope h1,
 .ar-scope h2,
-.ar-scope h3 {
+.ar-scope h3,
+.ar-scope h1 > span {
   line-height: 1.35;
 }
 .ar-scope .keep-latin {

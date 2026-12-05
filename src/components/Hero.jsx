@@ -55,24 +55,26 @@ const Hero = () => {
 
                 {/* TEXT GROUP (Background Layer) */}
                 <div className="hero-names flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
-                    <motion.h1
+                    <h1 className="contents">
+                    <motion.span
                         style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, ease: "easeOut" }}
-                        className="text-[10vw] md:text-[6vw] rtl:text-[11.75vw] rtl:md:text-[7vw] rtl:leading-[0.75] font-[800] tracking-[-0.04em] leading-[0.9] text-center rtl:text-right text-gray-900 select-none whitespace-nowrap"
+                        className="block text-[10vw] md:text-[6vw] rtl:text-[11.75vw] rtl:md:text-[7vw] rtl:leading-[0.75] font-[800] tracking-[-0.04em] leading-[0.9] text-center rtl:text-right text-gray-900 select-none whitespace-nowrap"
                     >
                         {t("hero.firstName")}
-                    </motion.h1>
-                    <motion.h1
+                    </motion.span>{" "}
+                    <motion.span
                         style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
-                        className="text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] rtl:-mt-2 rtl:md:-mt-[2.4vw] text-center rtl:text-right uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-600 to-gray-300"
+                        className="block text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] rtl:-mt-2 rtl:md:-mt-[2.4vw] text-center rtl:text-right uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-600 to-gray-300"
                     >
                         {t("hero.lastName")}
-                    </motion.h1>
+                    </motion.span>
+                    </h1>
                 </div>
 
                 {/* PHOTO ROW: title left, photo centered, buttons right (desktop) */}
@@ -96,9 +98,10 @@ const Hero = () => {
                             className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
                     )}
                     <motion.div className="hero-photo-inner" style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
-                    {fx === "3" && canHover ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" /> : (
+                    {fx === "3" && canHover ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" priority /> : (
                     <img
                         src={heroImage}
+                        fetchPriority="high"
                         alt={t("hero.imageAlt")}
                         className="w-full h-auto md:w-full drop-shadow-2xl grayscale-[5%] contrast-110"
                         style={{
