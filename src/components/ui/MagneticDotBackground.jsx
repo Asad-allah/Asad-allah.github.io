@@ -16,6 +16,7 @@ const MagneticDotBackground = () => {
         const DAMPING = 0.85; // Bounciness
 
         const resize = () => {
+            if (typeof wake === 'function') wake();
             const parent = canvas.parentElement;
             if (parent) {
                 canvas.width = parent.clientWidth;
@@ -40,10 +41,12 @@ const MagneticDotBackground = () => {
             }
         };
 
+        let lastMove = 0, running = false;
         const draw = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#111827'; // Gray-900 color
 
+            let energy = 0;
             dots.forEach(dot => {
                 // Distance from mouse
                 const dx = mouse.x - dot.x;
@@ -76,6 +79,7 @@ const MagneticDotBackground = () => {
 
                 dot.x += dot.vx;
                 dot.y += dot.vy;
+                energy += Math.abs(dot.vx) + Math.abs(dot.vy) + Math.abs(dot.originX - dot.x) + Math.abs(dot.originY - dot.y);
 
                 // Draw Dot
                 ctx.beginPath();
@@ -83,13 +87,17 @@ const MagneticDotBackground = () => {
                 ctx.fill();
             });
 
+            // stop drawing once the dots have settled and the pointer is still
+            if (energy < 0.5 && performance.now() - lastMove > 600) { running = false; return; }
             animationFrameId = requestAnimationFrame(draw);
         };
+        const wake = () => { lastMove = performance.now(); if (!running) { running = true; animationFrameId = requestAnimationFrame(draw); } };
 
         const handleMouseMove = (e) => {
             const rect = canvas.getBoundingClientRect();
             mouse.x = e.clientX - rect.left;
             mouse.y = e.clientY - rect.top;
+            wake();
         };
 
         const handleTouchMove = (e) => {
@@ -97,6 +105,7 @@ const MagneticDotBackground = () => {
                 const rect = canvas.getBoundingClientRect();
                 mouse.x = e.touches[0].clientX - rect.left;
                 mouse.y = e.touches[0].clientY - rect.top;
+                wake();
             }
         };
 
@@ -106,7 +115,7 @@ const MagneticDotBackground = () => {
         window.addEventListener('touchstart', handleTouchMove); // React immediately on touch
 
         resize();
-        draw();
+        wake();
 
         return () => {
             window.removeEventListener('resize', resize);

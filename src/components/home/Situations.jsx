@@ -161,7 +161,7 @@ const Situations = () => {
         </motion.h3>
 
         <div className="mb-14 md:mb-24">
-          <BuilderScene src={builderScenes.understand.src} line={builderScenes.understand.line} />
+          <BuilderScene src={builderScenes.understand.src} under={builderScenes.understand.under} line={builderScenes.understand.line} />
         </div>
 
         <ReadingCards items={C.items} />

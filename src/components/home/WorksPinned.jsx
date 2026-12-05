@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { motion as Motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import DeviceStage, { hasStage } from "./DeviceStage";
 import { useLang } from "@/i18n/LanguageContext";
 import { shell, workHome } from "@/data/innerContent";
 import { caseFilesEn } from "@/data/caseFilesEn";
@@ -39,7 +40,7 @@ const ScrollRevealText = ({ text, progress, range = [0, 1] }) => {
   const words = text.split(" ");
   const step = (range[1] - range[0]) / words.length;
   return (
-    <p className="text-gray-900 leading-[1.4] md:leading-[1.6] mb-4 md:mb-8 text-sm md:text-2xl flex flex-wrap gap-x-1.5 md:gap-x-2 font-medium">
+    <p className="text-gray-900 leading-[1.4] md:leading-[1.6] mb-4 md:mb-0 text-sm md:text-lg flex flex-wrap gap-x-1.5 md:gap-x-1.5 font-medium">
       {words.map((word, i) => (
         <RevealWord key={i} word={word} i={i} step={step} range={range} progress={progress} />
       ))}
@@ -104,7 +105,7 @@ const ProjectBackgroundSet = ({ work, index, totalProgress }) => {
 };
 
 const FloatingScene = ({ works, totalProgress }) => (
-  <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#FAFAFA]">
+  <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
     {works.map((work, i) => (
       <ProjectBackgroundSet key={work.id} work={work} index={i} totalProgress={totalProgress} />
     ))}
@@ -126,35 +127,39 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
       style={{ opacity, scale, y, display, zIndex: 10 }}
       className="absolute inset-0 flex items-center justify-center pointer-events-none will-change-transform"
     >
-      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[72rem] lg:max-w-[84rem] 2xl:max-w-[96rem] md:h-[78vh] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
-        <div className="w-full md:w-[48%] h-[38%] md:h-full relative overflow-hidden bg-gray-50 p-2 md:p-3">
-          <div className="w-full h-full overflow-hidden relative shadow-sm">
-            <img
-              src={work.image}
-              alt={work.name}
-              className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700 ease-out will-change-transform"
-            />
+      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[52rem] lg:max-w-[58rem] 2xl:max-w-[70rem] md:h-[calc(100svh-150px)] md:max-h-[540px] md:min-h-[400px] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
+        <div className="w-full md:w-auto md:aspect-square shrink-0 h-[38%] md:h-full relative overflow-hidden bg-gray-900 p-0">
+          <div className="w-full h-full overflow-hidden relative">
+            {hasStage(work.id) ? (
+              <DeviceStage id={work.id} name={work.name} />
+            ) : (
+              <img
+                src={work.image}
+                alt={work.name}
+                className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700 ease-out will-change-transform"
+              />
+            )}
             <div className="absolute inset-0 border border-black/5 pointer-events-none" />
           </div>
         </div>
-        <div className="w-full md:w-[52%] h-[62%] md:h-full p-6 md:p-14 flex flex-col justify-center relative text-left rtl:text-right">
-          <div className="absolute top-4 right-6 text-[6rem] md:text-[10rem] font-bold text-gray-100/50 -z-10 select-none leading-none">
+        <div className="w-full md:w-auto md:min-w-0 md:flex-1 h-[62%] md:h-full p-6 md:p-8 lg:p-10 flex flex-col justify-center relative text-left rtl:text-right">
+          <div className="absolute top-4 right-6 text-[6rem] md:text-[7rem] font-bold text-gray-100/50 -z-10 select-none leading-none">
             {work.no}
           </div>
           <Motion.div style={{ y: contentY, opacity: contentOpacity }}>
-            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-3">
               <span className="w-1.5 h-1.5 md:w-2 md:h-2 bg-yellow-300" />
-              <span className="font-mono text-[10px] md:text-base font-bold uppercase tracking-wider text-gray-600">
+              <span className="font-mono text-[10px] md:text-sm font-bold uppercase tracking-wider text-gray-600">
                 {work.cat}
               </span>
             </div>
-            <h3 className="text-3xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-3 md:mb-6 tracking-tight leading-[1.05]">
+            <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-4 tracking-tight leading-[1.05]">
               <span className="block">{work.name}</span>
             </h3>
-            <div className="mb-6 md:mb-10 max-w-lg lg:max-w-2xl">
+            <div className="mb-6 md:mb-5 max-w-lg lg:max-w-2xl">
               <ScrollRevealText text={work.desc} progress={layerProgress} range={[-0.1, 0.3]} />
             </div>
-            <div className="flex flex-wrap gap-2 mb-6 md:mb-12">
+            <div className="flex flex-wrap gap-2 mb-6 md:mb-5">
               {work.tags.slice(0, 4).map((tag) => (
                 <span key={tag} className="px-2 py-1 md:px-3 md:py-1 bg-gray-100 text-gray-600 text-[10px] md:text-sm font-semibold uppercase tracking-wide">
                   {tag}
@@ -166,7 +171,7 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
               onClick={() => onOpenCase(work.id)}
               className="inline-flex items-center gap-3 md:gap-4 group cursor-pointer"
             >
-              <div className="w-10 h-10 md:w-14 md:h-14 bg-gray-900 text-white flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FBBF24] group-hover:text-black shadow-xl">
+              <div className="w-10 h-10 md:w-11 md:h-11 bg-gray-900 text-white flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FBBF24] group-hover:text-black shadow-xl">
                 <ArrowUpRight className="w-4 h-4 md:w-6 md:h-6 rtl:-scale-x-100" />
               </div>
               <span className="font-bold text-xs md:text-base uppercase tracking-widest text-gray-900 border-b border-transparent group-hover:border-black transition-colors">
@@ -198,7 +203,7 @@ const WorksPinned = ({ productIds, onOpenCase }) => {
     return {
       id: c.id,
       no: c.no,
-      name: c.title.split("—")[0].trim(),
+      name: ({ clinics: "Clinic management SaaS" }[c.id]) || c.title.split("—")[0].trim(),
       cat: `${S.caseFile} ${c.no} · ${c.status}`,
       desc: c.summary,
       tags: c.tags || [],
@@ -216,7 +221,7 @@ const WorksPinned = ({ productIds, onOpenCase }) => {
   return (
     <section
       ref={containerRef}
-      className="relative bg-[#FAFAFA] hidden md:block"
+      className="relative hidden md:block"
       style={{ height: `${works.length * SCROLL_PER_PROJECT * 100}vh` }}
       aria-label={C.productsTitle}
     >

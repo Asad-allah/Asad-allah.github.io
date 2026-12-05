@@ -79,7 +79,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 className="top-nav hidden md:flex fixed top-0 inset-x-0 z-50 items-center gap-8 ps-12 pe-28 h-14 bg-[#FAFAFA]/90 backdrop-blur border-b border-gray-200 text-[13px] rtl:text-[16px] font-mono font-extrabold rtl:font-black uppercase tracking-[0.25em] rtl:tracking-normal text-gray-800"
             >
                 <button type="button" onClick={() => onGoHome?.("hero")} className="text-gray-900 hover:text-yellow-600 transition-colors">
-                    AA
+                    <img src={`${import.meta.env.BASE_URL}images/brand/mark-light.svg`} alt="Asadallah" className="h-10 w-auto block" draggable="false" />
                 </button>
                 <span className="h-4 w-px bg-gray-300" />
                 {anchorItems.map((i) => (

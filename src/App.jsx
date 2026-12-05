@@ -20,6 +20,7 @@ import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
 import Slide from "@/components/ui/Slide";
 import Contact from "@/components/Contact";
+import useSmoothScroll from "@/useSmoothScroll";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -36,6 +37,7 @@ const viewTransition = {
 };
 
 function App() {
+  useSmoothScroll();
   // ?snap skips the intro loader (used for visual verification screenshots); ?intro=0 skips only the loader without the snap CSS overrides
   const [isLoading, setIsLoading] = useState(
     () => !(typeof window !== "undefined" && (new URLSearchParams(window.location.search).has("snap") || new URLSearchParams(window.location.search).get("intro") === "0"))
@@ -142,6 +144,14 @@ function App() {
             }}
           >
             <div className="text-center">
+              <Motion.img
+                src={`${import.meta.env.BASE_URL}images/brand/mark-dark.svg`}
+                alt="Asadallah"
+                className="h-28 md:h-36 w-auto mx-auto mb-8"
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6 }}
+              />
               <Motion.div
                 className="text-4xl md:text-6xl font-black text-white font-mono tracking-tighter mb-8"
                 initial={{ opacity: 0, filter: "blur(10px)" }}
@@ -212,9 +222,9 @@ function App() {
                   <Localized section="hero">
                     <Hero />
                   </Localized>
-                  <section className="px-6 md:px-12 pt-14 md:pt-24 pb-4 md:pb-8 bg-[#FAFAFA]">
+                  <section className="px-6 md:px-12 pt-14 md:pt-12 pb-4 md:pb-8 bg-[#FAFAFA]">
                     <div className="max-w-5xl md:max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto">
-                      <BuilderScene src={builderScenes.problem.src} line={builderScenes.problem.line} />
+                      <BuilderScene src={builderScenes.problem.src} under={builderScenes.problem.under} line={builderScenes.problem.line} />
                     </div>
                   </section>
                   </Slide>
@@ -232,7 +242,7 @@ function App() {
                   </Localized>
                   </div>
                   {/* The closing transition: the original site's ending, with the call scene as its fading slide */}
-                  <EndingPortal />
+                  <EndingPortal onContact={() => goHomeTo("contact")} />
                   <Localized section="contact">
                     <Contact />
                   </Localized>
