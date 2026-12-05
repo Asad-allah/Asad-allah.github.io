@@ -144,6 +144,14 @@ function App() {
             }}
           >
             <div className="text-center">
+              <Motion.img
+                src={`${import.meta.env.BASE_URL}images/brand/mark-dark.svg`}
+                alt="Asadallah"
+                className="h-28 md:h-36 w-auto mx-auto mb-8"
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6 }}
+              />
               <Motion.div
                 className="text-4xl md:text-6xl font-black text-white font-mono tracking-tighter mb-8"
                 initial={{ opacity: 0, filter: "blur(10px)" }}
