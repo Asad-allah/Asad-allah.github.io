@@ -1,9 +1,10 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { useRef, useEffect } from "react";
+import HeroSystem from "./ui/HeroSystem";
 import heroImage from "@/assets/hero_opt.webp";
 import robotImage from "@/assets/hero_robot.webp";
+import heroShape from "@/assets/hero_v4.webp";
 import LiquidPhoto from "./ui/LiquidPhoto";
-import heroShape from "@/assets/hero_v4.png";
 import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";
 
@@ -11,23 +12,51 @@ const Hero = () => {
     const { t, isAr } = useT("hero");
     const canHover = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const { scrollY } = useScroll();
-    const yText = useTransform(scrollY, [0, 500], [0, 150]); // Text moves slower
-    const yImage = useTransform(scrollY, [0, 500], [0, 50]);  // Image stays grounded
+    const yText = useTransform(scrollY, [0, 500], [0, 0]); // Text moves slower
+    const yImage = useTransform(scrollY, [0, 500], [0, 0]);  // Image stays grounded
     const opacity = useTransform(scrollY, [0, 300], [1, 0]); // Scroll indicator fade
 
-    return (
-        <section className="hero-sec relative min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
+    // DEMO photo effects (preview only): ?fx=1 cursor depth, ?fx=2 mask reveal + scroll zoom
+    const fx = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("fx") ?? "3") : null;
+    const mx = useMotionValue(0), my = useMotionValue(0);
+    const sx = useSpring(mx, { stiffness: 70, damping: 16 }), sy = useSpring(my, { stiffness: 70, damping: 16 });
+    const rotY = useTransform(sx, [-1, 1], [-20, 20]);
+    const rotX = useTransform(sy, [-1, 1], [14, -14]);
+    const imgX = useTransform(sx, [-1, 1], [-45, 45]);
+    const nameX = useTransform(sx, [-1, 1], [90, -90]);
+    const nameY = useTransform(sy, [-1, 1], [24, -24]);
+    useEffect(() => {
+        if (fx !== "1") return;
+        const m = (e) => { mx.set((e.clientX / window.innerWidth) * 2 - 1); my.set((e.clientY / window.innerHeight) * 2 - 1); };
+        window.addEventListener("mousemove", m);
+        return () => window.removeEventListener("mousemove", m);
+    }, [fx]);
+    const zoom = useTransform(scrollY, [0, 600], [1, 1.4]);
+    const nameScale = useTransform(scrollY, [0, 600], [1, 0.78]);
+    const blockX = useTransform(sx, [-1, 1], [60, -60]);
+    const blockScale = useTransform(scrollY, [0, 500], [1, 1.25]);
+    const photoStyle = fx === "1" ? { y: yImage, x: imgX, rotateX: rotX, rotateY: rotY, transformPerspective: 900 }
+        : fx === "2" ? { y: yImage, transformOrigin: "50% 12%" } : { y: yImage };
+    const nameStyle = fx === "1" ? { y: yText, x: nameX } : fx === "2" ? { y: yText, scale: nameScale } : { y: yText };
 
-            {/* MAGNETIC DOTS BACKGROUND */}
-            <MagneticDotBackground />
+    const pinRef = useRef(null);
+    return (
+        <div ref={pinRef}>
+        <div className="hero-stage md:sticky md:top-14 md:h-[calc(100vh-56px)] md:overflow-hidden md:bg-[#FAFAFA]">
+        <div className="hidden md:block absolute inset-0"><MagneticDotBackground /></div>
+        <div className="hero-slide relative md:will-change-transform">
+        <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] md:bg-transparent text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
+
+            {/* MAGNETIC DOTS BACKGROUND (mobile; desktop has it on the stage) */}
+            <div className="md:hidden absolute inset-0"><MagneticDotBackground /></div>
 
             {/* Massive Typography & IMAGE - CENTERED STACK w/ OVERLAP */}
             <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-0">
 
                 {/* TEXT GROUP (Background Layer) */}
-                <div className="flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
+                <div className="hero-names flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
                     <motion.h1
-                        style={{ y: yText }}
+                        style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, ease: "easeOut" }}
@@ -36,7 +65,7 @@ const Hero = () => {
                         {t("hero.firstName")}
                     </motion.h1>
                     <motion.h1
-                        style={{ y: yText }}
+                        style={nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
@@ -48,19 +77,26 @@ const Hero = () => {
 
                 {/* PHOTO ROW: title left, photo centered, buttons right (desktop) */}
                 <div className="w-full flex flex-col items-center md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-start md:gap-6 lg:gap-10">
-                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
+                <div className="hero-role hidden md:flex flex-col items-center justify-center text-center mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-end border border-gray-900 z-30">
                     <p className="text-xl lg:text-2xl font-bold tracking-tight text-gray-900 leading-[1.2]">
                         {t("hero.roleOwner")}<br /><span className="text-gray-400 font-light">&amp;</span><br />{t("hero.roleAnalyst")}
                     </p>
                 </div>
                 <motion.div
-                    style={{ y: yImage }}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1.2, ease: "easeOut" }}
+                    style={photoStyle}
+                    initial={fx === "2" ? { opacity: 1, scale: 1.35, clipPath: "inset(100% 0 0 0)" } : { opacity: 0, scale: 0.9 }}
+                    animate={fx === "2" ? { opacity: 1, scale: 1, clipPath: "inset(0% 0 0 0)" } : { opacity: 1, scale: 1 }}
+                    transition={{ duration: fx === "2" ? 1.8 : 1.2, ease: fx === "2" ? [0.22, 1, 0.36, 1] : "easeOut" }}
                     className="relative w-[85%] md:w-[min(50vw,670px)] max-w-[600px] md:max-w-[670px] z-20 mt-0 md:-mt-[7.5vw] overflow-visible" // Mobile: Wider image, less negative margin
                 >
-                    {canHover ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} /> : (
+                    {(fx === "1" || fx === "2") && (
+                        <motion.div aria-hidden="true"
+                            style={fx === "1" ? { x: blockX } : { scale: blockScale, transformOrigin: "50% 100%" }}
+                            initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute left-[14%] right-[14%] top-[16%] bottom-0 -z-10 bg-yellow-300 origin-bottom" />
+                    )}
+                    <motion.div className="hero-photo-inner" style={fx === "2" ? { scale: zoom, transformOrigin: "50% 12%" } : undefined}>
+                    {fx === "3" && canHover ? <LiquidPhoto src={heroImage} under={robotImage} alt={t("hero.imageAlt")} className="z-10" /> : (
                     <img
                         src={heroImage}
                         alt={t("hero.imageAlt")}
@@ -72,6 +108,7 @@ const Hero = () => {
                         }}
                     />
                     )}
+                    </motion.div>
                 </motion.div>
                 <div className="hidden md:flex flex-col items-stretch gap-4 mt-[clamp(110px,26vh,190px)] h-[140px] w-full max-w-[230px] justify-self-start z-30">
                     <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-3 bg-gray-900 text-white text-[12px] lg:text-[13px] font-mono font-bold uppercase tracking-[0.18em] lg:tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
@@ -86,7 +123,7 @@ const Hero = () => {
             </div>
 
             {/* ROLE HEADLINE, VALUE PROP & CTAS */}
-            <div className="relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
+            <div className="md:hidden relative z-30 w-full max-w-5xl mx-auto mt-16 px-6 text-center">
                 <motion.p
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -143,13 +180,31 @@ const Hero = () => {
             {/* Bottom Scroll Indicator */}
             <motion.div
                 style={{ opacity }}
-                className="flex flex-col items-center gap-2 z-30 mt-24"
+                className="md:hidden flex flex-col items-center gap-2 z-30 mt-24"
             >
                 <div className="w-[1px] h-12 bg-gradient-to-b from-gray-200 to-black/50" />
                 <span className="text-[10px] uppercase tracking-widest text-gray-400">{t("hero.scroll")}</span>
             </motion.div>
 
         </section >
+        <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "calc(var(--hs-ox, 0px) + var(--hs-s, 1) * 48px)" }}>
+            <div className="pointer-events-auto" style={{ width: "calc(var(--hs-s, 1) * 395px)", marginRight: "auto", marginLeft: 0 }}>
+                {t("hero.taglineLines").map((line, i) => (
+                    <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} word={isAr} content={line} style={{ fontSize: "calc(var(--hs-s, 1) * 26px)" }}
+                        className={`font-light leading-[1.5] text-gray-900 font-sans ${i ? "mt-4" : ""}`} />
+                ))}
+                <div className="mt-8 flex">
+                    <a href="#contact" className="group inline-flex items-center justify-center gap-2 h-[50px] px-5 bg-yellow-400 text-black text-base font-mono font-black uppercase tracking-[0.1em] border-2 border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors duration-200">
+                        {t("hero.bookCta")} <span>{isAr ? "\u2190" : "\u2192"}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        </div>
+        <HeroSystem wrapRef={pinRef} />
+        </div>
+        <div aria-hidden="true" className="hero-spacer hidden md:block h-[420vh]" />
+        </div>
     );
 };
 
@@ -169,6 +224,29 @@ const RevealWord = ({ progress, start, end, highlight, children }) => {
     }
     return <motion.span style={{ opacity, y, color }} className="inline-block">{children}</motion.span>;
 };
+
+// Typewriter units: characters (words in Arabic, so the letters keep joining). All units are
+// always in the layout (opacity only), so typing never moves anything. HeroSystem reveals them by scroll.
+const TwUnits = ({ text, word }) => (
+    word
+        ? <span className="tw-u" style={{ opacity: 0 }}>{text}</span>
+        : [...text].map((ch, k) => <span key={k} className="tw-u" style={{ opacity: 0 }}>{ch}</span>)
+);
+
+const PlainLine = ({ content, className, style, word }) => (
+    <p className={className} style={style}>
+        {content.split(" ").map((w, i) => {
+            const m = w.match(/^\*(.+)\*([.,\u060C]*)$/);
+            if (m) return (
+                <span key={i} className="whitespace-nowrap relative inline-block font-serif italic font-bold text-black px-1">
+                    <span className="relative z-10"><TwUnits word={word} text={m[1].replace(/_/g, "\u00a0") + m[2]} /></span>
+                    <span className="tw-bg absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm z-0" style={{ opacity: 0, transition: "opacity .25s" }} />
+                </span>
+            );
+            return <span key={i}><span className="whitespace-nowrap"><TwUnits word={word} text={w.replace(/_/g, " ")} /></span>{" "}</span>;
+        })}
+    </p>
+);
 
 const StaticLine = ({ content, className }) => {
     const ref = useRef(null);

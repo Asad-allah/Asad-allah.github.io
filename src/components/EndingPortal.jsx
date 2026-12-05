@@ -14,9 +14,10 @@ const CROSS_SECONDS = 2;
  * content inside the fading slide: the final call scene instead of the
  * documents grid, exactly as the user asked.
  */
-const EndingPortal = () => {
+const EndingPortal = ({ onContact }) => {
     const { t, isAr } = useT("blueprint");
     const containerRef = useRef(null);
+    const runwayRef = useRef(null);
     const [, setIsLocked] = useState(false);
     const lockedRef = useRef(false);
     const rafRef = useRef(0);
@@ -30,7 +31,7 @@ const EndingPortal = () => {
             const el = containerRef.current;
             if (!el) return;
             const h = el.offsetHeight;
-            const runway = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+            const runway = runwayRef.current ? runwayRef.current.offsetHeight : 0;
             const v = Math.min(0.9, Math.max(0.3, (h - runway + window.innerHeight) / h));
             contentEndRef.current = v;
             setContentEnd(v);
@@ -138,7 +139,7 @@ const EndingPortal = () => {
             id="ending"
             ref={containerRef}
             style={{ backgroundColor, color: textColor }}
-            className="relative w-full pb-[130vh] md:pb-[180vh] px-4 md:px-12" // EXTENDED RUNWAY (Physical Space)
+            className="relative w-full px-4 md:px-12" // EXTENDED RUNWAY (Physical Space)
         >
             {/* ATMOSPHERE: Falling Stars (Decoupled from Portal) */}
             <motion.div style={{ opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [0, 1]) }} className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
@@ -151,14 +152,18 @@ const EndingPortal = () => {
             */}
             <motion.div
                 style={{
-                    scale: useTransform(scrollYProgress, R([0.85, 1]), [1, 0.8]),
-                    opacity: useTransform(scrollYProgress, R([0.70, 0.90]), [1, 0]),
-                    filter: useTransform(scrollYProgress, R([0.40, 0.70, 0.90]), ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
+                    scale: useTransform(scrollYProgress, R([0.40, 0.62]), [1, 0.94]),
+                    y: useTransform(scrollYProgress, R([0.40, 0.62]), [0, -28]),
+                    opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [1, 0]),
+                    filter: useTransform(scrollYProgress, R([0.40, 0.60]), ["blur(0px)", "blur(6px)"]),
                 }}
-                className="container max-w-5xl mx-auto relative z-10 py-8 md:py-32"
+                className="container max-w-5xl mx-auto relative z-10 py-8 md:py-6 md:sticky md:top-14 md:min-h-[calc(100svh-56px)] md:flex md:items-center md:justify-center"
             >
-                <BuilderScene src={builderScenes.call.src} line={builderScenes.call.line} flip />
+                <BuilderScene src={builderScenes.call.src} under={builderScenes.call.under} line={builderScenes.call.line} flip cta={onContact ? { onClick: onContact, label: { en: "Get in touch now", ar: "تواصل معي الآن" } } : undefined} />
             </motion.div>
+
+            {/* Runway (physical scroll space). Inside the section so the scene can stay pinned while it fades. */}
+            <div ref={runwayRef} aria-hidden="true" className="h-[130vh] md:h-[180vh]" />
 
             {/*
                 THE SINGULARITY PORTAL (TRUE WINDOW + WARP SPEED)

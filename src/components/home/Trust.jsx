@@ -17,7 +17,7 @@ const Trust = () => {
         <span className="block text-[10px] md:text-[13px] font-mono font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">{C.label}</span>
         <MaskTitle className="font-serif italic text-3xl md:text-6xl text-gray-900 mb-10 md:mb-14">{C.title}</MaskTitle>
         <div className="mb-12 md:mb-16">
-          <BuilderScene src={builderScenes.trust.src} line={builderScenes.trust.line} />
+          <BuilderScene src={builderScenes.trust.src} under={builderScenes.trust.under} line={builderScenes.trust.line} />
         </div>
         <div className="space-y-5 md:space-y-0 md:grid md:grid-cols-3 md:gap-6 lg:gap-8">
           {C.items.map((x, i) => (
