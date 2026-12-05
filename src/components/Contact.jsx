@@ -120,7 +120,8 @@ const Contact = () => {
                         ↑
                     </button>
                 </nav>
-                <div className="mt-8 md:mt-10 pt-4 flex flex-col md:flex-row justify-between items-center text-xs md:text-sm font-mono text-gray-400 uppercase tracking-widest">
+                <div className="mt-8 md:mt-10 flex justify-center md:justify-start"><img src={`${import.meta.env.BASE_URL}images/brand/mark-dark.svg`} alt="Asadallah" className="h-14 w-auto" draggable="false" /></div>
+                <div className="pt-4 flex flex-col md:flex-row justify-between items-center text-xs md:text-sm font-mono text-gray-400 uppercase tracking-widest">
                     <p dir="ltr">© 2026 Assad Allah Alebrahim</p>
                     <p>{isAr ? t("contact.designedIn") : "Designed in Damascus"}</p>
                 </div>
