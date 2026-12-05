@@ -152,9 +152,10 @@ const EndingPortal = ({ onContact }) => {
             */}
             <motion.div
                 style={{
-                    scale: useTransform(scrollYProgress, R([0.85, 1]), [1, 0.8]),
-                    opacity: useTransform(scrollYProgress, R([0.70, 0.90]), [1, 0]),
-                    filter: useTransform(scrollYProgress, R([0.40, 0.70, 0.90]), ["grayscale(0%) blur(0px)", "grayscale(100%) blur(0px)", "grayscale(100%) blur(10px)"]),
+                    scale: useTransform(scrollYProgress, R([0.40, 0.62]), [1, 0.94]),
+                    y: useTransform(scrollYProgress, R([0.40, 0.62]), [0, -28]),
+                    opacity: useTransform(scrollYProgress, R([0.40, 0.60]), [1, 0]),
+                    filter: useTransform(scrollYProgress, R([0.40, 0.60]), ["blur(0px)", "blur(6px)"]),
                 }}
                 className="container max-w-5xl mx-auto relative z-10 py-8 md:py-6 md:sticky md:top-14 md:min-h-[calc(100svh-56px)] md:flex md:items-center md:justify-center"
             >
