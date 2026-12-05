@@ -203,7 +203,7 @@ const WorksPinned = ({ productIds, onOpenCase }) => {
     return {
       id: c.id,
       no: c.no,
-      name: c.title.split("—")[0].trim(),
+      name: ({ clinics: "Clinic management SaaS" }[c.id]) || c.title.split("—")[0].trim(),
       cat: `${S.caseFile} ${c.no} · ${c.status}`,
       desc: c.summary,
       tags: c.tags || [],

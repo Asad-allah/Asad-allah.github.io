@@ -11,7 +11,7 @@ import WorksPinned from "./WorksPinned";
 import { builderScenes } from "@/data/builderScenes";
 
 // Compact selected work: real product visuals, two lines each, click-through to the case file.
-const PRODUCT_IDS = ["vocabmaster", "sheikh", "backup-pos", "neonradar"];
+const PRODUCT_IDS = ["vocabmaster", "sheikh", "backup-pos", "neonradar", "clinics"];
 const CLIENT_IDS = ["governorate", "wafa", "bayvero"];
 
 const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
