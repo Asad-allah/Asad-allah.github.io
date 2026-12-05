@@ -55,7 +55,7 @@ export default function DeviceStage({ id, name }) {
   const css = CSS + kf(np, 100 / np / 8) + (hasLaptop ? kf(nl, 100 / nl / 8) : "");
   const src = (f) => `${B}${s.dir}${f}`;
   return (
-    <div className="ds" style={{ background: s.bg }} role="img" aria-label={`${name} app screens`}>
+    <div className="ds" dir="ltr" style={{ background: s.bg }} role="img" aria-label={`${name} app screens`}>
       <style>{css}</style>
       <div className="ds-dots" />
       <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "1.4cqw", background: s.accent }} />
