@@ -8,6 +8,7 @@ import MaskTitle from "@/components/ui/MaskTitle";
 import Slide from "@/components/ui/Slide";
 import BuilderScene from "./BuilderScene";
 import WorksPinned from "./WorksPinned";
+import WorksMobile from "./WorksMobile";
 import { builderScenes } from "@/data/builderScenes";
 
 // Compact selected work: real product visuals, two lines each, click-through to the case file.
@@ -40,51 +41,21 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
       <WorksPinned productIds={PRODUCT_IDS} onOpenCase={onOpenCase} />
 
       <div className="max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto px-6 md:px-12">
-        {/* My products — sticky stacking cards on phones: each card slides over the previous as you scroll */}
-        <h3 className="md:hidden text-[11px] font-mono font-bold uppercase tracking-[0.3em] text-gray-900 border-b border-gray-900 pb-3 mb-8">{C.productsTitle}</h3>
-        <div className="md:hidden pb-[4svh]">
-          {PRODUCT_IDS.map((id, i) => {
-            const c = byId(id);
-            if (!c) return null;
-            return (
-              <div
-                key={id}
-                className="stack-item mb-10"
-                style={{ top: "72px", zIndex: i + 1 }}
-              >
-              <button
-                type="button"
-                onClick={() => onOpenCase(id)}
-                className="group relative w-full text-start bg-white border border-gray-200 shadow-[0_-10px_24px_rgba(17,24,39,0.10)] transition-all duration-300 hover:border-gray-900 overflow-hidden"
-              >
-                <span className="absolute top-3 end-3 z-10 text-[9px] font-mono font-bold tracking-[0.2em] text-gray-400 bg-white/85 backdrop-blur-sm px-2 py-1 border border-gray-100">
-                  {String(i + 1).padStart(2, "0")} / {String(PRODUCT_IDS.length).padStart(2, "0")}
-                </span>
-                {c.image && (
-                  <div className="border-b border-gray-200 overflow-hidden">
-                    <img
-                      src={`${import.meta.env.BASE_URL}${c.image}`}
-                      alt={c.title}
-                      className={`w-full h-40 object-cover ${id === "sheikh" ? "object-center" : "object-top"} transition-transform duration-500 group-hover:scale-[1.03]`}
-                    />
-                  </div>
-                )}
-                <div className="p-4 md:p-5">
-                  <span className="block text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-gray-400 mb-2">
-                    {S.caseFile} {c.no} · {c.status}
-                  </span>
-                  <span className="block font-serif italic text-lg md:text-xl text-gray-900 leading-snug mb-2">{c.title.split("—")[0].trim()}</span>
-                  <span className="block text-gray-600 text-[13px] leading-[1.7] line-clamp-2 mb-3">{c.summary}</span>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-gray-900 border-b-2 border-yellow-300 pb-0.5 group-hover:border-gray-900 transition-colors">
-                    {S.readCta}
-                    <ArrowUpRight size={12} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-                  </span>
-                </div>
-              </button>
-              </div>
-            );
-          })}
-        </div>
+        {/* My products on phones: swipe carousel with a square visual slot per card */}
+        <WorksMobile
+          title={C.productsTitle}
+          caseLabel={S.caseFile}
+          cta={S.readCta}
+          onOpenCase={onOpenCase}
+          items={PRODUCT_IDS.map((id) => byId(id)).filter(Boolean).map((c) => ({
+            id: c.id,
+            no: c.no,
+            status: c.status,
+            summary: c.summary,
+            name: ({ clinics: "Clinic management SaaS" }[c.id]) || c.title.split("—")[0].trim(),
+            image: `${import.meta.env.BASE_URL}${c.image}`,
+          }))}
+        />
 
       </div>
     </Slide>

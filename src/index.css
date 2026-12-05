@@ -220,3 +220,6 @@ html[data-snap] * {
 .hs .w,.hs .ph2{transition:background-color .25s ease}
 .hs.hs-hov .hs-it,.hs.hs-hov .hs-phone{pointer-events:auto}
 .hs.hs-hov .hs-it:hover,.hs.hs-hov .hs-phone:hover{background-color:#FDE047}
+
+/* Mobile work cards: only the card in view animates its screens. */
+.wk-card:not([data-active]) .ds-slide { animation-play-state: paused; }

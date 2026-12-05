@@ -34,7 +34,7 @@ const HeroSystem = ({ wrapRef }) => {
     const nodes = [...el.querySelectorAll(".hs-it")];
     const cloud = el.querySelector(".hs-cloud"), phone = el.querySelector(".hs-phone"), l1 = el.querySelector("#hs-l1"), l2 = el.querySelector("#hs-l2"), flow = el.querySelectorAll(".hs-flow"), nd = el.querySelectorAll(".hs-nd");
     const pk1 = el.querySelector("#hs-pk1"), pk2 = el.querySelector("#hs-pk2"), pl1 = el.querySelector("#hs-pl1");
-    let raf = 0, wrapTop = 0, L = 1, D = 700, DS = 700, K = 1, pos = [];
+    let raf = 0, wrapTop = 0, L = 1, D = 700, DS = 700, K = 1, SH = 0, pos = [];
     const layout = () => {
       slide.style.transform = "none";
       const sr = stage.getBoundingClientRect(); D = sr.height; DS = hero.offsetHeight;
@@ -42,8 +42,10 @@ const HeroSystem = ({ wrapRef }) => {
       const S = Math.max(0.5, Math.min(sr.width / 1366, D / 712)), offY = (D - 712 * S) / 2;
       const offX = Math.max(0, (sr.width - 1366 * S) / 2);
       const right = (sr.width - offX) / S - 40;
-      K = Math.max(1, Math.min(1.7, (right - X0) / (PX + 115 - X0), (D / S - 80) / 290));
-      grp.style.transform = `translate(${X0 * (1 - K)}px,${MIDY * (1 - K)}px) scale(${K})`;
+      // On wide or short screens the 1366-wide design leaves side margins. Final dashboard + intro text use most of that room (SH = shift left, in design px).
+      SH = (offX * 0.7) / S;
+      K = Math.max(1, Math.min(1.7, (right - X0 + SH) / (PX + 115 - X0), (D / S - 80) / 290));
+      grp.style.transform = `translate(${X0 * (1 - K) - SH}px,${MIDY * (1 - K)}px) scale(${K})`;
       sys.style.transform = `translate(${offX}px,${offY}px) scale(${S})`;
       stage.style.setProperty("--hs-s", S); stage.style.setProperty("--hs-ox", offX + "px");
       // obstacles in design px: name, photo (central part), position box, buttons
@@ -105,7 +107,7 @@ const HeroSystem = ({ wrapRef }) => {
       nodes.forEach((n, i) => {
         const [k, x, y, w, h, , rot] = ITEMS[i], p = pos[i]; if (!p) return;
         const a = cl((T - 0.04 - i * 0.04) / 0.06), ap = ez(a);
-        const fx = X0 + (x + w / 2) * SD * K, fy = MIDY + (Y0 + (y + h / 2) * SD - MIDY) * K;
+        const fx = X0 - SH + (x + w / 2) * SD * K, fy = MIDY + (Y0 + (y + h / 2) * SD - MIDY) * K;
         const dx = (p.cx - fx) / (SD * K), dy = (p.cy - fy) / (SD * K);
         const sc0 = (p.s / (SD * K)) * (0.8 + 0.2 * ap), scl = sc0 + (1 - sc0) * f;
         n.style.opacity = a;

@@ -190,7 +190,7 @@ const Hero = () => {
             </motion.div>
 
         </section >
-        <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "calc(var(--hs-ox, 0px) + var(--hs-s, 1) * 48px)" }}>
+        <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "calc(var(--hs-ox, 0px) * 0.3 + var(--hs-s, 1) * 48px)" }}>
             <div className="pointer-events-auto" style={{ width: "calc(var(--hs-s, 1) * 395px)", marginRight: "auto", marginLeft: 0 }}>
                 {t("hero.taglineLines").map((line, i) => (
                     <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} word={isAr} content={line} style={{ fontSize: "calc(var(--hs-s, 1) * 26px)" }}
