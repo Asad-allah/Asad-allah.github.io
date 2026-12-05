@@ -4,7 +4,7 @@ const STAGES = {
   "sheikh": {
     bg: "radial-gradient(120% 90% at 20% 10%, #1d6b43 0%, #0f4a2c 45%, #0a3320 100%)",
     accent: "#FFD83D",
-    laptop: ["l-banner.jpg", "l-products.jpg"],
+    laptop: ["l-home.jpg", "l-cart.jpg"],
     phone: ["p-splash.jpg", "p-home.jpg", "p-product.jpg", "p-cart.jpg", "p-track.jpg", "p-streak.jpg"],
     dir: "images/sheikh/",
     tag: "SAMPLE DATA",
@@ -38,9 +38,9 @@ export default function DeviceStage({ id, name }) {
         {s.caption}
       </div>
       {/* laptop */}
-      <div style={{ position: "absolute", left: "6cqw", top: "17cqw", width: "64cqw", filter: "drop-shadow(0 2.4cqw 3cqw rgba(0,0,0,.35))" }}>
+      <div style={{ position: "absolute", left: "6cqw", top: "16cqw", width: "68cqw", filter: "drop-shadow(0 2.4cqw 3cqw rgba(0,0,0,.35))" }}>
         <div style={{ background: "#0b1210", borderRadius: "1.6cqw 1.6cqw 0 0", padding: "1.4cqw 1.4cqw 1.2cqw", border: "0.25cqw solid #2b3631" }}>
-          <div className="ds-l" style={{ position: "relative", aspectRatio: "16/10", background: "#0f4a2c", overflow: "hidden" }}>
+          <div className="ds-l" style={{ position: "relative", aspectRatio: "16/9", background: "#0f4a2c", overflow: "hidden" }}>
             {s.laptop.map((f, i) => (
               <img key={f} src={src(f)} alt="" loading="lazy" decoding="async" className="ds-slide" style={{ animationDelay: `${i * 9}s` }} />
             ))}

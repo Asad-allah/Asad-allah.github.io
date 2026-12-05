@@ -68,10 +68,32 @@ const HeroSystem = ({ wrapRef }) => {
         placed.push(ok.rc); pos[i] = ok;
       });
     };
+    // Typewriter for the intro paragraph: scroll-driven, ends exactly when the dashboard finishes (T = 1).
+    const bridge = wrap.querySelector(".hero-bridge");
+    const reduceTw = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let tu = [], tbg = [], twN = -1, twKey = null;
+    const twSetup = () => {
+      tu = [...bridge.querySelectorAll(".tw-u")];
+      const idx = new Map(tu.map((u, i) => [u, i]));
+      tbg = [...bridge.querySelectorAll(".tw-bg")].map((b) => [b, idx.get(b.previousElementSibling.querySelector(".tw-u"))]);
+      twN = -1; twKey = tu[0];
+    };
+    const typeText = (T) => {
+      if (!bridge) return;
+      if (!tu.length || tu[0] !== twKey || !tu[0].isConnected) twSetup();
+      const N = tu.length;
+      const n = reduceTw ? N : Math.round(N * cl((T - 0.5) / 0.5));
+      if (n === twN) return;
+      const a = twN < 0 ? 0 : Math.min(n, twN), b = twN < 0 ? N : Math.max(n, twN);
+      for (let i = a; i < b; i++) tu[i].style.opacity = i < n ? 1 : 0;
+      tbg.forEach(([bg, i]) => (bg.style.opacity = i < n ? 1 : 0));
+      twN = n;
+    };
     const draw = () => {
       raf = 0;
       const raw = force != null ? Number(force) * 0.8 : (scrollY - (wrapTop - 56)) / L;
       const T = cl(raw / 0.8);
+      typeText(T);
       el.classList.toggle("hs-hov", T >= 0.8);
       const want = T >= 0.999 && vis; if (want !== liveOn) setLive(want);
       const sl = ez(cl((T - 0.47) / 0.24));

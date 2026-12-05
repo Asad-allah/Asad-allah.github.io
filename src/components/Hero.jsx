@@ -189,7 +189,7 @@ const Hero = () => {
         <div className="hero-bridge hidden md:flex relative w-full flex-col justify-center z-30 pointer-events-none" style={{ height: "calc(100vh - 56px)", paddingLeft: "calc(var(--hs-ox, 0px) + var(--hs-s, 1) * 48px)" }}>
             <div className="pointer-events-auto" style={{ width: "calc(var(--hs-s, 1) * 395px)" }}>
                 {t("hero.taglineLines").map((line, i) => (
-                    <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} content={line} style={{ fontSize: "calc(var(--hs-s, 1) * 26px)" }}
+                    <PlainLine key={`${isAr ? "ar" : "en"}-${i}`} word={isAr} content={line} style={{ fontSize: "calc(var(--hs-s, 1) * 26px)" }}
                         className={`font-light leading-[1.5] text-gray-900 font-sans ${i ? "mt-4" : ""}`} />
                 ))}
                 <div className="mt-8 flex">
@@ -224,17 +224,25 @@ const RevealWord = ({ progress, start, end, highlight, children }) => {
     return <motion.span style={{ opacity, y, color }} className="inline-block">{children}</motion.span>;
 };
 
-const PlainLine = ({ content, className, style }) => (
+// Typewriter units: characters (words in Arabic, so the letters keep joining). All units are
+// always in the layout (opacity only), so typing never moves anything. HeroSystem reveals them by scroll.
+const TwUnits = ({ text, word }) => (
+    word
+        ? <span className="tw-u" style={{ opacity: 0 }}>{text}</span>
+        : [...text].map((ch, k) => <span key={k} className="tw-u" style={{ opacity: 0 }}>{ch}</span>)
+);
+
+const PlainLine = ({ content, className, style, word }) => (
     <p className={className} style={style}>
-        {content.split(" ").map((word, i) => {
-            const m = word.match(/^\*(.+)\*([.,\u060C]*)$/);
+        {content.split(" ").map((w, i) => {
+            const m = w.match(/^\*(.+)\*([.,\u060C]*)$/);
             if (m) return (
                 <span key={i} className="whitespace-nowrap relative inline-block font-serif italic font-bold text-black px-1">
-                    <span className="relative z-10">{m[1].replace(/_/g, "\u00a0") + m[2]}</span>
-                    <span className="absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm z-0" />
+                    <span className="relative z-10"><TwUnits word={word} text={m[1].replace(/_/g, "\u00a0") + m[2]} /></span>
+                    <span className="tw-bg absolute inset-0 bg-yellow-300/60 -skew-x-12 -rotate-1 rounded-sm z-0" style={{ opacity: 0, transition: "opacity .25s" }} />
                 </span>
             );
-            return <span key={i}>{word.replace(/_/g, " ")} </span>;
+            return <span key={i}><span className="whitespace-nowrap"><TwUnits word={word} text={w.replace(/_/g, " ")} /></span>{" "}</span>;
         })}
     </p>
 );
