@@ -70,7 +70,7 @@ const Hero = () => {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
-                        className="block text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] rtl:-mt-2 rtl:md:-mt-[2.4vw] text-center rtl:text-right uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-600 to-gray-300"
+                        className="block text-[11vw] md:text-[7vw] font-[800] tracking-[-0.04em] leading-[0.8] rtl:-mt-2 rtl:md:-mt-[2.4vw] text-center rtl:text-right uppercase mt-2 text-transparent bg-clip-text bg-gradient-to-r rtl:bg-gradient-to-l from-gray-900 via-gray-800 to-gray-600"
                     >
                         {t("hero.lastName")}
                     </motion.span>

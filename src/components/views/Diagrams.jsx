@@ -24,10 +24,10 @@ export const MigrationDiagram = ({ labels }) => (
     <text x="85" y="100" textAnchor="middle" fontSize="10" fill={grey} fontFamily="monospace">{labels[1]}</text>
     <Arrow x1={168} y1={87} x2={228} y2={87} />
     <text x="290" y="34" textAnchor="middle" fontSize="11" fill={grey} fontFamily="monospace">02</text>
-    <circle cx="290" cy="87" r="36" fill={yellow} opacity="0.3" />
-    <circle cx="290" cy="87" r="36" fill="none" stroke={ink} strokeWidth="1.6" />
-    <text x="290" y="83" textAnchor="middle" fontSize="11" fill={ink} fontFamily="monospace">{labels[2]}</text>
-    <text x="290" y="99" textAnchor="middle" fontSize="11" fill={ink} fontFamily="monospace">{labels[3]}</text>
+    <circle cx="290" cy="87" r="42" fill={yellow} opacity="0.3" />
+    <circle cx="290" cy="87" r="42" fill="none" stroke={ink} strokeWidth="1.6" />
+    <text x="290" y="83" textAnchor="middle" fontSize="10" fill={ink} fontFamily="monospace">{labels[2]}</text>
+    <text x="290" y="98" textAnchor="middle" fontSize="10" fill={ink} fontFamily="monospace">{labels[3]}</text>
     <Arrow x1={334} y1={87} x2={394} y2={87} />
     <text x="500" y="34" textAnchor="middle" fontSize="11" fill={grey} fontFamily="monospace">03</text>
     <rect x="402" y="52" width="190" height="70" fill="none" stroke={ink} strokeWidth="2" />

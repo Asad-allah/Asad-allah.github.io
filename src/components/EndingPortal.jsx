@@ -1,6 +1,5 @@
 import { useRef, useState, useEffect } from "react";
 import { useScroll, useTransform, useMotionValueEvent, motion, animate } from "framer-motion";
-import { useT } from "@/i18n/Localized";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
 
@@ -15,7 +14,6 @@ const CROSS_SECONDS = 2;
  * documents grid, exactly as the user asked.
  */
 const EndingPortal = ({ onContact }) => {
-    const { t, isAr } = useT("blueprint");
     const containerRef = useRef(null);
     const runwayRef = useRef(null);
     const [, setIsLocked] = useState(false);
@@ -122,7 +120,6 @@ const EndingPortal = ({ onContact }) => {
     const scale = useTransform(scrollYProgress, R([0.85, 0.95, 1]), [1, 5, 300]);
     const inverseScale = useTransform(scrollYProgress, R([0.85, 0.95, 1]), [1, 0.2, 0.003]);
     const opacity = useTransform(scrollYProgress, R([0.85, 0.90]), [0, 1]);
-    const labelOpacity = useTransform(scrollYProgress, R([0.85, 0.88]), [1, 0]);
 
     // "DAY TO NIGHT" TWILIGHT GRADIENT — the original stops, verbatim.
     const backgroundColor = useTransform(
@@ -189,13 +186,6 @@ const EndingPortal = ({ onContact }) => {
                         />
                     </motion.div>
 
-                    {/* Label that fades out */}
-                    <motion.span
-                        style={{ opacity: labelOpacity }}
-                        className="mt-8 text-[10px] font-mono font-bold tracking-[0.3em] text-[#050505] uppercase bg-white/50 backdrop-blur-md px-3 py-1 rounded-full border border-gray-200/50"
-                    >
-                        {isAr ? t("blueprint.voidCta") : "Enter The Void"}
-                    </motion.span>
                 </div>
             </div>
         </motion.section>

@@ -354,7 +354,7 @@ const ar = {
     ],
   },
   contact: {
-    label: "05 / التواصل",
+    label: "04 / التواصل",
     titleA: "لنبدأ",
     titleB: "الحوار.",
     linkedinValue: "تواصل معي",
