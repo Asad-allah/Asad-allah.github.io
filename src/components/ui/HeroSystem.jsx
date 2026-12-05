@@ -91,6 +91,8 @@ const HeroSystem = ({ wrapRef }) => {
     };
     const draw = () => {
       raf = 0;
+      // Desktop-only effect: on phones the original hero stays untouched.
+      if (window.innerWidth < 768) { slide.style.transform = ""; return; }
       const raw = force != null ? Number(force) * 0.8 : (scrollY - (wrapTop - 56)) / L;
       const T = cl(raw / 0.8);
       typeText(T);
