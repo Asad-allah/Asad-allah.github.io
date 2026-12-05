@@ -28,7 +28,7 @@ const SHAPE_COLORS = ["#FDE047", "#111827", "#FDE047", "#111827"];
 const RevealWord = ({ word, i, step, range, progress }) => {
   const start = range[0] + i * step;
   const end = start + step * 2;
-  const opacity = useTransform(progress, [start, end], [0.15, 1]);
+  const opacity = useTransform(progress, [start, end], [0.4, 1]);
   return (
     <Motion.span style={{ opacity }} className="relative inline">
       {word.replace(/_/g, " ")}
@@ -119,15 +119,18 @@ const ProjectCardLayer = ({ work, index, totalProgress, isLast, onOpenCase, read
   const opacity = useTransform(layerProgress, isLast ? [-0.4, -0.1, 1] : [-0.4, -0.1, 0.5, 0.7], isLast ? [0, 1, 1] : [0, 1, 1, 0]);
   const scale = useTransform(layerProgress, isLast ? [-0.4, 0, 1] : [-0.4, 0, 0.7], isLast ? [0.92, 1, 1] : [0.92, 1, 0.92]);
   const y = useTransform(layerProgress, isLast ? [-0.4, 0, 1] : [-0.4, 0, 0.7], isLast ? [100, 0, 0] : [100, 0, -100]);
-  const contentY = useTransform(layerProgress, [-0.15, 0], [40, 0]);
-  const contentOpacity = useTransform(layerProgress, [-0.15, 0], [0, 1]);
+  const contentY = useTransform(layerProgress, [-0.25, -0.05], [30, 0]);
+  const contentOpacity = useTransform(layerProgress, [-0.25, -0.05], [0, 1]);
+  // Only the card that is actually showing may take clicks. Neighbouring layers are faded out
+  // but still stacked on the same spot, and used to swallow the button click.
+  const pointerEvents = useTransform(layerProgress, (v) => (v > -0.25 && (isLast || v < 0.55) ? "auto" : "none"));
 
   return (
     <Motion.div
-      style={{ opacity, scale, y, display, zIndex: 10 }}
-      className="absolute inset-0 flex items-center justify-center pointer-events-none will-change-transform"
+      style={{ opacity, scale, y, display, pointerEvents, zIndex: 10 }}
+      className="absolute inset-0 flex items-center justify-center will-change-transform"
     >
-      <div className="pointer-events-auto w-full max-w-[92vw] h-[65vh] md:max-w-[52rem] lg:max-w-[58rem] 2xl:max-w-[70rem] md:h-[calc(100svh-150px)] md:max-h-[540px] md:min-h-[400px] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
+      <div className="w-full max-w-[92vw] h-[65vh] md:max-w-[52rem] lg:max-w-[58rem] 2xl:max-w-[70rem] md:h-[calc(100svh-150px)] md:max-h-[540px] md:min-h-[400px] bg-white/95 backdrop-blur-2xl shadow-2xl overflow-hidden relative flex flex-col md:flex-row border border-white/50 ring-1 ring-black/5 backface-hidden transform-gpu">
         <div className="w-full md:w-auto md:aspect-square shrink-0 h-[38%] md:h-full relative overflow-hidden bg-gray-900 p-0">
           <div className="w-full h-full overflow-hidden relative">
             {hasStage(work.id) ? (

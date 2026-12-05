@@ -38,7 +38,7 @@ const Contact = () => {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-0 border-b border-white/20 pb-8 md:border-b-0 md:pb-0">
                     <div>
                         <span className="text-xs md:text-base font-mono font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 md:mb-2 block">
-                            {isAr ? t("contact.label") : "05 / Contact"}
+                            {isAr ? t("contact.label") : "04 / Contact"}
                         </span>
                         <h2 className="text-5xl md:text-7xl font-serif italic tracking-tighter leading-[0.8]">
                             {isAr ? t("contact.titleA") : "Start the"} <br />
