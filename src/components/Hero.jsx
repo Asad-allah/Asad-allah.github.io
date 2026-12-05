@@ -57,7 +57,7 @@ const Hero = () => {
                 <div className="hero-names flex flex-col items-center rtl:items-start rtl:w-fit rtl:mx-auto justify-center z-10 pointer-events-none mix-blend-darken relative md:-top-[3.8vw] rtl:md:-top-[2.2vw]">
                     <h1 className="contents">
                     <motion.span
-                        style={nameStyle}
+                        style={isAr ? { ...nameStyle, lineHeight: 1.35 } : nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, ease: "easeOut" }}
@@ -66,7 +66,7 @@ const Hero = () => {
                         {t("hero.firstName")}
                     </motion.span>{" "}
                     <motion.span
-                        style={nameStyle}
+                        style={isAr ? { ...nameStyle, lineHeight: 1.35 } : nameStyle}
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.15, ease: "easeOut" }}
