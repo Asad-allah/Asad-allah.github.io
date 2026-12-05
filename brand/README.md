@@ -13,10 +13,15 @@ Personal brand kit for asad-allah.com and all content. Everything derives from t
 | Slate | #6B7280 | tertiary text |
 | Hairline | #E5E7EB | rules on light |
 
-## Fonts
+## Fonts (in `fonts/`)
 
-- Headlines: Gelasio Bold Italic
-- Body / labels: Outfit (400/500/800)
+- EN display + body: Outfit (100-900)
+- Editorial accents (quotes, editorial headlines): Instrument Serif Italic
+- Labels, small caps, buttons, tags, data: IBM Plex Mono
+- AR display: Kufam 900
+- AR body: IBM Plex Sans Arabic
+
+One accent per view applies to type too: Instrument Serif Italic is the editorial accent, used sparingly.
 
 ## What's here
 
