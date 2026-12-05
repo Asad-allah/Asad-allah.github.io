@@ -23,6 +23,18 @@ const STAGES = {
     head: "Selling never stops.",
     dark: true,
   },
+  "vocabmaster": {
+    bg: "radial-gradient(120% 90% at 20% 10%, #5b2bb8 0%, #2d1470 48%, #0b0620 100%)",
+    accent: "#FFD83D",
+    screen: "#0a0a0c",
+    laptop: [],
+    phone: ["p-exams.jpg", "p-learn.jpg", "p-card.jpg", "p-arcade.jpg"],
+    dir: "images/vocab/",
+    tag: "APP SCREENS",
+    caption: "AI LANGUAGE APP",
+    head: "Learn by doing.",
+    dark: true,
+  },
   "clinics": {
     bg: "radial-gradient(120% 90% at 20% 10%, #2f8f8a 0%, #1c6d6a 45%, #11504f 100%)",
     accent: "#F6E7C8",
