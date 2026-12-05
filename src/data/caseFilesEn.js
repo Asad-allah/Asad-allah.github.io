@@ -241,7 +241,7 @@ export const caseFilesEn = [
       "A language-learning platform with spaced repetition and live video classrooms — built with AI agents.",
     highlight: "A full MVP in 5 months, built with AI agents",
     tags: ["Founder & Developer", "LangGraph", "Django", "React", "Flutter"],
-    image: "images/vocab_showcase.png",
+    image: "images/vocab_showcase.webp",
     link: "https://github.com/Asad-allah/vocab-web",
     transform: { before: "An idea for a language platform", after: "A complete MVP built by a five-agent AI team" },
     sections: [

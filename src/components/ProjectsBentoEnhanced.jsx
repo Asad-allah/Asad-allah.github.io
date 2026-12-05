@@ -14,7 +14,7 @@ const works = [
     desc: "Next-gen language learning with RAG & Agentic workflows.",
     link: "https://github.com/assadAllah630/vocab-web",
     color: "#0a0a0a",
-    image: "/images/vocab_showcase.png",
+    image: "/images/vocab_showcase.webp",
     year: "2024",
   },
   {

@@ -8,7 +8,7 @@ const MASK_STYLE = {
   WebkitMaskImage: "radial-gradient(ellipse 100% 100% at 50% 0%, black 80%, transparent 100%)",
 };
 
-const LiquidPhoto = ({ src, under, alt, className, plain }) => {
+const LiquidPhoto = ({ src, under, alt, className, plain, priority }) => {
   const wrap = useRef(null), imgRef = useRef(null), cvs = useRef(null), fxc = useRef(null);
   useEffect(() => {
     const img = imgRef.current, canvas = cvs.current, box = wrap.current;
@@ -131,7 +131,7 @@ const LiquidPhoto = ({ src, under, alt, className, plain }) => {
           <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
         </filter>
       </svg>
-      <img ref={imgRef} src={src} alt={alt} className={plain ? "w-full h-auto" : "w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110"} style={plain ? NO_MASK : MASK_STYLE} />
+      <img ref={imgRef} src={src} fetchPriority={priority ? "high" : undefined} alt={alt} className={plain ? "w-full h-auto" : "w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110"} style={plain ? NO_MASK : MASK_STYLE} />
       <canvas ref={cvs} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" style={plain ? NO_MASK : MASK_STYLE} />
       <canvas ref={fxc} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />
     </div>

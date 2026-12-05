@@ -9,7 +9,7 @@ const works = [
         desc: "Next-gen language learning with RAG & Agentic workflows.",
         link: "https://github.com/assadAllah630/vocab-web",
         placeholderColor: "bg-[#0a0a0a]",
-        image: "/images/vocab_showcase.png?v=7"
+        image: "/images/vocab_showcase.webp?v=7"
     },
     {
         id: "02",

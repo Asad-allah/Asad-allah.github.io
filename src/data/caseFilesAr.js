@@ -91,7 +91,7 @@ const rest = [
     summary: "منصة تعلم لغات مع spaced repetition وصفوف فيديو مباشرة — مبنية بـ AI agents.",
     highlight: "MVP كامل بـ 5 أشهر، بفريق AI agents",
     tags: ["مؤسس ومطوّر", "LangGraph", "Django", "React", "Flutter"],
-    image: "images/vocab_showcase.png",
+    image: "images/vocab_showcase.webp",
     link: "https://github.com/Asad-allah/vocab-web",
     transform: { before: "فكرة منصة تعلم لغات", after: "MVP كامل بناه فريق من خمسة AI agents" },
     sections: [

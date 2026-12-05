@@ -9,7 +9,7 @@ const works = [
         cat: "AI Platform",
         desc: "A next-generation language learning platform powered by RAG and Agentic workflows. It personalizes curriculum in real-time based on learner progress, making mastery faster and more intuitive.",
         link: "https://github.com/assadAllah630/vocab-web",
-        image: "/images/vocab_showcase.png?v=7"
+        image: "/images/vocab_showcase.webp?v=7"
     },
     {
         id: "02",
