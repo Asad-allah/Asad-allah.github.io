@@ -16,6 +16,8 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Outfit', 'sans-serif'],
+                mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+                serif: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
             },
             colors: {
                 border: "hsl(var(--border))",
