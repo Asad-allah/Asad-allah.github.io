@@ -303,7 +303,7 @@ const MeetingScene = ({ onOpenDocs }) => {
       <div className={reduce ? "" : "sticky top-0 h-[100svh] flex items-center md:pt-14 overflow-hidden"}>
         <div className="w-full flex flex-col md:flex-row items-center gap-5 md:gap-10 lg:gap-14">
           <div className="w-full md:w-[64%] shrink-0" style={{ maxWidth: "min(100%, calc((100svh - 140px) * 1.78))" }}>
-            <div ref={wrap} role="img" aria-label={C.alt} className="relative w-full select-none" style={{ aspectRatio: `${SW} / ${SH}`, overflow: "hidden", mixBlendMode: "multiply" }}>
+            <div ref={wrap} role="img" aria-label={C.alt} className="relative w-full select-none" style={{ aspectRatio: `${SW} / ${SH}`, overflow: "hidden" }}>
               <div style={{ width: SW, height: SH, transform: `scale(${k})`, transformOrigin: "0 0", position: "absolute", left: 0, top: 0 }}>
                 <img src={scene} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: SW, height: SH }} />
                 <svg width={SW} height={SH} viewBox={`0 0 ${SW} ${SH}`} style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }}>
