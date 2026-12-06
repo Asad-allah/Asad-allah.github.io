@@ -5,8 +5,7 @@ import { situations } from "@/data/innerContent";
 import Slide from "@/components/ui/Slide";
 import SituationIcon from "./SituationIcon";
 import ScrollCard from "@/components/ui/ScrollCard";
-import BuilderScene from "./BuilderScene";
-import { builderScenes } from "@/data/builderScenes";
+import MeetingScene from "./MeetingScene";
 
 // Split the statement into words, marking the ones a highlight phrase covers.
 const splitStatement = (text, highlights = []) => {
@@ -131,7 +130,7 @@ export const ReadingCards = ({ items, quote = true, icons = true }) => {
 };
 
 // The value statement + "how I help, by where you stand". Few words, generous air.
-const Situations = () => {
+const Situations = ({ onOpenDocs }) => {
   const { lang } = useLang();
   const C = situations[lang] || situations.en;
 
@@ -161,7 +160,7 @@ const Situations = () => {
         </motion.h3>
 
         <div className="mb-14 md:mb-24">
-          <BuilderScene src={builderScenes.understand.src} under={builderScenes.understand.under} line={builderScenes.understand.line} />
+          <MeetingScene onOpenDocs={onOpenDocs} />
         </div>
 
         <ReadingCards items={C.items} />

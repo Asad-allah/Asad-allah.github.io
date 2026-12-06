@@ -87,6 +87,19 @@ function App() {
 
   const closeView = () => setView(null);
 
+  // The documents live in the About view (the Blueprint section). Open it and bring that section into view.
+  const openDocs = () => {
+    openView("about");
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = document.getElementById("analysis");
+      if (el) {
+        clearInterval(t);
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
+      } else if (++tries > 40) clearInterval(t);
+    }, 100);
+  };
+
   // Footer links open inner views through a window event
   useEffect(() => {
     const h = (e) => openView(e.detail);
@@ -204,7 +217,7 @@ function App() {
                   </section>
                   </Slide>
                   <Localized section="situations">
-                    <Situations />
+                    <Situations onOpenDocs={openDocs} />
                   </Localized>
                   <Localized section="work">
                     <WorksCompact
