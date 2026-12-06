@@ -68,6 +68,35 @@
     </style>
   </head>
   <body>
+    <!-- Boot loader: paints before CSS/JS load, removed by main.jsx once the app has mounted. Colors: --logo-ink, --logo-accent. -->
+    <div id="boot" style="position:fixed;inset:0;z-index:9998;background:#000;display:flex;align-items:center;justify-content:center;--logo-ink:#FAFAFA;--logo-accent:#FDE047">
+      <style>#boot .boot-spin{width:112px;height:112px}</style>
+      <svg class="boot-spin" xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220" role="img" aria-label="Loading" style="overflow:visible;color:var(--logo-ink,#FAFAFA)">
+  <style>
+    .se-b { animation: seSlide 4.0s cubic-bezier(.45,0,.55,1) var(--d) infinite; }
+    @keyframes seSlide { 0%,100% { transform: translateX(-17px); } 50% { transform: translateX(17px); } }
+    @media (prefers-reduced-motion: reduce) { .se-b { animation: none; } }
+  </style>
+  <defs><clipPath id="se0"><rect x="-120" y="-93.20" width="240" height="9.46"/></clipPath><clipPath id="se1"><rect x="-120" y="-82.14" width="240" height="9.46"/></clipPath><clipPath id="se2"><rect x="-120" y="-71.08" width="240" height="9.46"/></clipPath><clipPath id="se3"><rect x="-120" y="-60.02" width="240" height="9.46"/></clipPath><clipPath id="se4"><rect x="-120" y="-48.96" width="240" height="9.46"/></clipPath><clipPath id="se5"><rect x="-120" y="-37.91" width="240" height="9.46"/></clipPath><clipPath id="se6"><rect x="-120" y="-26.85" width="240" height="9.46"/></clipPath><clipPath id="se7"><rect x="-120" y="-15.79" width="240" height="9.46"/></clipPath><clipPath id="se8"><rect x="-120" y="-4.73" width="240" height="9.46"/></clipPath><clipPath id="se9"><rect x="-120" y="6.33" width="240" height="9.46"/></clipPath><clipPath id="se10"><rect x="-120" y="17.39" width="240" height="9.46"/></clipPath><clipPath id="se11"><rect x="-120" y="28.45" width="240" height="9.46"/></clipPath><clipPath id="se12"><rect x="-120" y="39.51" width="240" height="9.46"/></clipPath><clipPath id="se13"><rect x="-120" y="50.56" width="240" height="9.46"/></clipPath><clipPath id="se14"><rect x="-120" y="61.62" width="240" height="9.46"/></clipPath><clipPath id="se15"><rect x="-120" y="72.68" width="240" height="9.46"/></clipPath><clipPath id="se16"><rect x="-120" y="83.74" width="240" height="9.46"/></clipPath></defs>
+  <g clip-path="url(#se0)"><g class="se-b" style="--d:-0.000s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se1)"><g class="se-b" style="--d:-3.720s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se2)"><g class="se-b" style="--d:-3.440s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se3)"><g class="se-b" style="--d:-3.160s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se4)"><g class="se-b" style="--d:-2.880s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se5)"><g class="se-b" style="--d:-2.600s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se6)"><g class="se-b" style="--d:-2.320s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se7)"><g class="se-b" style="--d:-2.040s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se8)"><g class="se-b" style="--d:-1.760s"><path style="fill:var(--logo-accent,#FDE047)" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se9)"><g class="se-b" style="--d:-1.480s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se10)"><g class="se-b" style="--d:-1.200s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se11)"><g class="se-b" style="--d:-0.920s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se12)"><g class="se-b" style="--d:-0.640s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se13)"><g class="se-b" style="--d:-0.360s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se14)"><g class="se-b" style="--d:-0.080s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se15)"><g class="se-b" style="--d:-3.800s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+<g clip-path="url(#se16)"><g class="se-b" style="--d:-3.520s"><path fill="currentColor" d="M0,-90 C48,-90 70,-30 70,20 C70,66 38,92 0,92 C-38,92 -70,66 -70,20 C-70,-30 -48,-90 0,-90 Z"/></g></g>
+</svg>
+    </div>
         <div id="root">
       <div class="static-content">
         <header>
