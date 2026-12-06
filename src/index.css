@@ -223,3 +223,10 @@ html[data-snap] * {
 
 /* Mobile work cards: only the card in view animates its screens. */
 .wk-card:not([data-active]) .ds-slide { animation-play-state: paused; }
+
+/* Intro: the logo entrance SVG is inlined; colours come from two variables. */
+.intro-logo { --logo-ink: #FAFAFA; --logo-accent: #FDE047; width: min(86vw, 900px); }
+.intro-logo svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-logo svg * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}

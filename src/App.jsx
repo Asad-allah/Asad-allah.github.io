@@ -11,6 +11,7 @@ import StickyNav from "@/components/ui/StickyNav";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import Localized from "@/i18n/Localized";
 import DraftBadge from "@/components/ui/DraftBadge";
+import logoEntranceSvg from "@/assets/intro/logo-entrance.svg?raw";
 
 // Home sections (simplified)
 import Hero from "@/components/Hero";
@@ -57,11 +58,20 @@ function App() {
 
   useEffect(() => {
     // Simulate loading time for dramatic effect
+    // The logo entrance runs about 5.6s (about 1s with reduced motion). A tap, click or key skips it.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 1500);
+    }, reduce ? 900 : 6100);
+    const skip = () => setIsLoading(false);
+    window.addEventListener("pointerdown", skip, { once: true });
+    window.addEventListener("keydown", skip, { once: true });
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
+    };
   }, []);
 
   useEffect(() => {
@@ -135,7 +145,7 @@ function App() {
         {isLoading && (
           <Motion.div
             key="loader"
-            className="fixed inset-0 z-[9999] bg-black flex items-center justify-center"
+            className="fixed inset-0 z-[9999] bg-black flex items-center justify-center cursor-pointer"
             initial={{ opacity: 1 }}
             exit={{
               opacity: 0,
@@ -143,47 +153,12 @@ function App() {
               transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] },
             }}
           >
-            <div className="text-center">
-              <Motion.img
-                src={`${import.meta.env.BASE_URL}images/brand/mark-dark.svg`}
-                alt="Asadallah"
-                className="h-28 md:h-36 w-auto mx-auto mb-8"
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6 }}
-              />
-              <Motion.div
-                className="text-4xl md:text-6xl font-black text-white font-mono tracking-tighter mb-8"
-                initial={{ opacity: 0, filter: "blur(10px)" }}
-                animate={{ opacity: 1, filter: "blur(0px)" }}
-                transition={{ duration: 0.5 }}
-              >
-                {"INITIALIZING".split("").map((char, i) => (
-                  <Motion.span
-                    key={i}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                  >
-                    {char}
-                  </Motion.span>
-                ))}
-              </Motion.div>
-
-              <Motion.div
-                className="w-48 h-1 bg-gray-800 mx-auto overflow-hidden rounded-full"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-              >
-                <Motion.div
-                  className="h-full bg-yellow-400"
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  transition={{ duration: 1.5, ease: "easeInOut" }}
-                />
-              </Motion.div>
-            </div>
+            <div
+              className="intro-logo"
+              role="img"
+              aria-label="Asadallah"
+              dangerouslySetInnerHTML={{ __html: logoEntranceSvg }}
+            />
           </Motion.div>
         )}
       </AnimatePresence>
