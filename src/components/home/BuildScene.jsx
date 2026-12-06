@@ -4,122 +4,242 @@ import { useLang } from "@/i18n/LanguageContext";
 import { buildScene } from "@/data/buildScene";
 import him from "@/assets/build/him.webp";
 import himTop from "@/assets/build/him-top.webp";
-import base from "@/assets/build/base.webp";
-import colL from "@/assets/build/colL.webp";
-import colR from "@/assets/build/colR.webp";
-import roof from "@/assets/build/roof.webp";
-import flag from "@/assets/build/flag.webp";
-import dims from "@/assets/build/dims.webp";
-import iconBulb from "@/assets/build/icon-bulb.webp";
-import iconDb from "@/assets/build/icon-db.webp";
-import iconShield from "@/assets/build/icon-shield.webp";
-import iconChart from "@/assets/build/icon-chart.webp";
 
-// "Build" scene. Him (kneeling, ruler) is a still illustration. The house is cut into pieces, and every piece
-// arrives on its own, one after another, falling in from the top of the screen (they come from the meeting
-// scene above), each with its own character: base slides in from the left, walls stack row by row, roof opens from the ridge, flag ripples, ideas flash,
-// the database drops disc by disc, the shield closes from its edges, the chart grows bar by bar. The dimension lines are drawn like a pen stroke.
+// "Build" scene. Him (kneeling, ruler) is a still illustration. The house is real SVG, drawn in code in the same
+// ink style (ink outline, light hatching, flat blue and yellow), so every edge is crisp. Every part arrives on its own,
+// one after another, falling in from the top of the screen (they come from the meeting scene above). Parts are built
+// from several components that cascade in, so nothing arrives as one solid block, and each has its own character:
+// base planks slide in left to right, posts and beams drop in sequence, the rooms open, the ideas bulb opens and flashes,
+// the database drops disc by disc, the shield lands and gets its keyhole stamped, the chart's bars fall in one by one and
+// the line draws, the roof opens from the ridge, the flag pole grows and the cloth ripples, the dimension lines draw like pen strokes.
 // Motion: transform, opacity and stroke-dashoffset only. Reduced motion: final state, no pin.
 
 const INK = "#111827";
+const BLUE = "#7FA0E8", BLUE_L = "#A9C0F2", NAVY = "#1E3A8A", ROOF = "#3B63C9", YEL = "#FDE047", PAPER = "#FAFAFA";
 const SW = 1000, SH = 928; // stage in px, scaled to fit
-const FALL = 760; // how far above its place a piece starts
+const FALL = 520; // how far above its place a part starts
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const outBack = (t) => { const c1 = 0.8, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
-
-// pieces: x, y, w, h in stage px (cut from the house drawing, same position as in the drawing)
-const PIECES = { base: [465, 810, 476, 52], colL: [516, 482, 203, 328], colR: [719, 482, 185, 328], roof: [519, 352, 385, 130], flag: [712, 254, 249, 98], dims: [501, 345, 496, 581] };
-const SRC = { base, colL, colR, roof, flag, dims };
-// icons: centre in the room, size
-const ICONS = {
-  bulb: { src: iconBulb, c: [629, 562], w: 98, h: 103 },
-  db: { src: iconDb, c: [801, 566], w: 76, h: 95 },
-  shield: { src: iconShield, c: [636, 733], w: 87, h: 103 },
-  chart: { src: iconChart, c: [799, 738], w: 104, h: 97 },
-};
-const iconBox = (n) => { const { c, w, h } = ICONS[n]; return [c[0] - w / 2, c[1] - h / 2, w, h]; };
-// scroll windows of each piece: [start, end]
-const T = {
-  base: [0.04, 0.13], colL: [0.12, 0.21], colR: [0.18, 0.27],
-  bulb: [0.27, 0.36], db: [0.32, 0.41], shield: [0.37, 0.46], chart: [0.42, 0.51],
-  roof: [0.53, 0.63], flag: [0.63, 0.71],
-  d1: [0.72, 0.77], d2: [0.75, 0.83], d3: [0.81, 0.88],
-};
+const outBack = (t) => { const c1 = 0.7, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const tt = (v, [a, b]) => clamp01((v - a) / (b - a));
+const w = (a, d) => [a, a + d];
 
-// A piece arrives as a wave: it is cut into strips (columns or rows) and each strip flies in from the top
-// of the screen a little after the one before it. `order` says which strip leads. Smooth, eased, no bounce.
-const Strip = ({ p, src, box, n, i, orient, d, win, dx0 = 0, grow, wave, origin, z }) => {
-  const [x, y, w, h] = box;
-  const span = win[1] - win[0];
-  const dur = span * 0.55;
-  const start = win[0] + (span - dur) * d;
-  const yy = useTransform(p, (v) => {
-    const t = clamp01((v - start) / dur);
-    let off = -FALL * (1 - outBack(t));
-    if (wave && t >= 1) off += Math.sin(v * 60 - i * 0.9) * wave;
-    return off;
-  });
-  const xx = useTransform(p, (v) => dx0 * (1 - outBack(clamp01((v - start) / dur))));
-  const opacity = useTransform(p, (v) => clamp01((v - start) / (dur * 0.25)));
-  const scaleY = useTransform(p, (v) => {
-    if (!grow) return 1;
-    const g = clamp01((v - (win[1] + 0.005 + i * 0.012)) / 0.05);
-    return 0.2 + 0.8 * (1 - Math.pow(1 - g, 3));
-  });
-  const sw = orient === "v" ? w / n : w;
-  const sh = orient === "h" ? h / n : h;
-  const l = orient === "v" ? Math.max(0, i * sw - 0.6) : 0;
-  const r = orient === "v" ? Math.max(0, w - (i + 1) * sw - 0.6) : 0;
-  const tp = orient === "h" ? Math.max(0, i * sh - 0.6) : 0;
-  const bt = orient === "h" ? Math.max(0, h - (i + 1) * sh - 0.6) : 0;
-  return (
-    <motion.img
-      src={src}
-      alt=""
-      draggable={false}
-      style={{ position: "absolute", left: x, top: y, width: w, height: h, x: xx, y: yy, opacity, scaleY, transformOrigin: origin || `${(orient === "v" ? (i + 0.5) * sw : w / 2)}px 100%`, clipPath: `inset(${tp}px ${r}px ${bt}px ${l}px)`, pointerEvents: "none", zIndex: z, willChange: "transform" }}
-    />
-  );
+// scroll windows [start, end] of each part
+const T = {
+  base: [0.04, 0.13],
+  postL: w(0.12, 0.07), postM: w(0.145, 0.07), postR: w(0.17, 0.07),
+  sill: w(0.19, 0.06), floor: w(0.215, 0.06), beam: w(0.24, 0.06),
+  roomTL: w(0.26, 0.04), roomTR: w(0.28, 0.04), roomBL: w(0.3, 0.04), roomBR: w(0.32, 0.04),
+  bulb: [0.35, 0.44], db: [0.4, 0.5], shield: [0.46, 0.55], chart: [0.51, 0.62],
+  roof: [0.64, 0.73], pole: [0.73, 0.77], flag: [0.76, 0.82],
+  d1: [0.84, 0.87], d2: [0.86, 0.91], d3: [0.9, 0.95],
 };
-// order functions: strip index -> 0..1 (0 leads)
+
+// ---- motion building blocks -------------------------------------------------------------------
+// a part that falls in from the top with a smooth ease and a very small overshoot
+const Drop = ({ p, win, dx0 = 0, from = FALL, sway = 0, children }) => {
+  const y = useTransform(p, (v) => -from * (1 - outBack(tt(v, win))));
+  const x = useTransform(p, (v) => { const t = tt(v, win); return dx0 * (1 - outBack(t)) + sway * Math.sin(t * Math.PI * 2) * (1 - t); });
+  const opacity = useTransform(p, (v) => clamp01(tt(v, win) / 0.25));
+  return <motion.g style={{ x, y, opacity }}>{children}</motion.g>;
+};
+// a part that is cut into strips (a wave): each strip falls a little after the one before it
+const Strips = ({ p, id, box, n, win, order, dx0, from, children }) => {
+  const [x, y, bw, bh] = box;
+  const span = win[1] - win[0], dur = span * 0.55;
+  return Array.from({ length: n }, (_, i) => {
+    const d = order(i, n);
+    const st = win[0] + (span - dur) * d;
+    return (
+      <g key={i}>
+        <clipPath id={`${id}-${i}`}><rect x={x + (i * bw) / n - 0.6} y={y - 4} width={bw / n + 1.2} height={bh + 8} /></clipPath>
+        <Drop p={p} win={[st, st + dur]} dx0={dx0} from={from}><g clipPath={`url(#${id}-${i})`}>{children}</g></Drop>
+      </g>
+    );
+  });
+};
 const ltr = (i, n) => i / (n - 1);
 const centerOut = (i, n) => Math.abs(i - (n - 1) / 2) / ((n - 1) / 2);
-const edgesIn = (i, n) => 1 - centerOut(i, n);
-const Strips = ({ p, name, icon, n, orient = "v", order = ltr, dx0, grow, wave, origin, z = 1 }) => {
-  const box = icon ? iconBox(name) : PIECES[name];
-  const src = icon ? ICONS[name].src : SRC[name];
-  const win = T[name];
-  return Array.from({ length: n }, (_, i) => <Strip key={i} p={p} src={src} box={box} n={n} i={i} orient={orient} d={order(i, n)} win={win} dx0={dx0} grow={grow} wave={wave} origin={origin} z={z} />);
+// a part that opens in place (scale + opacity)
+const Open = ({ p, win, cx, cy, children }) => {
+  const scale = useTransform(p, (v) => 0.55 + 0.45 * outBack(tt(v, win)));
+  const opacity = useTransform(p, (v) => clamp01(tt(v, win) / 0.5));
+  return <motion.g style={{ scale, opacity, transformOrigin: `${cx}px ${cy}px` }}>{children}</motion.g>;
+};
+// a line that draws itself
+const Line = ({ p, win, d, ...rest }) => {
+  const pathLength = useTransform(p, (v) => Math.max(0.001, tt(v, win)));
+  return <motion.path d={d} fill="none" style={{ pathLength }} {...rest} />;
+};
+const Fade = ({ p, win, children }) => {
+  const opacity = useTransform(p, (v) => tt(v, win));
+  return <motion.g style={{ opacity }}>{children}</motion.g>;
 };
 
-// ideas flash: a yellow ring opens when the bulb has landed
-const Ring = ({ p }) => {
-  const [c0, c1] = ICONS.bulb.c;
-  const w = T.bulb;
-  const a = w[1] - 0.005;
-  const opacity = useTransform(p, [a, a + 0.01, a + 0.06], [0, 0.9, 0]);
-  const scale = useTransform(p, [a, a + 0.06], [0.5, 2.2]);
-  return <motion.div aria-hidden="true" style={{ position: "absolute", left: c0 - 60, top: c1 - 60, width: 120, height: 120, borderRadius: "50%", border: "4px solid #FDE047", boxShadow: "0 0 0 1.5px #111827 inset", opacity, scale, pointerEvents: "none", zIndex: 3 }} />;
-};
+// ---- the house, in stage px -------------------------------------------------------------------
+const XL = 540, XM = 711, XR = 889, PW = 14;
+const ROOMS = { TL: [554, 479, 157, 143], TR: [725, 479, 164, 143], BL: [554, 636, 157, 175], BR: [725, 636, 164, 175] };
+const Hatch = () => (
+  <pattern id="bs-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+    <line x1="0" y1="0" x2="0" y2="5" stroke={INK} strokeWidth="0.9" opacity="0.38" />
+  </pattern>
+);
 
-// the dimension lines: drawn like pen strokes through a mask, revealing the picture
-const Dims = ({ p }) => {
-  const [x, y, w, h] = PIECES.dims;
-  const l1 = useTransform(p, (v) => Math.max(0.001, tt(v, T.d1)));
-  const l2 = useTransform(p, (v) => Math.max(0.001, tt(v, T.d2)));
-  const l3 = useTransform(p, (v) => Math.max(0.001, tt(v, T.d3)));
+const Plate = () => (
+  <g strokeLinejoin="round" stroke={INK} strokeWidth="3">
+    <polygon points="486,811 924,811 940,826 468,826" fill="#F1F1F1" />
+    <rect x="468" y="826" width="472" height="31" fill={PAPER} />
+    <rect x="468" y="826" width="472" height="31" fill="url(#bs-hatch)" stroke="none" opacity="0.7" />
+  </g>
+);
+const Post = ({ x }) => (
+  <g stroke={INK} strokeWidth="2.6">
+    <rect x={x} y="463" width={PW} height="356" fill={PAPER} />
+    <rect x={x + 8} y="463" width={PW - 8} height="356" fill="url(#bs-hatch)" stroke="none" />
+  </g>
+);
+const Beam = ({ x, y, bw, h = 14 }) => (
+  <g stroke={INK} strokeWidth="2.6">
+    <rect x={x} y={y} width={bw} height={h} fill={PAPER} />
+    <rect x={x} y={y + h - 5} width={bw} height="5" fill="url(#bs-hatch)" stroke="none" />
+  </g>
+);
+const Room = ({ r }) => {
+  const [x, y, rw, rh] = r;
+  const ix = 17, iy = 15;
   return (
-    <svg width={SW} height={SH} viewBox={`0 0 ${SW} ${SH}`} style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 4 }}>
-      <defs>
-        <mask id="bs-dims" maskUnits="userSpaceOnUse" x="0" y="0" width={SW} height={SH}>
-          <motion.path d="M738 356 L985 356" stroke="#fff" strokeWidth="46" fill="none" style={{ pathLength: l1 }} />
-          <motion.path d="M956 340 L956 826" stroke="#fff" strokeWidth="130" fill="none" style={{ pathLength: l2 }} />
-          <motion.path d="M500 892 L915 892" stroke="#fff" strokeWidth="130" fill="none" style={{ pathLength: l3 }} />
-        </mask>
-      </defs>
-      <image href={dims} x={x} y={y} width={w} height={h} mask="url(#bs-dims)" />
-    </svg>
+    <g stroke={INK} strokeWidth="1.8" strokeLinejoin="round">
+      <rect x={x} y={y} width={rw} height={rh} fill={PAPER} stroke="none" />
+      <polygon points={`${x},${y} ${x + ix},${y + iy} ${x + ix},${y + rh - iy} ${x},${y + rh}`} fill="url(#bs-hatch)" />
+      <polygon points={`${x + rw},${y} ${x + rw - ix},${y + iy} ${x + rw - ix},${y + rh - iy} ${x + rw},${y + rh}`} fill="url(#bs-hatch)" />
+      <polygon points={`${x},${y} ${x + rw},${y} ${x + rw - ix},${y + iy} ${x + ix},${y + iy}`} fill="#EDEDED" />
+      <polygon points={`${x},${y + rh} ${x + rw},${y + rh} ${x + rw - ix},${y + rh - iy} ${x + ix},${y + rh - iy}`} fill="#F4F4F4" />
+      <rect x={x + ix} y={y + iy} width={rw - 2 * ix} height={rh - 2 * iy} fill="none" />
+    </g>
+  );
+};
+const Roof = () => (
+  <g strokeLinejoin="round" strokeLinecap="round">
+    <polygon points="540,463 716,372 716,463" fill="url(#bs-hatch)" opacity="0.75" />
+    <polygon points="728,372 906,463 728,463" fill="url(#bs-hatch)" opacity="0.75" />
+    <rect x="718" y="372" width="9" height="92" fill={PAPER} stroke={INK} strokeWidth="2.2" />
+    <polyline points="534,468 722,368 910,468" fill="none" stroke={INK} strokeWidth="2.4" />
+    <polyline points="518,466 722,356 926,466" fill="none" stroke={ROOF} strokeWidth="7" />
+    <polyline points="518,462 722,352 926,462" fill="none" stroke={INK} strokeWidth="3.2" />
+    <polyline points="518,470 722,360 926,470" fill="none" stroke={INK} strokeWidth="2" />
+    <rect x="713" y="346" width="18" height="12" fill={PAPER} stroke={INK} strokeWidth="2.4" />
+  </g>
+);
+const FlagCloth = () => <path d="M726 265 C742 257 756 277 786 267 L774 281 L786 291 C758 299 742 279 726 287 Z" fill={YEL} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />;
+
+// ---- the four parts, drawn around (0,0) ----------------------------------------------------------
+const BulbGlass = () => (
+  <g strokeLinejoin="round" strokeLinecap="round" stroke={INK}>
+    <path d="M0 -34 C-22 -34 -34 -18 -34 -2 C-34 12 -24 20 -18 30 L18 30 C24 20 34 12 34 -2 C34 -18 22 -34 0 -34Z" fill={YEL} strokeWidth="3" />
+    <path d="M-6 24 L-6 8 C-6 -2 6 -2 6 8 L6 24" fill="none" strokeWidth="2.4" />
+    <rect x="-15" y="30" width="30" height="7" fill={BLUE} strokeWidth="2.2" />
+    <rect x="-13" y="37" width="26" height="7" fill={BLUE} strokeWidth="2.2" />
+    <rect x="-8" y="44" width="16" height="6" fill={BLUE} strokeWidth="2.2" />
+  </g>
+);
+const RAYS = [[-90], [-135], [-45], [-172], [-8]].map(([a]) => { const r = (a * Math.PI) / 180; return [Math.cos(r) * 47, Math.sin(r) * 47, Math.cos(r) * 60, Math.sin(r) * 60]; });
+const Disc = ({ y }) => (
+  <g stroke={INK} strokeWidth="2.6" strokeLinejoin="round">
+    <path d={`M-34 ${y} v26 a34 11 0 0 0 68 0 v-26`} fill={BLUE} />
+    <ellipse cx="0" cy={y} rx="34" ry="11" fill={BLUE_L} />
+    <circle cx="21" cy={y + 18} r="3.4" fill={YEL} strokeWidth="1.8" />
+  </g>
+);
+const ShieldBody = () => (
+  <g strokeLinejoin="round">
+    <path d="M0 -44 L38 -30 L38 6 C38 30 19 44 0 52 C-19 44 -38 30 -38 6 L-38 -30Z" fill="#BFD3F5" stroke={NAVY} strokeWidth="3.6" />
+    <path d="M0 -34 L29 -23 L29 5 C29 24 15 35 0 41 C-15 35 -29 24 -29 5 L-29 -23Z" fill="none" stroke={NAVY} strokeWidth="1.8" />
+  </g>
+);
+const Keyhole = () => (
+  <g fill={NAVY}>
+    <circle cx="0" cy="-4" r="8.5" />
+    <path d="M-5.5 2 L5.5 2 L9 25 L-9 25Z" strokeLinejoin="round" stroke={NAVY} strokeWidth="1.5" />
+  </g>
+);
+const BARS = [[-40, 22], [-18, 36], [4, 52], [26, 70]];
+const POLY = "M-32 10 L-10 -6 L12 4 L40 -30";
+
+// ---- the part groups --------------------------------------------------------------------------------
+const Bulb = ({ p, c }) => {
+  const rays = useTransform(p, (v) => tt(v, w(T.bulb[1] - 0.005, 0.04)));
+  const raysS = useTransform(p, (v) => 0.6 + 0.4 * easeOut(tt(v, w(T.bulb[1] - 0.005, 0.04))));
+  const ringO = useTransform(p, (v) => { const t = tt(v, w(T.bulb[1] - 0.005, 0.06)); return t <= 0 || t >= 1 ? 0 : 0.9 * (1 - t); });
+  const ringS = useTransform(p, (v) => 0.5 + 1.8 * tt(v, w(T.bulb[1] - 0.005, 0.06)));
+  return (
+    <g transform={`translate(${c[0]} ${c[1] - 4}) scale(1.05)`}>
+      <motion.circle cx="0" cy="0" r="52" fill="none" stroke={YEL} strokeWidth="5" style={{ opacity: ringO, scale: ringS, transformOrigin: "0px 0px" }} />
+      <Drop p={p} win={T.bulb}><BulbGlass /></Drop>
+      <motion.g style={{ opacity: rays, scale: raysS, transformOrigin: "0px -6px" }} stroke={YEL} strokeWidth="4" strokeLinecap="round">
+        {RAYS.map((r, i) => <line key={i} x1={r[0]} y1={r[1] - 6} x2={r[2]} y2={r[3] - 6} />)}
+      </motion.g>
+    </g>
+  );
+};
+const Database = ({ p, c }) => {
+  const [a, b] = T.db, s = (b - a) * 0.3;
+  return (
+    <g transform={`translate(${c[0]} ${c[1] + 2}) scale(1.1)`}>
+      <Drop p={p} win={[a, b - 2 * s * 0.5 - 0.02]}><Disc y={22} /></Drop>
+      <Drop p={p} win={[a + s * 0.8, b - s * 0.4]}><Disc y={-6} /></Drop>
+      <Drop p={p} win={[a + s * 1.6, b]}><Disc y={-34} /></Drop>
+    </g>
+  );
+};
+const Shield = ({ p, c }) => {
+  const [a, b] = T.shield;
+  const kh = [b - 0.01, b + 0.03];
+  const ks = useTransform(p, (v) => 1 + 1.1 * (1 - easeOut(tt(v, kh))));
+  const ko = useTransform(p, (v) => clamp01(tt(v, kh) / 0.4));
+  return (
+    <g transform={`translate(${c[0]} ${c[1] - 6}) scale(1.3)`}>
+      <Drop p={p} win={[a, b]} sway={5}><ShieldBody /></Drop>
+      <motion.g style={{ opacity: ko, scale: ks, transformOrigin: "0px 6px" }}><Keyhole /></motion.g>
+    </g>
+  );
+};
+const Chart = ({ p, c }) => {
+  const [a, b] = T.chart;
+  const span = (b - a) * 0.5;
+  const arr = useTransform(p, (v) => tt(v, [b + 0.015, b + 0.03]));
+  return (
+    <g transform={`translate(${c[0]} ${c[1] + 2}) scale(1.3)`}>
+      <Drop p={p} win={[a, a + span]}><line x1="-48" y1="40" x2="52" y2="40" stroke={INK} strokeWidth="2.6" strokeLinecap="round" /></Drop>
+      {BARS.map(([x, h], i) => (
+        <Drop key={i} p={p} win={[a + 0.02 + i * 0.012, a + 0.02 + i * 0.012 + span * 1.1]} sway={3}>
+          <rect x={x} y={40 - h} width="16" height={h} fill={BLUE} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        </Drop>
+      ))}
+      <Line p={p} win={[b - 0.005, b + 0.03]} d={POLY} stroke={INK} strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <Line p={p} win={[b - 0.005, b + 0.03]} d={POLY} stroke={YEL} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+      <motion.polygon points="49,-28.9 52,-42 39.8,-36.5" fill={YEL} stroke={INK} strokeWidth="2" strokeLinejoin="round" style={{ opacity: arr }} />
+    </g>
+  );
+};
+
+// the dimension lines, drawn like pen strokes
+const Dims = ({ p }) => {
+  const ah = (x, y, up) => `M${x - 6} ${y + (up ? 16 : -16)} L${x} ${y} L${x + 6} ${y + (up ? 16 : -16)} Z`;
+  return (
+    <g stroke={INK} strokeWidth="2" fill="none" strokeLinecap="round">
+      <Line p={p} win={T.d1} d="M738 356 L985 356" strokeDasharray="0" stroke={INK} strokeWidth="1.8" />
+      <Line p={p} win={T.d2} d="M958 356 L958 816" stroke={INK} strokeWidth="2.2" />
+      <Line p={p} win={T.d3} d="M508 892 L905 892" stroke={INK} strokeWidth="2.2" />
+      <Fade p={p} win={[T.d2[1] - 0.01, T.d2[1] + 0.01]}>
+        <path d={ah(958, 356, true)} fill={INK} stroke={INK} strokeWidth="1" />
+        <path d={ah(958, 816, false)} fill={INK} stroke={INK} strokeWidth="1" />
+        <path d="M944 816 L985 816 M950 466 L968 466 M959 457 L959 475 M950 629 L968 629 M959 620 L959 638" strokeWidth="1.8" />
+      </Fade>
+      <Fade p={p} win={[T.d3[1] - 0.012, T.d3[1] + 0.008]}>
+        <path d="M508 892 L524 886 L524 898 Z M905 892 L889 886 L889 898 Z" fill={INK} strokeWidth="1" />
+        <path d="M508 860 L508 922 M905 860 L905 922" strokeWidth="1.8" strokeDasharray="7 6" />
+      </Fade>
+    </g>
   );
 };
 
@@ -149,7 +269,7 @@ const BuildScene = ({ onOpenCases }) => {
   const still = useMotionValue(1);
   const p = reduce ? still : scrollYProgress;
   const [ready, setReady] = useState(!!reduce);
-  useMotionValueEvent(p, "change", (v) => setReady(v > 0.9));
+  useMotionValueEvent(p, "change", (v) => setReady(v > 0.93));
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -161,32 +281,44 @@ const BuildScene = ({ onOpenCases }) => {
     return () => ro.disconnect();
   }, []);
 
-  const btnOpacity = useTransform(p, [0.9, 0.96], [0, 1]);
-  const btnY = useTransform(p, [0.9, 0.96], [18, 0]);
-  const tabR = [[0, 0.01, 0.25, 0.27], [0.25, 0.27, 0.51, 0.53], [0.51, 0.53, 0.71, 0.73], [0.71, 0.73, 1, 1.01]];
-  const capR = [[0, 0, 0.25, 0.27], [0.25, 0.27, 0.51, 0.53], [0.51, 0.53, 0.71, 0.73], [0.71, 0.73, 1, 1]];
+  const btnOpacity = useTransform(p, [0.93, 0.98], [0, 1]);
+  const btnY = useTransform(p, [0.93, 0.98], [18, 0]);
+  const tabR = [[0, 0.01, 0.23, 0.25], [0.23, 0.25, 0.62, 0.64], [0.62, 0.64, 0.82, 0.84], [0.82, 0.84, 1, 1.01]];
+  const capR = [[0, 0, 0.23, 0.25], [0.23, 0.25, 0.62, 0.64], [0.62, 0.64, 0.82, 0.84], [0.82, 0.84, 1, 1]];
+  const room = (key) => { const r = ROOMS[key]; return [r[0] + r[2] / 2, r[1] + r[3] / 2]; };
 
   return (
-    <div ref={pin} className="relative" style={reduce ? undefined : { height: "360svh" }}>
+    <div ref={pin} className="relative" style={reduce ? undefined : { height: "421svh" }}>
       <div className={reduce ? "" : "sticky top-0 h-[100svh] flex items-center md:pt-14 overflow-hidden"}>
         <div className="w-full flex flex-col md:flex-row-reverse items-center gap-5 md:gap-10 lg:gap-14">
           <div className="w-full md:w-[52%] shrink-0" style={{ maxWidth: "min(100%, calc((100svh - 150px) * 1.078))" }}>
             <div ref={wrap} role="img" aria-label={C.alt} className="relative w-full select-none" style={{ aspectRatio: `${SW} / ${SH}`, overflow: "hidden" }}>
               <div style={{ width: SW, height: SH, transform: `scale(${k})`, transformOrigin: "0 0", position: "absolute", left: 0, top: 0 }}>
-                <img src={him} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: SW, height: SH, zIndex: 0 }} />
-                <Strips p={p} name="base" n={8} order={ltr} dx0={-160} />
-                <Strips p={p} name="colL" n={6} orient="h" order={(i, n) => 1 - i / (n - 1)} dx0={30} z={1} />
-                <Strips p={p} name="colR" n={6} orient="h" order={(i, n) => 1 - i / (n - 1)} dx0={-30} z={1} />
-                <Strips p={p} icon name="bulb" n={5} order={centerOut} z={3} />
-                <Ring p={p} />
-                <Strips p={p} icon name="db" n={3} orient="h" order={(i, n) => 1 - i / (n - 1)} z={3} />
-                <Strips p={p} icon name="shield" n={5} order={edgesIn} z={3} />
-                <Strips p={p} icon name="chart" n={5} order={ltr} grow z={3} />
-                <Strips p={p} name="roof" n={8} order={centerOut} z={2} />
-                <Strips p={p} name="flag" n={6} order={ltr} wave={3} z={2} />
-                <Dims p={p} />
+                <img src={him} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: SW, height: SH }} />
+                <svg width={SW} height={SH} viewBox={`0 0 ${SW} ${SH}`} style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }}>
+                  <defs><Hatch /></defs>
+                  <Strips p={p} id="bs-plate" box={[468, 811, 472, 46]} n={6} win={T.base} order={ltr} dx0={-170}><Plate /></Strips>
+                  <Drop p={p} win={T.postL}><Post x={XL} /></Drop>
+                  <Drop p={p} win={T.postM}><Post x={XM} /></Drop>
+                  <Drop p={p} win={T.postR}><Post x={XR} /></Drop>
+                  <Drop p={p} win={T.sill} dx0={-60}><Beam x={534} y={811} bw={375} h={12} /></Drop>
+                  <Drop p={p} win={T.floor} dx0={60}><Beam x={536} y={622} bw={371} /></Drop>
+                  <Drop p={p} win={T.beam} dx0={-60}><Beam x={534} y={463} bw={375} h={16} /></Drop>
+                  {Object.entries(ROOMS).map(([key, r]) => (
+                    <Open key={key} p={p} win={T[`room${key}`]} cx={r[0] + r[2] / 2} cy={r[1] + r[3] / 2}><Room r={r} /></Open>
+                  ))}
+                  <Bulb p={p} c={room("TL")} />
+                  <Database p={p} c={room("TR")} />
+                  <Shield p={p} c={room("BL")} />
+                  <Chart p={p} c={room("BR")} />
+                  <Strips p={p} id="bs-roof" box={[518, 346, 408, 126]} n={8} win={T.roof} order={centerOut}><Roof /></Strips>
+                  <Line p={p} win={T.pole} d="M722 346 L722 262" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+                  <Fade p={p} win={[T.pole[1] - 0.01, T.pole[1]]}><circle cx="722" cy="257" r="5.5" fill={PAPER} stroke={INK} strokeWidth="2.4" /></Fade>
+                  <Strips p={p} id="bs-flag" box={[724, 252, 66, 50]} n={5} win={T.flag} order={ltr} from={260}><FlagCloth /></Strips>
+                  <Dims p={p} />
+                </svg>
                 {/* the hand and ruler stay in front of the roof */}
-                <img src={himTop} alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: SW, height: 470, zIndex: 5 }} />
+                <img src={himTop} alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: SW, height: 470 }} />
               </div>
             </div>
           </div>
