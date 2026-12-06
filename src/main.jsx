@@ -12,6 +12,3 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </LanguageProvider>
   </React.StrictMode>,
 )
-
-// Hand off from the boot loader in index.html to the app's own intro (both are black).
-requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('boot')?.remove()))
