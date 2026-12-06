@@ -55,9 +55,78 @@
     })(window,document);
     </script>
     <!-- END PLERDY CODE -->
+    <style>
+      /* Static copy of the page for crawlers, link previews and screen readers. React replaces it on load. */
+      #root > .static-content { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+        <div id="root">
+      <div class="static-content">
+        <header>
+          <p>Damascus, Syria</p>
+          <h1>Assad Allah Alebrahim, Product Owner &amp; Business Analyst</h1>
+          <p>The bridge between your needs and the complexity of code. I lead system builds with teams of any size, or solo on individual projects. Whatever you need, your project is a story we tell together.</p>
+          <nav aria-label="Main">
+            <a href="#situations">How I help</a>
+            <a href="#work">Selected work</a>
+            <a href="#clients">Client work</a>
+            <a href="#trust">Why trust me</a>
+            <a href="#contact">Contact</a>
+            <a href="/Assad_Allah_CV.pdf">Download CV</a>
+          </nav>
+        </header>
+        <main>
+          <section>
+            <h2>How I help</h2>
+            <p>I improve and develop businesses. I solve business problems and I speak the dev team's language. And I can deliver a complete project, from A to Z.</p>
+            <ul>
+              <li>Your POS goes down and sales are lost: I build you a backup system that keeps selling through the outage and syncs every sale back.</li>
+              <li>Your system is old, undocumented, untested: I re-analyze it from scratch and hand it back documented and tested.</li>
+              <li>No ready-made solution fits your business: I build you a tailored MVP.</li>
+              <li>You want to grow online: I lead marketing, automation, and AI agents.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>Selected work: real projects, real problems</h2>
+            <p>Products I founded, and client work behind them.</p>
+            <h3>My products</h3>
+            <ul>
+              <li><strong>VocabMaster</strong> (MVP): a language-learning platform with spaced repetition and live video classrooms, built with AI agents. LangGraph, Django, React.</li>
+              <li><strong>Sheikh Al Jabal</strong> (MVP in development): a market model with no ready-made solution, an e-commerce store and a POS in the same system. Flutter, Supabase.</li>
+              <li><strong>Backup POS</strong> (working MVP): a phone app that keeps selling while the cash register system is down, and syncs every sale back the moment it returns. Flutter, offline-first.</li>
+              <li><strong>NeonRadar</strong> (open-source contribution): a graph investigation platform for anti-money-laundering work, contributed during my training at Robotat Technologies. Neo4j, Python.</li>
+              <li><strong>Clinic management SaaS</strong> (MVP, one clinic on board): a multi-clinic SaaS for management and bookings.</li>
+            </ul>
+            <h3>Client work</h3>
+            <ul>
+              <li>Damascus Governorate: Decree 66 Land Management System. Zero downtime.</li>
+              <li>WAFA Telecom: e-Care Portal and Self-Service Kiosk. 60% less customer service intervention.</li>
+              <li>Bayvero: US Car Repair and Oil Change SaaS. 26 to 14 clicks, 90% part-match accuracy.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>Why trust me</h2>
+            <p>I stay until it runs, and grows.</p>
+            <ul>
+              <li>Systems running today at real businesses: two supermarkets and a clinic.</li>
+              <li>Cross-sector experience: telecom, government, restaurants and retail, marketing.</li>
+              <li>Certified in AI and LangGraph, applied in real products.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>Contact</h2>
+            <p>One call is enough. Start the dialogue.</p>
+            <ul>
+              <li><a href="https://wa.me/963992397741">WhatsApp: +963 992397741</a></li>
+              <li><a href="mailto:contact@asad-allah.com">contact@asad-allah.com</a></li>
+              <li><a href="https://www.facebook.com/AssadAllahAlebrahim/">Facebook</a></li>
+              <li><a href="https://x.com/a93445_allah">X</a></li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
