@@ -6,10 +6,9 @@ import { caseFilesEn } from "@/data/caseFilesEn";
 import { caseFilesAr } from "@/data/caseFilesAr";
 import MaskTitle from "@/components/ui/MaskTitle";
 import Slide from "@/components/ui/Slide";
-import BuilderScene from "./BuilderScene";
+import BuildScene from "./BuildScene";
 import WorksPinned from "./WorksPinned";
 import WorksMobile from "./WorksMobile";
-import { builderScenes } from "@/data/builderScenes";
 
 // Compact selected work: real product visuals, two lines each, click-through to the case file.
 const PRODUCT_IDS = ["vocabmaster", "sheikh", "backup-pos", "neonradar", "clinics"];
@@ -32,7 +31,7 @@ const WorksCompact = ({ onOpenCase, onOpenAllCases }) => {
         <p className="text-gray-600 text-sm md:text-2xl leading-[1.6] mb-10 md:mb-14">{C.intro}</p>
 
         <div className="mb-14 md:mb-20">
-          <BuilderScene src={builderScenes.build.src} under={builderScenes.build.under} line={builderScenes.build.line} flip />
+          <BuildScene onOpenCases={onOpenAllCases} />
         </div>
 
       </div>
