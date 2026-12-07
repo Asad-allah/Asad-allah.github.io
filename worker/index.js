@@ -25,8 +25,8 @@ function fixName(t) {
   return t
     .replace(/(?<![\u0621-\u064A])[أإا]?[سص][اعأ]?[دطتضذ]\s*الله(?![\u0621-\u064A])/g, "أسد الله")
     .replace(/ا?ل[إأا]?براهيم/g, "الإبراهيم")
-    .replace(/\bAs{1,2}a{1,2}[dt]?\s*-?\s*Allah\b/gi, "Assad Allah")
-    .replace(/\bAs{1,2}a{1,2}[dt]?allah\b/gi, "Assad Allah")
+    .replace(/(?<![@.\/\w-])As{1,2}a{1,2}[dt]?\s*-?\s*Allah\b(?![-.]?(?:com|github))/gi, "Assad Allah")
+    .replace(/(?<![@.\/\w-])As{1,2}a{1,2}[dt]?allah\b(?![-.]?(?:com|github))/gi, "Assad Allah")
     .replace(/\bAl[- ]?Ebrahim\b|\bAlibrahim\b|\bAlebraheem\b|\bAl-?Ibrahim\b/gi, "Alebrahim");
 }
 const SECTIONS = new Set(["hero", "how-i-help", "work", "case-studies", "services", "about", "contact", "other"]);
@@ -95,10 +95,23 @@ export default {
       contents: msgs,
       generationConfig: { temperature: 0.2, maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: env.THINKING_LEVEL || "low" } },
     });
-    // Try the main model, retry on Google overload (503/500), then fall back to the fast model.
-    const models = [env.GEMINI_MODEL, env.GEMINI_MODEL, env.FALLBACK_MODEL || "gemini-3.5-flash-lite", env.FALLBACK_MODEL || "gemini-3.5-flash-lite"].filter((m, i, a) => m && (i < 2 || m !== env.GEMINI_MODEL || a.indexOf(m) === i));
+    // Free path: Cloudflare Workers AI (model ids start with @cf/). Falls through to Gemini on any error.
     let up;
-    for (let i = 0; i < models.length; i++) {
+    if (env.AI && String(env.GEMINI_MODEL).startsWith("@cf/")) {
+      try {
+        const chat = [{ role: "system", content: system }, ...msgs.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.parts[0].text }))];
+        const st = await Promise.race([
+          env.AI.run(env.GEMINI_MODEL, { messages: chat, stream: true, max_tokens: 700, temperature: 0.2 }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000)),
+        ]);
+        if (st && typeof st.getReader === "function") up = { ok: true, body: st, status: 200 };
+      } catch { up = null; }
+    }
+    // Try the main model, retry on Google overload (503/500), then fall back to the fast model.
+    const fb = env.FALLBACK_MODEL || "gemini-3.5-flash-lite";
+    const cf = String(env.GEMINI_MODEL).startsWith("@cf/");
+    const models = cf || env.GEMINI_MODEL === fb ? [fb, fb] : [env.GEMINI_MODEL, env.GEMINI_MODEL, fb, fb];
+    for (let i = 0; i < models.length && !(up && up.ok && up.body); i++) {
       up = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(models[i])}:streamGenerateContent?alt=sse`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
@@ -125,7 +138,7 @@ export default {
           if (!l.startsWith("data:")) continue;
           try {
             const j = JSON.parse(l.slice(5));
-            out += (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+            out += (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("") + (typeof j.response === "string" ? j.response : "") + (j.choices?.[0]?.delta?.content || "");
           } catch { /* ignore partial */ }
         }
         if (out.length > HOLD) { const cut = out.length - HOLD; ctl.enqueue(enc.encode(fixName(out.slice(0, cut)))); out = out.slice(cut); }
