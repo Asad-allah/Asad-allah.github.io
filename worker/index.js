@@ -100,7 +100,7 @@ export default {
         generationConfig: { temperature: 0.2, maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: env.THINKING_LEVEL || "low" } },
       }),
     });
-    if (!up.ok || !up.body) return json({ error: up.status === 429 ? "busy" : "upstream" }, up.status === 429 ? 429 : 502, c.headers);
+    if (!up.ok || !up.body) return json({ error: up.status === 429 ? "busy" : "upstream", status: up.status }, up.status === 429 ? 429 : 502, c.headers);
 
     // Turn Gemini SSE into a plain text stream.
     const dec = new TextDecoder(), enc = new TextEncoder();
