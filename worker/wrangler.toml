@@ -5,6 +5,10 @@ compatibility_date = "2026-12-01"
 [vars]
 # Model is a variable so it can change without code edits. Check the current free model at ai.google.dev.
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-ALLOWED_ORIGINS = "https://asad-allah.com,https://www.asad-allah.com,http://localhost:5173,http://localhost:4173"
+ALLOWED_ORIGINS = "https://asad-allah.com,https://www.asad-allah.com,https://instinct-asadallah.github.io,http://localhost:5173,http://localhost:4173"
 
 # The key is NOT here. Set it as a secret:  npx wrangler secret put GEMINI_API_KEY
+
+# No logs, no traces: conversations are not stored by the Worker.
+[observability]
+enabled = false
