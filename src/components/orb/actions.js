@@ -12,6 +12,8 @@ export const ACTIONS = {
   nav_cases: A("Open case studies", "افتح دراسات الحالة", nav("view", "cases"), "↗"),
   nav_services: A("See services", "شوف الخدمات", nav("view", "services"), "↗"),
   nav_about: A("About him", "عنه", nav("view", "about"), "↗"),
+  nav_book: A("Book a call", "احجز مكالمة", nav("section", "book"), "◷"),
+  link_book: A("Pick a time (Cal.com)", "اختر موعداً (Cal.com)", link("https://cal.com/assad-allah/intro-call"), "◷"),
   nav_contact: A("Contact page", "صفحة التواصل", nav("view", "contact"), "↗"),
   case_governorate: A("Case: Damascus Governorate", "حالة: محافظة دمشق", nav("case", "governorate"), "↗"),
   case_wafa: A("Case: WAFA Telecom", "حالة: وفا للاتصالات", nav("case", "wafa"), "↗"),

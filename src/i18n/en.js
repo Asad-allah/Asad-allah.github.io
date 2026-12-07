@@ -17,6 +17,7 @@ const en = {
     services: "Services",
     about: "About",
     contact: "Contact",
+    book: "Book a call",
     cv: "CV Download",
   },
   hero: {

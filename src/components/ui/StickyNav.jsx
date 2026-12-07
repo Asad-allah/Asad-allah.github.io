@@ -95,6 +95,9 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 <button type="button" onClick={() => onGoHome?.("contact")} className={linkCls}>
                     {t("nav.contact")}
                 </button>
+                <button type="button" onClick={() => onGoHome?.("book")} className="ms-auto bg-yellow-300 text-gray-900 px-4 py-1.5 border border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors">
+                    {t("nav.book")}
+                </button>
             </motion.nav>
 
             {/* Mobile: hamburger sits opposite the language toggle (mirrored in Arabic); drawer opens from the same side */}
@@ -146,7 +149,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                             </div>
 
                             <nav className="mt-6 flex flex-col" aria-label="Menu">
-                                {[...viewItems.map((i) => ({ key: i.view, label: t(i.labelKey), run: () => onOpenView?.(i.view) })), { key: "contact", label: t("nav.contact"), run: () => onGoHome?.("contact"), active: atContact }].map((l, idx) => (
+                                {[...viewItems.map((i) => ({ key: i.view, label: t(i.labelKey), run: () => onOpenView?.(i.view) })), { key: "contact", label: t("nav.contact"), run: () => onGoHome?.("contact"), active: atContact }, { key: "book", label: t("nav.book"), run: () => onGoHome?.("book") }].map((l, idx) => (
                                     <div key={l.key} className="overflow-hidden border-b border-gray-200">
                                         <motion.button
                                             type="button"
