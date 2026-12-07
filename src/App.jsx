@@ -210,9 +210,7 @@ function App() {
           <StickyNav onOpenView={openView} onGoHome={goHomeTo} inView={view !== null} />
         </Localized>
         <LanguageToggle />
-        {typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orb") && (
-          <Suspense fallback={null}><FloatingOrb /></Suspense>
-        )}
+        <Suspense fallback={null}><FloatingOrb /></Suspense>
         <DraftBadge />
 
         {/* Main Content */}

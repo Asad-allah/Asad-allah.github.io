@@ -13,7 +13,7 @@ const TEXT = {
     placeholder: "Type your question",
     send: "Send",
     close: "Close",
-    busy: "Too many questions right now. Please try again in a moment.",
+    busy: "The assistant is busy right now. Please try again in a minute, or email him at contact@asad-allah.com.",
     fail: "I could not answer just now. You can email contact@asad-allah.com.",
     note: "Your messages stay in this tab only.",
     source: "Source",
@@ -26,7 +26,7 @@ const TEXT = {
     placeholder: "اكتب سؤالك",
     send: "إرسال",
     close: "إغلاق",
-    busy: "عدد الأسئلة كبير الآن. جرّب بعد قليل.",
+    busy: "المساعد مشغول الآن. جرّب بعد دقيقة، أو راسله على contact@asad-allah.com.",
     fail: "ما قدرت أجاوب هلق. فيك تراسله على contact@asad-allah.com.",
     note: "رسائلك تبقى في هذه الصفحة فقط.",
     source: "المصدر",
@@ -69,13 +69,14 @@ export default function ChatPanel({ onClose, onPhase }) {
     const ctl = new AbortController(); abort.current = ctl;
     const setLast = (c) => setMsgs((m) => [...m.slice(0, -1), { role: "assistant", content: c }]);
     const FALL = ["link_email", "link_whatsapp"];
+    const EMAIL = "\n[[ACTIONS: " + FALL.join(",") + "]]";      // every failure still hands the visitor the contact buttons
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST", signal: ctl.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history.slice(-8).map((m) => ({ role: m.role, content: m.content })), section: currentSection(), greeted: true }),
       });
-      if (!res.ok || !res.body) { setLast(res.status === 429 ? tx.busy : tx.fail); return; }
+      if (!res.ok || !res.body) { setLast((res.status === 429 || res.status === 503 ? tx.busy : tx.fail) + EMAIL); return; }
       const rd = res.body.getReader(), dec = new TextDecoder();
       let acc = "";
       for (;;) {
@@ -84,11 +85,11 @@ export default function ChatPanel({ onClose, onPhase }) {
         acc += dec.decode(value, { stream: true });
         setLast(acc); onPhase && onPhase("talking");
       }
-      if (!acc.trim()) setLast(tx.fail);
+      if (!acc.trim()) setLast(tx.busy + EMAIL);
       else if (!/\[\[/.test(acc) && /contact@asad-allah\.com|wa\.me/i.test(acc)) setLast(acc.replace(/\s*$/, "") + "\n[[ACTIONS: link_email,link_whatsapp]]");
       else if (!/\[\[ACTIONS/i.test(acc) && /\[\[SRC:\s*none/i.test(acc)) setLast(acc.replace(/\s*$/, "") + "\n[[ACTIONS: " + FALL.join(",") + "]]");
     } catch (e) {
-      if (e.name !== "AbortError") setLast(tx.fail);
+      if (e.name !== "AbortError") setLast(tx.fail + EMAIL);
     } finally {
       setBusy(false); onPhase && onPhase(null);
     }
