@@ -17,4 +17,18 @@ r = await mod.default.fetch(req({ messages: [{ role: "assistant", content: "x" }
 calls = []; await mod.default.fetch(req({ messages: Array.from({ length: 10 }, () => ({ role: "user", content: "y".repeat(2100) })), section: "<script>" }), env);
 t("trims turns", calls[0].contents.length === 8); t("trims chars", calls[0].contents[0].parts[0].text.length === 2000); t("bad section -> other", calls[0].systemInstruction.parts[0].text.includes("section of the site: other"));
 r = await mod.default.fetch(req(null, "https://asad-allah.com", "GET"), env); t("GET 405", r.status === 405);
+
+// pickKnowledge: only the needed parts of the real knowledge file are sent
+const real = fs.readFileSync(new URL("../assistant/knowledge.md", import.meta.url), "utf8");
+const pk = (await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(new URL("./index.js", import.meta.url), "utf8").replace(/^import knowledge.*$/m, 'const knowledge = "KB";') + "\nexport { pickKnowledge };").toString("base64"))).pickKnowledge;
+let a = pk(real, ["How can I contact him?"]);
+t("contact question is small", a.length < real.length * 0.6 && a.includes("contact@asad-allah.com") && !a.includes("Arabic glossary") && !a.includes("Souccar"));
+t("unasked cases shrink", !a.includes("rediscovered its logic") && a.includes("Damascus Governorate"));
+a = pk(real, ["Tell me about the Decree 66 land system"]);
+t("asked case is full", a.includes("rediscovered its logic") && !a.includes("analysis stage"));
+a = pk(real, ["شو بيشتغل؟"]);
+t("Arabic adds glossary", a.includes("Arabic glossary") && a.includes("Souccar"));
+a = pk(real, ["What projects has he built?"]);
+t("projects question gets all cases", a.includes("rediscovered") && a.includes("analysis stage"));
+t("ten cases mapped", pk(real, ["x"]).split("\n### ").length === 11);
 process.exit(fail ? 1 : 0);
