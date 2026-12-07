@@ -110,7 +110,8 @@ export default function ChatPanel({ open = true, onClose, onPhase }) {
     >
       {/* Header: who you are talking to */}
       <div className="flex items-center gap-3 px-4 py-3 bg-[#111827] text-white">
-        <span aria-hidden className="relative shrink-0 w-10 h-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,#60A5FA,#1D4ED8_55%,#0B1B4D)] shadow-[0_0_14px_rgba(59,130,246,0.7)]">
+        <span className="relative shrink-0 w-10 h-10">
+          <MiniOrb size={40} />
           <span className="absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-[#111827]" />
         </span>
         <div className="min-w-0 flex-1">
@@ -174,11 +175,21 @@ export default function ChatPanel({ open = true, onClose, onPhase }) {
   );
 }
 
+// Small CSS version of the main orb: dark glass sphere, slow drifting blue light, soft rim and highlight.
+function MiniOrb({ size }) {
+  return (
+    <span aria-hidden className="mini-orb shrink-0 relative inline-block rounded-full overflow-hidden" style={{ width: size, height: size }}>
+      <span className="mini-orb-flow" />
+      <span className="mini-orb-shine" />
+    </span>
+  );
+}
+
 function Bubble({ who, label, typing, children }) {
   const mine = who === "user";
   return (
     <div className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
-      {!mine && <span aria-hidden className="shrink-0 w-7 h-7 rounded-full bg-[radial-gradient(circle_at_35%_30%,#60A5FA,#1D4ED8_55%,#0B1B4D)]" />}
+      {!mine && <MiniOrb size={28} />}
       <div className={`max-w-[80%] ${mine ? "text-end" : ""}`}>
         <div className="font-mono text-[10px] uppercase tracking-wider rtl:tracking-normal text-gray-500 mb-0.5 px-0.5">{label}</div>
         <div className={`text-start whitespace-pre-wrap break-words px-3.5 py-2.5 text-[15px] leading-snug ${mine ? "bg-[#FDE047] text-[#111827] border border-[#111827] shadow-[3px_3px_0_rgba(17,24,39,0.9)]" : "bg-white border border-gray-300 shadow-[3px_3px_0_rgba(17,24,39,0.12)]"}`}>
