@@ -73,7 +73,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: c.ok ? 204 : 403, headers: c.headers });
     if (!c.ok) return json({ error: "forbidden" }, 403, c.headers);
     if (req.method !== "POST") return json({ error: "method" }, 405, c.headers);
-    if (!env.GEMINI_API_KEY) return json({ error: "not_configured" }, 503, c.headers);
+    if (!(env.GROQ_API_KEY || env.OPENROUTER_API_KEY || env.AI || (env.ALLOW_GEMINI === "1" && env.GEMINI_API_KEY))) return json({ error: "not_configured" }, 503, c.headers);
 
     if (limited(req.headers.get("CF-Connecting-IP") || "x")) return json({ error: "busy" }, 429, { ...c.headers, "Retry-After": "30" });
     const raw = await req.text();

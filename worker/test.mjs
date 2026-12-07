@@ -2,7 +2,7 @@
 import fs from "fs";
 let src = fs.readFileSync(new URL("./index.js", import.meta.url), "utf8").replace(/^import knowledge.*$/m, 'const knowledge = "KB";');
 const mod = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
-const env = { GEMINI_API_KEY: "k", GEMINI_MODEL: "m", ALLOWED_ORIGINS: "https://asad-allah.com" };
+const env = { GEMINI_API_KEY: "k", GEMINI_MODEL: "m", ALLOW_GEMINI: "1", CHAIN: "none:x", ALLOWED_ORIGINS: "https://asad-allah.com" };
 let calls = [];
 globalThis.fetch = async (u, o) => { calls.push(JSON.parse(o.body)); return new Response('data: {"candidates":[{"content":{"parts":[{"text":"hi "}]}}]}\n\ndata: {"candidates":[{"content":{"parts":[{"text":"there"}]}}]}\n\n'); };
 const req = (b, origin = "https://asad-allah.com", method = "POST") => new Request("https://w/", { method, headers: { Origin: origin }, body: method === "POST" ? (typeof b === "string" ? b : JSON.stringify(b)) : undefined });
