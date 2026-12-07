@@ -95,32 +95,47 @@ export default {
       contents: msgs,
       generationConfig: { temperature: 0.2, maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: env.THINKING_LEVEL || "low" } },
     });
-    // Free path: Cloudflare Workers AI (model ids start with @cf/). Falls through to Gemini on any error.
-    let up;
-    if (env.AI && String(env.GEMINI_MODEL).startsWith("@cf/")) {
+    // Provider chain, free first. CHAIN = comma list of "groq:<model>", "openrouter:<model>", "cf:<@cf/model>".
+    // Gemini is a metered last resort and stays OFF unless ALLOW_GEMINI is "1".
+    const chat = [{ role: "system", content: system }, ...msgs.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.parts[0].text }))];
+    const chain = String(env.CHAIN || "groq:openai/gpt-oss-120b,cf:@cf/qwen/qwen3-30b-a3b-fp8").split(",").map((x) => x.trim()).filter(Boolean);
+    let up = null;
+    for (const step of chain) {
+      const k = step.indexOf(":"), kind = step.slice(0, k), model = step.slice(k + 1);
       try {
-        const chat = [{ role: "system", content: system }, ...msgs.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.parts[0].text }))];
-        const st = await Promise.race([
-          env.AI.run(env.GEMINI_MODEL, { messages: chat, stream: true, max_tokens: 700, temperature: 0.2 }),
-          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000)),
-        ]);
-        if (st && typeof st.getReader === "function") up = { ok: true, body: st, status: 200 };
+        if (kind === "cf" && env.AI) {
+          const st = await Promise.race([
+            env.AI.run(model, { messages: chat, stream: true, max_tokens: 700, temperature: 0.2 }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 12000)),
+          ]);
+          if (st && typeof st.getReader === "function") up = { ok: true, body: st, status: 200 };
+        } else if ((kind === "groq" && env.GROQ_API_KEY) || (kind === "openrouter" && env.OPENROUTER_API_KEY)) {
+          const g = kind === "groq";
+          const r = await fetch(g ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + (g ? env.GROQ_API_KEY : env.OPENROUTER_API_KEY) },
+            body: JSON.stringify({ model, messages: chat, stream: true, max_tokens: 700, temperature: 0.2, ...(g && model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}) }),
+            signal: AbortSignal.timeout(12000),
+          });
+          if (r.ok && r.body) up = r;
+        }
       } catch { up = null; }
-    }
-    // Try the main model, retry on Google overload (503/500), then fall back to the fast model.
-    const fb = env.FALLBACK_MODEL || "gemini-3.5-flash-lite";
-    const cf = String(env.GEMINI_MODEL).startsWith("@cf/");
-    const models = cf || env.GEMINI_MODEL === fb ? [fb, fb] : [env.GEMINI_MODEL, env.GEMINI_MODEL, fb, fb];
-    for (let i = 0; i < models.length && !(up && up.ok && up.body); i++) {
-      up = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(models[i])}:streamGenerateContent?alt=sse`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: reqBody,
-        signal: AbortSignal.timeout(i < models.length - 1 ? 12000 : 25000),
-      }).catch(() => null);
       if (up && up.ok && up.body) break;
-      if (up && up.status !== 503 && up.status !== 500 && up.status !== 429) break;
-      if (i < models.length - 1) await new Promise((r) => setTimeout(r, 600));
+      up = null;
+    }
+    if (!(up && up.ok && up.body) && env.ALLOW_GEMINI === "1" && env.GEMINI_API_KEY) {
+      const fb = env.FALLBACK_MODEL || "gemini-3.5-flash-lite";
+      for (let i = 0; i < 2 && !(up && up.ok && up.body); i++) {
+        up = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(fb)}:streamGenerateContent?alt=sse`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: reqBody,
+          signal: AbortSignal.timeout(i < 1 ? 12000 : 25000),
+        }).catch(() => null);
+        if (up && up.ok && up.body) break;
+        if (up && up.status !== 503 && up.status !== 500 && up.status !== 429) break;
+        if (i < 1) await new Promise((r) => setTimeout(r, 600));
+      }
     }
     if (!up) return json({ error: "busy", status: 0 }, 503, c.headers);
     if (!up.ok || !up.body) return json({ error: up.status === 429 ? "busy" : "upstream", status: up.status }, up.status === 429 ? 429 : 502, c.headers);
