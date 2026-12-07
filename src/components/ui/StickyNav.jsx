@@ -95,7 +95,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 <button type="button" onClick={() => onGoHome?.("contact")} className={linkCls}>
                     {t("nav.contact")}
                 </button>
-                <button type="button" onClick={() => onGoHome?.("book")} className="ms-auto bg-yellow-300 text-gray-900 px-4 py-1.5 border border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors">
+                <button type="button" onClick={() => onGoHome?.("book")} className="bg-yellow-300 text-gray-900 px-4 py-1.5 border border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors">
                     {t("nav.book")}
                 </button>
             </motion.nav>
