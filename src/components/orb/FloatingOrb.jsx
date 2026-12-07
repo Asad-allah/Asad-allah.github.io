@@ -35,26 +35,36 @@ export default function FloatingOrb() {
   const size = useRef(100);
   const home = useRef({ x: 0, y: 0 });
   const lastMove = useRef(0);
-  const target = useRef(null);
-
+  
   const x = useMotionValue(-200);
   const y = useMotionValue(-200);
-  const sx = useSpring(x, { stiffness: 45, damping: 16 });
-  const sy = useSpring(y, { stiffness: 45, damping: 16 });
+  const sx = useSpring(x, { stiffness: 60, damping: 18 });
+  const sy = useSpring(y, { stiffness: 60, damping: 18 });
 
+  // The orb lives in its corner. It floats there (slow vertical bob, a smaller sideways sway), looks at the
+  // pointer and leans a little toward it, but never leaves a small zone around its corner spot.
   useEffect(() => {
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const place = (px, py) => {
-      const s = size.current;
-      x.set(clamp(px - s / 2, 4, window.innerWidth - s - 4));
-      y.set(clamp(py - s / 2, 4, window.innerHeight - s - 4));
-    };
+    const ZONE_X = 34, ZONE_Y = 44;                     // how far the pointer can pull it from its corner spot
+    const pull = { x: 0, y: 0 };
+    let raf, t0 = performance.now();
     const setHome = () => {
       size.current = window.innerWidth < 768 ? 100 : 120;
-      home.current = { x: rtlRef.current ? size.current / 2 + 8 : window.innerWidth - size.current / 2 - 8, y: window.innerHeight - size.current / 2 - 8 };
-      if (!target.current) place(home.current.x, home.current.y);
+      const s = size.current;
+      home.current = { x: rtlRef.current ? ZONE_X + 12 : window.innerWidth - s - ZONE_X - 12, y: window.innerHeight - s - ZONE_Y - 12 };
+    };
+    const frame = (now) => {
+      const t = (now - t0) / 1000;
+      const bobY = Math.sin(t * 0.9) * 9;               // slow up and down
+      const swayX = Math.sin(t * 0.55 + 1) * 4;         // sideways, smaller
+      const idleLook = Date.now() - lastMove.current > 4000;
+      const tx = idleLook ? 0 : pull.x, ty = idleLook ? 0 : pull.y;
+      x.set(home.current.x + clamp(tx, -ZONE_X, ZONE_X) + swayX);
+      y.set(home.current.y + clamp(ty, -ZONE_Y, ZONE_Y) + bobY);
+      raf = requestAnimationFrame(frame);
     };
     setHome();
+    x.set(home.current.x); y.set(home.current.y);
     const look = (cx, cy) => {
       const r = box.current && box.current.getBoundingClientRect();
       if (!r) return;
@@ -62,36 +72,25 @@ export default function FloatingOrb() {
       const m = Math.max(1, Math.hypot(dx, dy) / 140);
       input.current.lookX = Math.max(-1, Math.min(1, dx / 140 / Math.max(1, m)));
       input.current.lookY = Math.max(-1, Math.min(1, -dy / 140 / Math.max(1, m)));
+      const cxHome = home.current.x + size.current / 2, cyHome = home.current.y + size.current / 2;
+      pull.x = clamp((cx - cxHome) * 0.08, -ZONE_X, ZONE_X);
+      pull.y = clamp((cy - cyHome) * 0.08, -ZONE_Y, ZONE_Y);
     };
     const onMove = (e) => {
       if (openRef.current) return;
       lastMove.current = Date.now();
       look(e.clientX, e.clientY);
-      if (e.pointerType === "mouse") {
-        target.current = { x: e.clientX + 70, y: e.clientY + 70 };       // trails the cursor, never under it
-        place(target.current.x, target.current.y);
-      }
     };
-    const onDown = (e) => {
-      if (openRef.current) return;
-      lastMove.current = Date.now();
-      look(e.clientX, e.clientY);
-      if (e.pointerType !== "mouse") {                                   // finger: glide next to the touch
-        target.current = { x: e.clientX, y: e.clientY - 90 };
-        place(target.current.x, target.current.y);
-      }
-    };
+    const onDown = (e) => { lastMove.current = Date.now(); if (!openRef.current) look(e.clientX, e.clientY); };
     const idle = setInterval(() => {
-      if (target.current && Date.now() - lastMove.current > 4000) {       // rest in the corner, look at the page
-        target.current = null;
-        place(home.current.x, home.current.y);
-        input.current.lookX = -0.4; input.current.lookY = 0.3;
-      }
+      if (Date.now() - lastMove.current > 4000) { input.current.lookX = -0.4; input.current.lookY = 0.3; }
     }, 800);
+    raf = requestAnimationFrame(frame);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("resize", setHome);
     return () => {
+      cancelAnimationFrame(raf);
       clearInterval(idle);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
@@ -108,13 +107,7 @@ export default function FloatingOrb() {
   const toggle = (v) => {
     openRef.current = v;
     setOpen(v);
-    if (v) {                                    // park in the corner while chatting
-      target.current = null;
-      const s = size.current;
-      x.set(rtlRef.current ? 8 : window.innerWidth - s - 8);
-      y.set(window.innerHeight - s - 8);
-      input.current.lookX = -0.4; input.current.lookY = 0.3;
-    }
+    if (v) { input.current.lookX = -0.4; input.current.lookY = 0.3; }
   };
 
   const state = forceState || phase || (burst ? "talking" : hover ? "listening" : null);

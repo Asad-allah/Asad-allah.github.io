@@ -76,7 +76,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.5 }}
-                className="top-nav hidden md:flex fixed top-0 inset-x-0 z-50 items-center gap-8 ps-12 pe-28 h-14 bg-[#FAFAFA]/90 backdrop-blur border-b border-gray-200 text-[13px] rtl:text-[16px] font-mono font-extrabold rtl:font-black uppercase tracking-[0.25em] rtl:tracking-normal text-gray-800"
+                className="top-nav hidden md:flex fixed top-0 inset-x-0 z-50 items-center gap-2 lg:gap-5 xl:gap-8 ps-4 lg:ps-8 xl:ps-12 pe-28 h-14 whitespace-nowrap bg-[#FAFAFA]/90 backdrop-blur border-b border-gray-200 text-[13px] rtl:text-[16px] font-mono font-extrabold rtl:font-black uppercase tracking-[0.25em] rtl:tracking-normal text-gray-800 max-xl:text-[11px] max-xl:tracking-[0.04em] lg:max-xl:tracking-[0.1em] max-xl:rtl:text-[14px]"
             >
                 <button type="button" onClick={() => onGoHome?.("hero")} className="text-gray-900 hover:text-yellow-600 transition-colors">
                     <img src={`${import.meta.env.BASE_URL}images/brand/mark-light.svg`} alt="Asadallah" className="h-10 w-auto block" draggable="false" />
@@ -95,7 +95,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 <button type="button" onClick={() => onGoHome?.("contact")} className={linkCls}>
                     {t("nav.contact")}
                 </button>
-                <button type="button" onClick={() => onGoHome?.("book")} className="bg-yellow-300 text-gray-900 px-4 py-1.5 border border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors">
+                <button type="button" onClick={() => onGoHome?.("book")} className="shrink-0 bg-yellow-300 text-gray-900 px-3 xl:px-4 py-1.5 border border-gray-900 hover:bg-gray-900 hover:text-yellow-300 transition-colors">
                     {t("nav.book")}
                 </button>
             </motion.nav>
