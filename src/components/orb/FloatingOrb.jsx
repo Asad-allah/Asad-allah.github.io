@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion as Motion, useMotionValue, useSpring } from "framer-motion";
+import { motion as Motion, useMotionValue } from "framer-motion";
 import { GlowOrb } from "./GlowOrb";
 import ChatPanel from "./ChatPanel";
 import { useLang } from "@/i18n/LanguageContext";
@@ -38,20 +38,19 @@ export default function FloatingOrb() {
   
   const x = useMotionValue(-200);
   const y = useMotionValue(-200);
-  const sx = useSpring(x, { stiffness: 60, damping: 18 });
-  const sy = useSpring(y, { stiffness: 60, damping: 18 });
+  const sx = x, sy = y;
 
   // The orb lives in its corner. It floats there (slow vertical bob, a smaller sideways sway), looks at the
   // pointer and leans a little toward it, but never leaves a small zone around its corner spot.
   useEffect(() => {
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const ZONE_X = 34, ZONE_Y = 44;                     // how far the pointer can pull it from its corner spot
-    const pull = { x: 0, y: 0 };
+    const ZONE_X = 22, ZONE_Y = 28;                     // how far the pointer can pull it from its corner spot
+    const pull = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
     let raf, t0 = performance.now();
     const setHome = () => {
       size.current = window.innerWidth < 768 ? 100 : 120;
       const s = size.current;
-      home.current = { x: rtlRef.current ? ZONE_X + 12 : window.innerWidth - s - ZONE_X - 12, y: window.innerHeight - s - ZONE_Y - 12 };
+      home.current = { x: rtlRef.current ? ZONE_X + 4 : window.innerWidth - s - ZONE_X - 4, y: window.innerHeight - s - ZONE_Y - 4 };
     };
     const frame = (now) => {
       const t = (now - t0) / 1000;
@@ -59,8 +58,10 @@ export default function FloatingOrb() {
       const swayX = Math.sin(t * 0.55 + 1) * 4;         // sideways, smaller
       const idleLook = Date.now() - lastMove.current > 4000;
       const tx = idleLook ? 0 : pull.x, ty = idleLook ? 0 : pull.y;
-      x.set(home.current.x + clamp(tx, -ZONE_X, ZONE_X) + swayX);
-      y.set(home.current.y + clamp(ty, -ZONE_Y, ZONE_Y) + bobY);
+      cur.x += (clamp(tx, -ZONE_X, ZONE_X) - cur.x) * 0.06;      // eased, so the lean is soft
+      cur.y += (clamp(ty, -ZONE_Y, ZONE_Y) - cur.y) * 0.06;
+      x.set(home.current.x + cur.x + swayX);
+      y.set(home.current.y + cur.y + bobY);
       raf = requestAnimationFrame(frame);
     };
     setHome();
