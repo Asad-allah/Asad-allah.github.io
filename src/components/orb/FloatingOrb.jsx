@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion as Motion, useMotionValue, useSpring } from "framer-motion";
 import { GlowOrb } from "./GlowOrb";
 import ChatPanel from "./ChatPanel";
+import { useLang } from "@/i18n/LanguageContext";
 
 const STATES = [
   { id: null, label: "Idle" },
@@ -22,6 +23,10 @@ export default function FloatingOrb() {
   const [forceState, setForceState] = useState(forced ? forced.id : null);
   const [hover, setHover] = useState(false);
   const [burst, setBurst] = useState(false);
+  const { lang } = useLang();
+  const rtl = lang === "ar";
+  const rtlRef = useRef(rtl);
+  rtlRef.current = rtl;
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState(null);
   const openRef = useRef(false);
@@ -46,7 +51,7 @@ export default function FloatingOrb() {
     };
     const setHome = () => {
       size.current = window.innerWidth < 768 ? 100 : 120;
-      home.current = { x: window.innerWidth - size.current / 2 - 8, y: window.innerHeight - size.current / 2 - 8 };
+      home.current = { x: rtlRef.current ? size.current / 2 + 8 : window.innerWidth - size.current / 2 - 8, y: window.innerHeight - size.current / 2 - 8 };
       if (!target.current) place(home.current.x, home.current.y);
     };
     setHome();
@@ -92,7 +97,7 @@ export default function FloatingOrb() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("resize", setHome);
     };
-  }, [x, y]);
+  }, [x, y, rtl]);
 
   const onTap = () => {
     input.current.tap = 1;
@@ -106,7 +111,7 @@ export default function FloatingOrb() {
     if (v) {                                    // park in the corner while chatting
       target.current = null;
       const s = size.current;
-      x.set(window.innerWidth - s - 8);
+      x.set(rtlRef.current ? 8 : window.innerWidth - s - 8);
       y.set(window.innerHeight - s - 8);
       input.current.lookX = -0.4; input.current.lookY = 0.3;
     }
@@ -131,7 +136,7 @@ export default function FloatingOrb() {
       {open && <ChatPanel onClose={() => toggle(false)} onPhase={setPhase} />}
       <div
         dir="ltr"
-        className="fixed bottom-2 left-2 md:bottom-6 md:left-6 z-[60] rounded-xl bg-white/95 border border-gray-200 shadow-lg p-2 flex gap-1 text-xs font-mono"
+        className={`fixed bottom-2 md:bottom-6 z-[60] ${rtl ? "right-2 md:right-6" : "left-2 md:left-6"} rounded-xl bg-white/95 border border-gray-200 shadow-lg p-2 flex gap-1 text-xs font-mono`}
       >
         {STATES.map((s) => (
           <button

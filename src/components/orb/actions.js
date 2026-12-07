@@ -44,7 +44,7 @@ export function parseReply(raw) {
   else if (/\[$/.test(text)) text = text.slice(0, -1);
   const a = tail.match(/\[\[ACTIONS:\s*([^\]]*)\]\]/i);
   const s = tail.match(/\[\[SRC:\s*([^\]]*)\]\]/i);
-  const ids = a ? [...new Set(a[1].split(",").map((x) => x.trim()).filter((x) => ACTIONS[x]))].slice(0, 4) : [];
+  const ids = a ? [...new Set(a[1].split(",").map((x) => x.trim().replace(/^case-/, "case_")).filter((x) => ACTIONS[x]))].slice(0, 4) : [];
   const src = s ? s[1].trim() : "";
   const m = src.match(/^case-([a-z-]+)$/);
   if (m && ACTIONS["case_" + m[1]] && !ids.includes("case_" + m[1])) ids.unshift("case_" + m[1]);   // the cited case file always gets its button
