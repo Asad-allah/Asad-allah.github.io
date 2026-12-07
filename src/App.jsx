@@ -101,6 +101,18 @@ function App() {
     }, 100);
   };
 
+  // The assistant's buttons ask the page to scroll or open a view
+  useEffect(() => {
+    const h = (e) => {
+      const { kind, id } = e.detail || {};
+      if (kind === "section") goHomeTo(id);
+      else if (kind === "view") openView(id);
+      else if (kind === "case") openView("cases", id);
+    };
+    window.addEventListener("assistant-nav", h);
+    return () => window.removeEventListener("assistant-nav", h);
+  });
+
   // Footer links open inner views through a window event
   useEffect(() => {
     const h = (e) => openView(e.detail);

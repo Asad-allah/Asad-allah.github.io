@@ -102,10 +102,10 @@ function Sphere({ agentState, input }) {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 }, uEnergy: { value: 0.25 }, uPulse: { value: 0 }, uThink: { value: 0 }, uLook: { value: new THREE.Vector2(0, 0) }, uTap: { value: 0 },
-      uDeep: { value: new THREE.Color("#0B1F6B") },
-      uMid: { value: new THREE.Color("#1D4ED8") },
-      uLight: { value: new THREE.Color("#93C5FD") },
-      uWarm: { value: new THREE.Color("#FDE047") },
+      uDeep: { value: new THREE.Color("#03050B") },
+      uMid: { value: new THREE.Color("#172036") },
+      uLight: { value: new THREE.Color("#7C8DB8") },
+      uWarm: { value: new THREE.Color("#2F5BE0") },
     }),
     []
   );
