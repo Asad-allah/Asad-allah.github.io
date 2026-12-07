@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion as Motion, useMotionValue, useSpring } from "framer-motion";
 import { GlowOrb } from "./GlowOrb";
+import ChatPanel from "./ChatPanel";
 
 const STATES = [
   { id: null, label: "Idle" },
@@ -21,6 +22,9 @@ export default function FloatingOrb() {
   const [forceState, setForceState] = useState(forced ? forced.id : null);
   const [hover, setHover] = useState(false);
   const [burst, setBurst] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState(null);
+  const openRef = useRef(false);
   const input = useRef({ lookX: 0, lookY: 0, tap: 0 });
   const box = useRef(null);
   const size = useRef(100);
@@ -55,6 +59,7 @@ export default function FloatingOrb() {
       input.current.lookY = Math.max(-1, Math.min(1, -dy / 140 / Math.max(1, m)));
     };
     const onMove = (e) => {
+      if (openRef.current) return;
       lastMove.current = Date.now();
       look(e.clientX, e.clientY);
       if (e.pointerType === "mouse") {
@@ -63,6 +68,7 @@ export default function FloatingOrb() {
       }
     };
     const onDown = (e) => {
+      if (openRef.current) return;
       lastMove.current = Date.now();
       look(e.clientX, e.clientY);
       if (e.pointerType !== "mouse") {                                   // finger: glide next to the touch
@@ -91,17 +97,29 @@ export default function FloatingOrb() {
   const onTap = () => {
     input.current.tap = 1;
     setBurst(true);
-    setTimeout(() => setBurst(false), 1800);
+    setTimeout(() => setBurst(false), 900);
+    toggle(!open);
+  };
+  const toggle = (v) => {
+    openRef.current = v;
+    setOpen(v);
+    if (v) {                                    // park in the corner while chatting
+      target.current = null;
+      const s = size.current;
+      x.set(window.innerWidth - s - 8);
+      y.set(window.innerHeight - s - 8);
+      input.current.lookX = -0.4; input.current.lookY = 0.3;
+    }
   };
 
-  const state = forceState || (burst ? "talking" : hover ? "listening" : null);
+  const state = forceState || phase || (burst ? "talking" : hover ? "listening" : null);
 
   return (
     <>
       <Motion.div
         ref={box}
         role="button"
-        aria-label="Assistant orb (preview)"
+        aria-label="Open assistant chat"
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => setHover(false)}
         onClick={onTap}
@@ -110,6 +128,7 @@ export default function FloatingOrb() {
       >
         <GlowOrb agentState={state} input={input} />
       </Motion.div>
+      {open && <ChatPanel onClose={() => toggle(false)} onPhase={setPhase} />}
       <div
         dir="ltr"
         className="fixed bottom-2 left-2 md:bottom-6 md:left-6 z-[60] rounded-xl bg-white/95 border border-gray-200 shadow-lg p-2 flex gap-1 text-xs font-mono"
