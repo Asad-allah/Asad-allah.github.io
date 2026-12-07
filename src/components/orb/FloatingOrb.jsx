@@ -12,7 +12,7 @@ const STATES = [
 ];
 
 /**
- * Preview-only floating AI orb (opt-in via ?orb=1). No chat yet.
+ * Floating AI orb with the chat assistant.
  * It looks toward the pointer or finger, trails the cursor around the page,
  * wakes up on hover, flashes and "talks" briefly on tap, and rests in the
  * bottom-right corner when nothing is happening. A small panel forces states.
