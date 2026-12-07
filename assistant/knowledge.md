@@ -103,6 +103,13 @@ Business analysis, full system builds, and growth — for owners who want a syst
 - Strong: Oracle (4 years DBA), SQL Server/T-SQL, Python. Familiar only: Jira, Elasticsearch, data warehousing, ETL.
 - Certificates (2025): IBM Agentic AI with LangChain and LangGraph; UVA Darden Customer Service in the Age of Generative AI; Adobe; AI For Everyone; Advertising in the Age of Generative AI.
 
+## Arabic glossary (use these exact forms when answering in Arabic)
+- His name: أسد الله الإبراهيم. First name: أسد الله. Family name: الإبراهيم. In English: Assad Allah Alebrahim. Never write أساط، أسعد، اسد الله.
+- Job titles stay in English on the site: Product Owner, Business Analyst (in Arabic prose you may say مالك منتج ومحلل أعمال, but keep the English titles beside them).
+- Project and company names stay in English in Arabic answers: Damascus Governorate, WAFA Telecom, Bayvero, Backup POS, VocabMaster, Sheikh Al Jabal, DIVPOS, NeonRadar, Prodaio.
+- Governorate case title in Arabic: نظام إدارة أراضي المرسوم 66. WAFA case: بوابة e-Care وكشك الخدمة الذاتية. Bayvero: نظام SaaS لورش تصليح السيارات وتغيير الزيت في أمريكا.
+- Contact words: البريد الإلكتروني (email), واتساب (WhatsApp), تحميل السيرة الذاتية (download CV).
+
 ## Items for Assad Allah to confirm before approval
 1. Figures inside case files (for example 60%, 26 to 14, 90%) are copied from the site as published. Confirm they are real, or I remove them.
 2. Employer names (Damascus Governorate, WAFA, Souccar, Cogent) may be shown by the assistant: confirm yes or no.

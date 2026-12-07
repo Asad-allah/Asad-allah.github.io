@@ -100,7 +100,7 @@ export default function ChatPanel({ onClose, onPhase }) {
       dir={dir}
       role="dialog"
       aria-label={tx.title}
-      className="fixed z-[65] bottom-0 inset-x-0 md:inset-x-auto md:bottom-[150px] md:end-6 md:w-[380px] max-h-[75vh] md:max-h-[70vh] flex flex-col bg-white text-[#111827] border border-[#111827] md:border-2 shadow-[0_-8px_24px_-10px_rgba(17,24,39,0.35)] md:shadow-[0_10px_28px_-10px_rgba(17,24,39,0.4)]"
+      className="fixed z-[65] bottom-0 inset-x-0 md:inset-x-auto md:bottom-[150px] md:end-6 md:w-[380px] max-h-[75vh] md:max-h-[70vh] flex flex-col bg-white text-[#111827] border border-[#111827] md:border-2 shadow-[0_-10px_30px_rgba(17,24,39,0.35)] md:shadow-[10px_10px_0_rgba(17,24,39,0.16),0_22px_48px_rgba(17,24,39,0.38)]"
       style={{ fontFamily: lang === "ar" ? '"IBM Plex Sans Arabic", sans-serif' : undefined }}
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-2">
