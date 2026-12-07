@@ -134,7 +134,7 @@ export default function FloatingOrb() {
         <GlowOrb agentState={state} input={input} />
       </Motion.div>
       {open && <ChatPanel onClose={() => toggle(false)} onPhase={setPhase} />}
-      <div
+      {typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orbdebug") && <div
         dir="ltr"
         className={`fixed bottom-2 md:bottom-6 z-[60] ${rtl ? "right-2 md:right-6" : "left-2 md:left-6"} rounded-xl bg-white/95 border border-gray-200 shadow-lg p-2 flex gap-1 text-xs font-mono`}
       >
@@ -148,7 +148,7 @@ export default function FloatingOrb() {
             {s.label}
           </button>
         ))}
-      </div>
+      </div>}
     </>
   );
 }
