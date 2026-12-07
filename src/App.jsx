@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { AnimatePresence, motion as Motion, useScroll, useTransform } from "framer-motion";
 
 // Enhanced UI Components
@@ -21,6 +21,7 @@ import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
 import Slide from "@/components/ui/Slide";
 import Contact from "@/components/Contact";
+const FloatingOrb = lazy(() => import("@/components/orb/FloatingOrb"));
 import useSmoothScroll from "@/useSmoothScroll";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
@@ -197,6 +198,9 @@ function App() {
           <StickyNav onOpenView={openView} onGoHome={goHomeTo} inView={view !== null} />
         </Localized>
         <LanguageToggle />
+        {typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orb") && (
+          <Suspense fallback={null}><FloatingOrb /></Suspense>
+        )}
         <DraftBadge />
 
         {/* Main Content */}
