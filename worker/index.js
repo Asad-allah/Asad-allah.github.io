@@ -90,16 +90,26 @@ export default {
 
     const greeted = body.greeted === true && msgs.length === 1;
     const system = (greeted ? SYSTEM.replace(/State that you are automated only[^\n]*\n/, "The visitor was already told you are automated. Do not say it again unless asked.\n") : SYSTEM).replace("{SECTION}", section).replace("{KNOWLEDGE}", knowledge);
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:streamGenerateContent?alt=sse`;
-    const up = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: msgs,
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: env.THINKING_LEVEL || "low" } },
-      }),
+    const reqBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: msgs,
+      generationConfig: { temperature: 0.2, maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: env.THINKING_LEVEL || "low" } },
     });
+    // Try the main model, retry on Google overload (503/500), then fall back to the fast model.
+    const models = [env.GEMINI_MODEL, env.GEMINI_MODEL, env.FALLBACK_MODEL || "gemini-3.5-flash-lite", env.FALLBACK_MODEL || "gemini-3.5-flash-lite"].filter((m, i, a) => m && (i < 2 || m !== env.GEMINI_MODEL || a.indexOf(m) === i));
+    let up;
+    for (let i = 0; i < models.length; i++) {
+      up = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(models[i])}:streamGenerateContent?alt=sse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: reqBody,
+        signal: AbortSignal.timeout(i < models.length - 1 ? 12000 : 25000),
+      }).catch(() => null);
+      if (up && up.ok && up.body) break;
+      if (up && up.status !== 503 && up.status !== 500 && up.status !== 429) break;
+      if (i < models.length - 1) await new Promise((r) => setTimeout(r, 600));
+    }
+    if (!up) return json({ error: "busy", status: 0 }, 503, c.headers);
     if (!up.ok || !up.body) return json({ error: up.status === 429 ? "busy" : "upstream", status: up.status }, up.status === 429 ? 429 : 502, c.headers);
 
     // Turn Gemini SSE into a plain text stream.
