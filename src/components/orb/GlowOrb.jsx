@@ -16,6 +16,8 @@ uniform float uTime;     // flow clock (already speed-scaled)
 uniform float uEnergy;   // 0..1 brightness / activity
 uniform float uPulse;    // 0..1 fast pulse (talking)
 uniform float uThink;    // 0..1 swirling band
+uniform vec2 uLook;      // -1..1 direction of the pointer from the orb (y up)
+uniform float uTap;      // 0..1 tap flash, decays
 uniform vec3 uDeep;
 uniform vec3 uMid;
 uniform vec3 uLight;
@@ -31,7 +33,7 @@ float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p
 
 void main(){
   vec2 p = (vUv*2.0-1.0);
-  float R = 0.64 + 0.045*uPulse*uEnergy;   // sphere radius; the rest is glow room, it swells with activity
+  float R = 0.64 + 0.045*uPulse*uEnergy + 0.05*uTap;   // sphere radius; the rest is glow room, it swells with activity
   float r = length(p)/R;
   float aa = 1.5/ (R*120.0);
 
@@ -48,7 +50,7 @@ void main(){
 
   // flowing inner light: domain-warped noise on the sphere, drifting over time
   float t = uTime;
-  vec3 s = n*1.55;
+  vec3 s = n*1.55 + vec3(uLook*0.35, 0.0);
   float w1 = fbm(s + vec3(0.0, t*0.18, t*0.07));
   float w2 = fbm(s*1.7 + w1*1.9 + vec3(t*0.11, -t*0.15, 0.0));
   float flow = smoothstep(0.25, 0.85, w2);
@@ -62,7 +64,7 @@ void main(){
   col += vec3(0.55,0.75,1.0) * pow(flow, 3.0) * 0.25;
 
   // depth: soft diffuse from upper-left, darker lower-right
-  vec3 L = normalize(vec3(-0.45, 0.55, 0.75));
+  vec3 L = normalize(vec3(-0.45 + uLook.x*1.1, 0.55 + uLook.y*1.1, 0.75));
   float diff = dot(n, L)*0.5+0.5;
   col *= 0.68 + 0.55*diff;
 
@@ -79,6 +81,7 @@ void main(){
   // core brightness breathes with energy
   col += uLight * 0.12 * uEnergy * (1.0 - r*r) * (0.6 + 0.4*uPulse);
 
+  col += uLight * uTap * 0.55 * (1.0 - r*r);
   vec3 outc = mix(glowCol, col, inside);
   float alpha = max(glowA, inside);
   gl_FragColor = vec4(outc*alpha, alpha);
@@ -92,13 +95,13 @@ const TARGET = {
   talking: { speed: 1.6, energy: 0.95, think: 0 },
 };
 
-function Sphere({ agentState }) {
+function Sphere({ agentState, input }) {
   const ref = useRef();
   const matRef = useRef();
   const st = useRef({ speed: 0.55, energy: 0.25, think: 0, clock: 0 });
   const uniforms = useMemo(
     () => ({
-      uTime: { value: 0 }, uEnergy: { value: 0.25 }, uPulse: { value: 0 }, uThink: { value: 0 },
+      uTime: { value: 0 }, uEnergy: { value: 0.25 }, uPulse: { value: 0 }, uThink: { value: 0 }, uLook: { value: new THREE.Vector2(0, 0) }, uTap: { value: 0 },
       uDeep: { value: new THREE.Color("#0B1F6B") },
       uMid: { value: new THREE.Color("#1D4ED8") },
       uLight: { value: new THREE.Color("#93C5FD") },
@@ -124,6 +127,13 @@ function Sphere({ agentState }) {
     u.uEnergy.value = s.energy + (agentState === "talking" ? 0.15 * pulse : 0.08 * pulse);
     u.uPulse.value += (pulse - u.uPulse.value) * Math.min(1, d * 10);
     u.uThink.value = s.think;
+    const inp = input && input.current;
+    if (inp) {
+      u.uLook.value.x += (inp.lookX - u.uLook.value.x) * Math.min(1, d * 8);
+      u.uLook.value.y += (inp.lookY - u.uLook.value.y) * Math.min(1, d * 8);
+      inp.tap = Math.max(0, inp.tap - d * 1.4); // eslint-disable-line react-hooks/immutability
+      u.uTap.value = inp.tap;
+    }
   });
   return (
     <mesh ref={ref} frustumCulled={false}>
@@ -133,11 +143,11 @@ function Sphere({ agentState }) {
   );
 }
 
-export function GlowOrb({ agentState = null, className = "" }) {
+export function GlowOrb({ agentState = null, input, className = "" }) {
   return (
     <div className={className} style={{ width: "100%", height: "100%" }}>
       <Canvas dpr={[1, 2]} gl={{ alpha: true, antialias: true, premultipliedAlpha: true }} frameloop="always" style={{ background: "transparent" }}>
-        <Sphere agentState={agentState} />
+        <Sphere agentState={agentState} input={input} />
       </Canvas>
     </div>
   );
