@@ -39,6 +39,15 @@ const viewTransition = {
 };
 
 function App() {
+  // The orb and chat assistant are desktop only: hidden on phones, tablets and touch screens.
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
+    const on = () => setIsDesktop(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
   useSmoothScroll();
   // ?snap skips the intro loader (used for visual verification screenshots); ?intro=0 skips only the loader without the snap CSS overrides
   const [isLoading, setIsLoading] = useState(
@@ -210,7 +219,7 @@ function App() {
           <StickyNav onOpenView={openView} onGoHome={goHomeTo} inView={view !== null} />
         </Localized>
         <LanguageToggle />
-        <Suspense fallback={null}><FloatingOrb /></Suspense>
+        {isDesktop && <Suspense fallback={null}><FloatingOrb /></Suspense>}
         <DraftBadge />
 
         {/* Main Content */}
