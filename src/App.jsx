@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { AnimatePresence, motion as Motion, useScroll, useTransform } from "framer-motion";
 
 // Enhanced UI Components
@@ -21,6 +21,7 @@ import WorksCompact from "@/components/home/WorksCompact";
 import Trust from "@/components/home/Trust";
 import Slide from "@/components/ui/Slide";
 import Contact from "@/components/Contact";
+const FloatingOrb = lazy(() => import("@/components/orb/FloatingOrb"));
 import useSmoothScroll from "@/useSmoothScroll";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
@@ -99,6 +100,18 @@ function App() {
       } else if (++tries > 40) clearInterval(t);
     }, 100);
   };
+
+  // The assistant's buttons ask the page to scroll or open a view
+  useEffect(() => {
+    const h = (e) => {
+      const { kind, id } = e.detail || {};
+      if (kind === "section") goHomeTo(id);
+      else if (kind === "view") openView(id);
+      else if (kind === "case") openView("cases", id);
+    };
+    window.addEventListener("assistant-nav", h);
+    return () => window.removeEventListener("assistant-nav", h);
+  });
 
   // Footer links open inner views through a window event
   useEffect(() => {
@@ -197,6 +210,9 @@ function App() {
           <StickyNav onOpenView={openView} onGoHome={goHomeTo} inView={view !== null} />
         </Localized>
         <LanguageToggle />
+        {typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orb") && (
+          <Suspense fallback={null}><FloatingOrb /></Suspense>
+        )}
         <DraftBadge />
 
         {/* Main Content */}

@@ -49,6 +49,35 @@ const Contact = () => {
 
                 {/* PRIMARY: WhatsApp, then Email, then the rest smaller */}
                 <div className="flex flex-col gap-4 md:gap-3">
+                {/* BOOK A CALL: opens his Cal.com page; every request needs his own confirmation */}
+                    <motion.div
+                        id="book"
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.1 }}
+                        transition={{ duration: 0.45 }}
+                        className="border-2 border-yellow-300 px-5 py-5 md:px-8 md:py-4 scroll-mt-20"
+                    >
+                        <span className="block text-[12px] md:text-xs font-mono font-bold uppercase tracking-[0.2em] text-yellow-300 mb-2">
+                            {isAr ? "٣٠ دقيقة · Google Meet" : "30 min · Google Meet"}
+                        </span>
+                        <h3 className="text-2xl md:text-3xl font-black leading-tight mb-2">{isAr ? "احجز مكالمة تعارف" : "Book an intro call"}</h3>
+                        <p className="text-sm md:text-base text-gray-300 mb-4">
+                            {isAr
+                                ? "اختر موعداً من الأوقات المتاحة (الاثنين إلى الجمعة، ١٠:٠٠ إلى ١٧:٠٠ بتوقيت دمشق). يؤكد أسد الله الطلب بنفسه، وتصلك رسالة تأكيد."
+                                : "Pick a slot from his open hours (Mon to Fri, 10:00 to 17:00 Damascus time). Assad Allah confirms each request himself, and you get a confirmation email."}
+                        </p>
+                        <a
+                            href="https://cal.com/assad-allah/intro-call"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-3 bg-yellow-300 text-gray-900 px-5 py-3 font-mono font-bold uppercase tracking-[0.15em] text-sm hover:bg-white transition-colors"
+                        >
+                            {isAr ? "اختر موعداً" : "Pick a time"}
+                            <span className="rtl:-scale-x-100"><ArrowUpRight className="w-5 h-5" /></span>
+                        </a>
+                    </motion.div>
+
                     <motion.a
                         href={socialLinks[0].href}
                         target="_blank"

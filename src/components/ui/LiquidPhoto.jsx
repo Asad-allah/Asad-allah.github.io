@@ -9,7 +9,7 @@ const MASK_STYLE = {
 };
 
 const LiquidPhoto = ({ src, under, alt, className, plain, priority }) => {
-  const wrap = useRef(null), imgRef = useRef(null), cvs = useRef(null), fxc = useRef(null);
+  const wrap = useRef(null), imgRef = useRef(null), cvs = useRef(null);
   useEffect(() => {
     const img = imgRef.current, canvas = cvs.current, box = wrap.current;
     if (!img || !canvas || !box) return;
@@ -41,8 +41,7 @@ const LiquidPhoto = ({ src, under, alt, className, plain, priority }) => {
       const steps = Math.max(1, Math.ceil(dist / 12));
       const rad = Math.min(W * 0.2, 70 + dist * 1.4);
       for (let i = 1; i <= steps; i++) blob(px + ((x - px) * i) / steps, py + ((y - py) * i) / steps, rad);
-      if (!last.active) zap.flash = 1;
-      zap.x = x; zap.y = y; zap.t = performance.now(); until = zap.t + 3500;
+      until = performance.now() + 3500;
       last.x = x; last.y = y; last.active = true;
     };
     const lastSY = { v: window.scrollY };
@@ -55,49 +54,13 @@ const LiquidPhoto = ({ src, under, alt, className, plain, priority }) => {
       const rad = Math.max(70, W * 0.16);
       for (let x = -rad * 0.3; x <= W + rad * 0.3; x += rad * 0.55) blob(x, y, rad);
     };
-    const zap = { x: 0, y: 0, t: 0, flash: 0, vx: 0 };
-    const bolt = (c, x, y, ang, len) => {
-      c.beginPath(); c.moveTo(x, y);
-      const n = 6; let a = ang;
-      for (let i = 1; i <= n; i++) {
-        a += (Math.random() - 0.5) * 1.1;
-        x += Math.cos(a) * (len / n); y += Math.sin(a) * (len / n);
-        c.lineTo(x, y);
-      }
-      c.stroke();
-    };
-    const drawFx = (now) => {
-      const f = fxc.current; if (!f) return;
-      const c = f.getContext("2d");
-      if (f.width !== W || f.height !== H) { f.width = W; f.height = H; }
-      c.clearRect(0, 0, W, H);
-      const age = now - zap.t;
-      if (age > 220 && zap.flash <= 0) return;
-      c.globalCompositeOperation = "lighter"; c.lineCap = "round"; c.lineJoin = "round";
-      if (zap.flash > 0) {
-        const g = c.createRadialGradient(zap.x, zap.y, 0, zap.x, zap.y, 90);
-        g.addColorStop(0, `rgba(253,224,71,${0.65 * zap.flash})`); g.addColorStop(1, "rgba(253,224,71,0)");
-        c.fillStyle = g; c.beginPath(); c.arc(zap.x, zap.y, 90, 0, Math.PI * 2); c.fill();
-        zap.flash -= 0.07;
-      }
-      if (age < 220) {
-        const k = 1 - age / 220, cnt = 4 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < cnt; i++) {
-          const ang = Math.random() * Math.PI * 2, len = 35 + Math.random() * 55;
-          c.shadowColor = "#FACC15"; c.shadowBlur = 10;
-          c.strokeStyle = `rgba(250,204,21,${0.9 * k})`; c.lineWidth = 2; bolt(c, zap.x, zap.y, ang, len);
-        }
-        c.shadowBlur = 0; c.strokeStyle = `rgba(255,255,255,${0.9 * k})`; c.lineWidth = 1;
-        bolt(c, zap.x, zap.y, Math.random() * 6.28, 30 + Math.random() * 40);
-      }
-    };
     let vis = true, until = 0, cleared = false;
     const io = new IntersectionObserver((e) => { vis = e[0].isIntersecting; }, { rootMargin: "100px" });
     io.observe(box);
     const tick = () => {
       const now = performance.now();
       if (!vis || now > until) {
-        if (!cleared && ctx) { ctx.clearRect(0, 0, W, H); mctx && mctx.clearRect(0, 0, W, H); fxc.current && fxc.current.getContext("2d").clearRect(0, 0, W, H); cleared = true; }
+        if (!cleared && ctx) { ctx.clearRect(0, 0, W, H); mctx && mctx.clearRect(0, 0, W, H); cleared = true; }
         raf = requestAnimationFrame(tick); return;
       }
       cleared = false;
@@ -112,7 +75,6 @@ const LiquidPhoto = ({ src, under, alt, className, plain, priority }) => {
         m2ctx.clearRect(0, 0, W, H); m2ctx.filter = "url(#liquid-goo)"; m2ctx.drawImage(mask, 0, 0); m2ctx.filter = "none";
         ctx.drawImage(m2, 0, 0);
       }
-      drawFx(performance.now());
       raf = requestAnimationFrame(tick);
     };
     const start = () => { setup(); };
@@ -133,7 +95,6 @@ const LiquidPhoto = ({ src, under, alt, className, plain, priority }) => {
       </svg>
       <img ref={imgRef} src={src} fetchPriority={priority ? "high" : undefined} alt={alt} className={plain ? "w-full h-auto" : "w-full h-auto drop-shadow-2xl grayscale-[5%] contrast-110"} style={plain ? NO_MASK : MASK_STYLE} />
       <canvas ref={cvs} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" style={plain ? NO_MASK : MASK_STYLE} />
-      <canvas ref={fxc} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />
     </div>
   );
 };
