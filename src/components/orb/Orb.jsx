@@ -204,31 +204,31 @@ function Scene({
     </mesh>;
 }
 function makeNoiseTexture() {
+  // Grayscale, tileable, band-limited noise (mostly 4 to 16 cycles across), mean 0.5, small contrast.
   const N = 256;
-  const data = new Uint8Array(N * N * 4);
-  const lat = (cells, seed) => {
-    const r = splitmix32(seed);
-    return Float32Array.from({ length: cells * cells }, () => r());
-  };
-  const octaves = [[2, 1, 0.6], [4, 2, 0.3], [8, 3, 0.1]].map(([c, sd, w]) => ({ c, w, g: [lat(c, sd), lat(c, sd + 10), lat(c, sd + 20)] }))
+  const r = splitmix32(7);
+  const octaves = [4, 8, 16].map((c) => ({ c, g: Float32Array.from({ length: c * c }, () => r()) }));
   const sm = (t) => t * t * (3 - 2 * t);
+  const vals = new Float32Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const px = (y * N + x) * 4;
-    for (let ch = 0; ch < 3; ch++) {
-      let v = 0;
-      for (const o of octaves) {
-        const fx = x / N * o.c, fy = y / N * o.c;
-        const x0 = Math.floor(fx) % o.c, y0 = Math.floor(fy) % o.c;
-        const x1 = (x0 + 1) % o.c, y1 = (y0 + 1) % o.c;
-        const tx = sm(fx - Math.floor(fx)), ty = sm(fy - Math.floor(fy));
-        const g = o.g[ch];
-        const a = g[y0 * o.c + x0] * (1 - tx) + g[y0 * o.c + x1] * tx;
-        const b = g[y1 * o.c + x0] * (1 - tx) + g[y1 * o.c + x1] * tx;
-        v += (a * (1 - ty) + b * ty) * o.w;
-      }
-      data[px + ch] = Math.round((0.5 + (Math.min(1, v) - 0.5) * 0.45) * 255) // low contrast around 0.5, like the original texture;
+    let v = 0;
+    for (const o of octaves) {
+      const fx = (x / N) * o.c, fy = (y / N) * o.c;
+      const x0 = Math.floor(fx) % o.c, y0 = Math.floor(fy) % o.c;
+      const x1 = (x0 + 1) % o.c, y1 = (y0 + 1) % o.c;
+      const tx = sm(fx - Math.floor(fx)), ty = sm(fy - Math.floor(fy));
+      const a = o.g[y0 * o.c + x0] * (1 - tx) + o.g[y0 * o.c + x1] * tx;
+      const b = o.g[y1 * o.c + x0] * (1 - tx) + o.g[y1 * o.c + x1] * tx;
+      v += a * (1 - ty) + b * ty;
     }
-    data[px + 3] = 255;
+    vals[y * N + x] = v;
+  }
+  let mean = 0; for (const v of vals) mean += v; mean /= vals.length;
+  let sd = 0; for (const v of vals) sd += (v - mean) ** 2; sd = Math.sqrt(sd / vals.length);
+  const data = new Uint8Array(N * N * 4);
+  for (let i = 0; i < vals.length; i++) {
+    const g = Math.max(49, Math.min(200, Math.round(127.5 + ((vals[i] - mean) / sd) * 26.5)));
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = g; data[i * 4 + 3] = 255;
   }
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;

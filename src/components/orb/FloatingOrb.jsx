@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion as Motion, useMotionValue, useSpring } from "framer-motion";
-import { Orb } from "./Orb";
+import { GlowOrb } from "./GlowOrb";
 
-// Jacket blue + light blue. (Blue + yellow mixes to a muddy brown inside the shader; yellow stays on the glow/UI.)
-const COLORS = ["#1D4ED8", "#93C5FD"];
 const STATES = [
   { id: null, label: "Idle" },
   { id: "thinking", label: "Thinking" },
@@ -56,10 +54,10 @@ export default function FloatingOrb() {
         <Motion.div
           animate={{ y: [0, -6, 0] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="h-[96px] w-[96px] md:h-[120px] md:w-[120px]"
-          style={{ filter: "drop-shadow(0 10px 30px rgba(29,78,216,.35)) drop-shadow(0 0 8px rgba(253,224,71,.55))" }}
+          className="h-[130px] w-[130px] md:h-[170px] md:w-[170px]"
+          
         >
-          <Orb colors={COLORS} seed={4242} agentState={state} />
+          <GlowOrb agentState={state} />
         </Motion.div>
       </Motion.div>
       <div
