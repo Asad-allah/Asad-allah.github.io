@@ -105,7 +105,7 @@ export default {
       try {
         if (kind === "cf" && env.AI) {
           const st = await Promise.race([
-            env.AI.run(model, { messages: chat, stream: true, max_tokens: 700, temperature: 0.2 }),
+            env.AI.run(model, { messages: chat, stream: true, max_tokens: 450, temperature: 0.2 }),
             new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 12000)),
           ]);
           if (st && typeof st.getReader === "function") up = { ok: true, body: st, status: 200 };
@@ -114,7 +114,7 @@ export default {
           const r = await fetch(g ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: "Bearer " + (g ? env.GROQ_API_KEY : env.OPENROUTER_API_KEY) },
-            body: JSON.stringify({ model, messages: chat, stream: true, max_tokens: 700, temperature: 0.2, ...(g && model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}) }),
+            body: JSON.stringify({ model, messages: chat, stream: true, max_tokens: 450, temperature: 0.2, ...(g && model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}) }),
             signal: AbortSignal.timeout(12000),
           });
           if (r.ok && r.body) up = r;
