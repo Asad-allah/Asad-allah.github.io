@@ -63,7 +63,14 @@ const StackedCases = ({ cases, initialId }) => {
   }, [open, cases]);
 
   const choose = (id) => {
-    if (id === open) return;
+    if (id === open) {
+      // Tapping the open header (the minus) collapses it, keeping the header where it was.
+      const el = document.getElementById(`cf-row-${id}`);
+      pending.current = { id, top: el ? el.getBoundingClientRect().top : 0 };
+      manual.current = true;
+      setOpen(null);
+      return;
+    }
     pending.current = { id, top: 0, scrollToTop: true };
     manual.current = true;
     setOpen(id);
