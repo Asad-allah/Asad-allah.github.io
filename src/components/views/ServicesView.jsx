@@ -93,7 +93,7 @@ const ServicesView = ({ onClose }) => {
         <motion.section {...fade} className="py-10 md:py-14 border-t border-gray-200">
           <span className="block text-[10px] md:text-[14px] font-mono font-bold uppercase tracking-[0.3em] text-gray-600 mb-6">03</span>
           <h3 className="font-serif italic text-2xl md:text-5xl text-gray-900 mb-8">{C.phasesTitle}</h3>
-          <div className="bg-white border border-gray-200 px-4 md:px-8 py-6 md:py-8 mb-6">
+          <div className="px-1 md:px-2 py-2 mb-6">
             <Diagram kind="growth" labels={C.phases} />
           </div>
           <p className="text-gray-700 text-sm md:text-xl">{C.packages}</p>

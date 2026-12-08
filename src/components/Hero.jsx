@@ -5,7 +5,6 @@ import heroImage from "@/assets/hero_opt.webp";
 import robotImage from "@/assets/hero_robot.webp";
 import heroShape from "@/assets/hero_v4.webp";
 import LiquidPhoto from "./ui/LiquidPhoto";
-import MagneticDotBackground from "./ui/MagneticDotBackground";
 import { useT } from "@/i18n/Localized";
 
 const Hero = () => {
@@ -42,13 +41,9 @@ const Hero = () => {
     const pinRef = useRef(null);
     return (
         <div ref={pinRef}>
-        <div className="hero-stage md:sticky md:top-14 md:h-[calc(100vh-56px)] md:overflow-hidden md:bg-[#FAFAFA]">
-        <div className="hidden md:block absolute inset-0"><MagneticDotBackground /></div>
+        <div className="hero-stage md:sticky md:top-14 md:h-[calc(100vh-56px)] md:overflow-hidden">
         <div className="hero-slide relative md:will-change-transform">
-        <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-[#FAFAFA] md:bg-transparent text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
-
-            {/* MAGNETIC DOTS BACKGROUND (mobile; desktop has it on the stage) */}
-            <div className="md:hidden absolute inset-0"><MagneticDotBackground /></div>
+        <section className="hero-sec relative isolate min-h-0 md:min-h-[clamp(600px,100vh,980px)] w-full flex flex-col justify-start bg-transparent text-primary pt-6 md:pt-[88px] pb-10 md:pb-16 px-6 md:px-12 overflow-hidden">
 
             {/* Massive Typography & IMAGE - CENTERED STACK w/ OVERLAP */}
             <div className="relative flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-0">
