@@ -8,7 +8,7 @@ const ViewShell = ({ title, onClose, children }) => {
   const S = shell[lang] || shell.en;
   const isAr = lang === "ar";
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen">
       <div dir={isAr ? "rtl" : "ltr"} className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur border-b border-gray-200 py-3 flex items-center justify-between gap-4 ps-4 md:ps-12 pe-[84px] md:pe-[168px]">
         <button
           type="button"

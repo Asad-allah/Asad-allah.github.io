@@ -4,6 +4,7 @@ import { AnimatePresence, motion as Motion, useScroll, useTransform } from "fram
 // Enhanced UI Components
 import EnhancedCursor from "@/components/ui/EnhancedCursor";
 import AnimatedBackground from "@/components/ui/AnimatedBackground";
+import MagneticDotBackground from "@/components/ui/MagneticDotBackground";
 import ParticleField from "@/components/ui/ParticleField";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import GrainOverlay from "@/components/ui/GrainOverlay";
@@ -207,6 +208,8 @@ function App() {
 
         {/* Background Effects */}
         <AnimatedBackground />
+        {/* One continuous dot grid behind every section and view */}
+        <MagneticDotBackground />
         <ParticleField
           particleCount={30}
           color="rgba(0, 0, 0, 0.08)"
@@ -233,7 +236,7 @@ function App() {
                   <Localized section="hero">
                     <Hero />
                   </Localized>
-                  <section className="px-6 md:px-12 pt-14 md:pt-12 pb-4 md:pb-8 bg-[#FAFAFA]">
+                  <section className="px-6 md:px-12 pt-14 md:pt-12 pb-4 md:pb-8">
                     <div className="max-w-5xl md:max-w-6xl lg:max-w-7xl 2xl:max-w-[1500px] mx-auto">
                       <BuilderScene src={builderScenes.problem.src} under={builderScenes.problem.under} line={builderScenes.problem.line} />
                     </div>

@@ -9,7 +9,7 @@ const Slide = ({ as: Tag = "section", id, fade = true, className = "", children 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["end 0.5", "end 0.3"] });
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   return (
-    <Tag ref={ref} id={id} data-slide="" className={`relative bg-[#FAFAFA] ${className}`}>
+    <Tag ref={ref} id={id} data-slide="" className={`relative ${className}`}>
       {fade ? <motion.div style={{ opacity }}>{children}</motion.div> : children}
     </Tag>
   );

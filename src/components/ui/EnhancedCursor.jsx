@@ -14,11 +14,6 @@ const EnhancedCursor = () => {
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
-  // Slower spring for the glow
-  const glowSpringConfig = { damping: 30, stiffness: 100 };
-  const glowXSpring = useSpring(cursorX, glowSpringConfig);
-  const glowYSpring = useSpring(cursorY, glowSpringConfig);
-
   useEffect(() => {
     // Check for touch device
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -111,38 +106,6 @@ const EnhancedCursor = () => {
           type: "spring",
           stiffness: 500,
           damping: 28,
-        }}
-      />
-
-      {/* Cursor ring */}
-      <motion.div
-        className="fixed top-0 left-0 w-10 h-10 pointer-events-none z-[9998] rounded-full border border-gray-900/30"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-        animate={{
-          scale: isHovering ? 1.5 : isClicking ? 0.8 : 1,
-          opacity: isHovering ? 0.5 : 1,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 400,
-          damping: 25,
-        }}
-      />
-
-      {/* Ambient glow */}
-      <motion.div
-        className="fixed top-0 left-0 w-64 h-64 pointer-events-none z-[9997] rounded-full"
-        style={{
-          x: glowXSpring,
-          y: glowYSpring,
-          translateX: "-50%",
-          translateY: "-50%",
-          background: "radial-gradient(circle, rgba(253, 224, 71, 0.08) 0%, transparent 70%)",
         }}
       />
 
