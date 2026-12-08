@@ -29,6 +29,48 @@ function fixName(t) {
     .replace(/(?<![@.\/\w-])As{1,2}a{1,2}[dt]?allah\b(?![-.]?(?:com|github))/gi, "Assad Allah")
     .replace(/\bAl[- ]?Ebrahim\b|\bAlibrahim\b|\bAlebraheem\b|\bAl-?Ibrahim\b/gi, "Alebrahim");
 }
+
+// Send only the parts of the knowledge file the question needs (keeps each request small, so the free
+// provider limits last longer). Core facts are always sent. Cases not asked about shrink to one line.
+const CASE_KEYS = [
+  /governorate|decree|land|government|محافظة|مرسوم|أراضي|اراضي|حكوم/i,
+  /wafa|telecom|kiosk|e-?care|وفا|اتصالات|كشك/i,
+  /bayvero|car|repair|oil|motor|سيار|ورش|زيت/i,
+  /backup|offline|point of sale|outage|نقطة بيع|كاشير|انقطاع|احتياط/i,
+  /vocab|language|learning|لغ|تعلم/i,
+  /sheikh|jabal|e-?commerce|store|supermarket|شيخ|جبل|متجر|سوبرماركت/i,
+  /clinic|medical|patient|عيادة|عيادات|طبي|مريض/i,
+  /restaurant|divpos|karaz|rescue|chaos|مطعم|كاراز|ديف/i,
+  /marketing|campaign|تسويق|حملات/i,
+  /neonradar|neo4j|launder|graph|robotat|غسل|أموال|اموال|روبوتات/i,
+];
+const ALL_CASES = /project|case|portfolio|work|built|build|examples?|experience|fit|job|مشروع|مشاريع|أعمال|اعمال|دراسات|حالة|خبر|وظيف/i;
+const EXP_RE = /experience|cv|resume|background|career|skill|certif|oracle|python|sql|souccar|cogent|education|خبر|سيرة|مهار|شهاد|تعليم|دراس|وظيف|خلفية|يشتغل|بيشتغل|شغل/i;
+function pickKnowledge(k, texts) {
+  const q = texts.join("\n");
+  const arabic = /[\u0600-\u06FF]/.test(q);
+  const parts = k.split(/\n(?=## )/);
+  const out = [];
+  for (const part of parts) {
+    const h = (part.match(/^##? ?([^\n]*)/) || [, ""])[1];
+    if (/^Arabic glossary/.test(h)) { if (arabic) out.push(part); continue; }
+    if (/^Experience and background/.test(h)) { if (EXP_RE.test(q) || q.length > 300) out.push(part); continue; }
+    if (/^Case files/.test(h)) {
+      const cases = part.split(/\n(?=### )/);
+      const head = cases.shift();
+      const all = ALL_CASES.test(q) || q.length > 300;
+      out.push(head + "\n" + cases.map((c, i) => {
+        if (all || (CASE_KEYS[i] && CASE_KEYS[i].test(q))) return c;
+        const lines = c.split("\n");
+        const hl = lines.find((l) => /^- Highlight:/.test(l)) || "";
+        return lines[0] + (hl ? "\n" + hl : "") + "\n(details: ask about this case)";
+      }).join("\n"));
+      continue;
+    }
+    out.push(part);
+  }
+  return out.join("\n");
+}
 const SECTIONS = new Set(["hero", "how-i-help", "work", "case-studies", "services", "about", "contact", "other"]);
 
 const SYSTEM = `You are the automated assistant on the portfolio site of Assad Allah Alebrahim. You are not him and you are not a person. State that you are automated only in your very first reply of a conversation (when there is just one user message) and when asked. Do not repeat it in later replies.
@@ -89,7 +131,7 @@ export default {
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "no_question" }, 400, c.headers);
 
     const greeted = body.greeted === true && msgs.length === 1;
-    const system = (greeted ? SYSTEM.replace(/State that you are automated only[^\n]*\n/, "The visitor was already told you are automated. Do not say it again unless asked.\n") : SYSTEM).replace("{SECTION}", section).replace("{KNOWLEDGE}", knowledge);
+    const system = (greeted ? SYSTEM.replace(/State that you are automated only[^\n]*\n/, "The visitor was already told you are automated. Do not say it again unless asked.\n") : SYSTEM).replace("{SECTION}", section).replace("{KNOWLEDGE}", pickKnowledge(knowledge, msgs.slice(-3).map((m) => m.parts[0].text)));
     const reqBody = JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: msgs,
