@@ -2,8 +2,11 @@ import { useEffect, useRef } from 'react';
 
 // One dot grid for the whole site: a single fixed canvas behind every
 // section, so the background is continuous and never restarts between
-// pages or sections. With reduced motion on, the grid is drawn once,
-// static, with no pointer tracking and no animation loop.
+// pages or sections. The grid is drawn once, static, with no pointer
+// tracking and no animation loop, when reduced motion is on or the device
+// is touch-only (phones/tablets): there is no mouse to follow there, and
+// skipping the physics loop saves battery. The interactive repulsion runs
+// only on devices with a real mouse.
 const MagneticDotBackground = () => {
     const canvasRef = useRef(null);
 
@@ -11,6 +14,10 @@ const MagneticDotBackground = () => {
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Touch devices have no persistent pointer to react to; keep the
+        // grid static there (no tracking, no rAF loop).
+        const isTouch = window.matchMedia('(pointer: coarse)').matches;
+        const staticGrid = reduced || isTouch;
         let animationFrameId;
         let dots = [];
         const mouse = { x: -1000, y: -1000 };
@@ -52,7 +59,7 @@ const MagneticDotBackground = () => {
             canvas.height = window.innerHeight * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             initDots();
-            if (reduced) paint(); else wake();
+            if (staticGrid) paint(); else wake();
         };
 
         let lastMove = 0, running = false;
@@ -115,19 +122,18 @@ const MagneticDotBackground = () => {
             wake();
         };
 
-        const handleTouchMove = (e) => {
-            if (e.touches.length > 0) {
-                mouse.x = e.touches[0].clientX;
-                mouse.y = e.touches[0].clientY;
-                wake();
-            }
+        // When the mouse leaves the window, clear the influence point so
+        // displaced dots spring back to the grid.
+        const handlePointerEnd = () => {
+            mouse.x = -1000;
+            mouse.y = -1000;
+            wake();
         };
 
         window.addEventListener('resize', resize);
-        if (!reduced) {
+        if (!staticGrid) {
             window.addEventListener('mousemove', handleMouseMove);
-            window.addEventListener('touchmove', handleTouchMove);
-            window.addEventListener('touchstart', handleTouchMove); // React immediately on touch
+            document.addEventListener('mouseleave', handlePointerEnd); // cursor left the window: settle
         }
 
         resize();
@@ -135,8 +141,7 @@ const MagneticDotBackground = () => {
         return () => {
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('touchmove', handleTouchMove);
-            window.removeEventListener('touchstart', handleTouchMove);
+            document.removeEventListener('mouseleave', handlePointerEnd);
             cancelAnimationFrame(animationFrameId);
         };
     }, []);
