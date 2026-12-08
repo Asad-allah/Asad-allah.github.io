@@ -148,7 +148,7 @@ const CaseFileReader = ({ c }) => {
         )}
 
         {c.diagram && (
-          <div className="border border-gray-200 bg-white px-4 md:px-8 py-6 md:py-6 mb-8 md:mb-6">
+          <div className="px-1 md:px-2 py-2 mb-8 md:mb-6">
             <Diagram kind={c.diagram} labels={diagramLabels[lang === "ar" ? "ar" : "en"][c.diagram]} />
           </div>
         )}
