@@ -21,6 +21,7 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
     const [atContact, setAtContact] = useState(false);
     const [open, setOpen] = useState(false);
     const [hidden, setHidden] = useState(false);
+    const [hiddenM, setHiddenM] = useState(false);
 
     // Top bar and hamburger: hide only after a real run of scrolling down (not from the first pixel),
     // show again at once on any scroll up, and always show near the top.
@@ -40,6 +41,18 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("focusin", onFocus);
         return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("focusin", onFocus); };
+    }, []);
+    // Mobile burger: unchanged behavior (hide while scrolling down, show on scroll up or near the top).
+    useEffect(() => {
+        let anchor = window.scrollY;
+        const onScroll = () => {
+            const y = window.scrollY;
+            if (y < 80) { setHiddenM(false); anchor = y; return; }
+            if (y > anchor + 8) { setHiddenM(true); anchor = y; }
+            else if (y < anchor - 12) { setHiddenM(false); anchor = y; }
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
     }, []);
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const slide = reduce ? "none" : "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease";
@@ -118,8 +131,8 @@ const StickyNav = ({ onOpenView, onGoHome, inView = false }) => {
                 aria-label="Menu"
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
-                className="md:hidden fixed top-2 z-[60] p-3 flex flex-col gap-[5px] bg-[#FAFAFA]/80 backdrop-blur border border-gray-200 "
-                style={{ transition: slide, ...(ar ? { right: "0.5rem" } : { left: "0.5rem" }), opacity: hidden && !open ? 0 : 1, transform: hidden && !open ? "translateY(-70px)" : "none", pointerEvents: hidden && !open ? "none" : "auto" }}
+                className="md:hidden fixed top-2 z-[60] p-3 flex flex-col gap-[5px] bg-[#FAFAFA]/80 backdrop-blur border border-gray-200 transition-all duration-300"
+                style={{ ...(ar ? { right: "0.5rem" } : { left: "0.5rem" }), opacity: hiddenM && !open ? 0 : 1, transform: hiddenM && !open ? "translateY(-70px)" : "none", pointerEvents: hiddenM && !open ? "none" : "auto" }}
             >
                 <span className="block w-5 h-[2px] bg-gray-900" />
                 <span className="block w-5 h-[2px] bg-gray-900" />
