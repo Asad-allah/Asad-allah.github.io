@@ -143,7 +143,6 @@ export const servicesContent = {
       "Automation and AI agents",
       "Websites and web apps",
       "ERPNext consulting and implementation",
-      "Local representation for a global POS company in Syria",
     ],
     outcomes: [
       { title: "You know exactly what you are getting", text: "Your needs written down as an SRS and story maps." },
@@ -151,7 +150,6 @@ export const servicesContent = {
       { title: "A complete system, from idea to running", text: "Product ownership and full project delivery: POS, retail and restaurant systems, websites and web apps, ERPNext, automation and AI agents." },
       { title: "Quality you can rely on", text: "Testing and QA." },
     ],
-    outcomesNote: "Also: local representation for a global POS company in Syria.",
     cta: "Tell me your problem",
     ctaSub: "and we'll find the right solution.",
   },
@@ -188,7 +186,6 @@ export const servicesContent = {
       "الأتمتة وAI agents",
       "المواقع وتطبيقات الويب",
       "استشارات ERPNext وتنفيذه",
-      "تمثيل محلي لشركة POS عالمية في سوريا",
     ],
     outcomes: [
       { title: "بتعرف بالضبط شو رح تاخد", text: "احتياجاتك مكتوبة بوثيقة SRS وstory maps." },
@@ -196,7 +193,6 @@ export const servicesContent = {
       { title: "نظام كامل من الفكرة للتشغيل", text: "قيادة المنتج وتسليم مشروع كامل: أنظمة POS والتجزئة والمطاعم، المواقع وتطبيقات الويب، ERPNext، الأتمتة وAI agents." },
       { title: "جودة بتقدر تعتمد عليها", text: "الاختبار وضمان الجودة." },
     ],
-    outcomesNote: "وكمان: تمثيل محلي لشركة POS عالمية في سوريا.",
     cta: "احكيلي عن مشكلتك",
     ctaSub: "وبنشوف شو أنسب حل.",
   },
