@@ -124,7 +124,7 @@ const ServicesView = ({ onClose }) => {
               <OutcomeCard key={o.title} o={o} i={i} />
             ))}
           </ol>
-          <p className="mt-6 text-[15px] md:text-xl text-gray-700 border-s-2 border-yellow-300 ps-4">{C.outcomesNote}</p>
+          {C.outcomesNote && <p className="mt-6 text-[15px] md:text-xl text-gray-700 border-s-2 border-yellow-300 ps-4">{C.outcomesNote}</p>}
         </motion.section>
 
         {/* CTA */}
