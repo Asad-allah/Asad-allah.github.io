@@ -23,7 +23,7 @@ const experiences = [
         details: "Analysis, functional design, testing and development across several client projects, small and large. Bayvero, a US auto repair platform: business analysis, functional specifications, QA and development. A Syrian education platform in development: analysis, functional design and testing. Backup POS: Flutter point of sale, from analysis through build. Branding and marketing work for client products."
     },
     {
-        period: "2025 — Oct 2025",
+        period: "Jan 2025 — Sep 2025",
         role: "Business Analyst",
         company: "Cogent Softech",
         details: "Business Analyst and QA on DIVPOS, a restaurant management system, now KarazPOS (karazpos.com). Worked inside one centralised documentation model for all of the company's software projects, then analysed what was left, easy access to that documentation, and defined how the internal system should run on AI: a RAG system over the documentation, agentic coding with shared context, and an automated workflow for social media."
