@@ -98,6 +98,23 @@ function App() {
 
   const closeView = () => setView(null);
 
+  // Deep link to a section inside an inner view: /?view=about#skills lands on that section once it renders.
+  useEffect(() => {
+    const hash = (window.location.hash || "").replace("#", "");
+    if (!view || !hash) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = document.getElementById(hash);
+      if (el) {
+        clearInterval(t);
+        el.scrollIntoView({ behavior: "auto", block: "start" });
+      } else if (++tries > 40) {
+        clearInterval(t);
+      }
+    }, 100);
+    return () => clearInterval(t);
+  }, [view]);
+
   // The documents live in the About view (the Blueprint section). Open it and bring that section into view.
   const openDocs = () => {
     openView("about");
@@ -284,6 +301,8 @@ function App() {
                   <AboutView onClose={closeView} />
                 </Motion.div>
               )}
+
+
             </AnimatePresence>
           </div>
         </main>
