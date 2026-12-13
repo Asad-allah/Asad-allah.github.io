@@ -31,6 +31,7 @@ import { builderScenes } from "@/data/builderScenes";
 import CaseFilesView from "@/components/views/CaseFilesView";
 import ServicesView from "@/components/views/ServicesView";
 import AboutView from "@/components/views/AboutView";
+import SkillsEvidenceView from "@/components/views/SkillsEvidenceView";
 
 const viewTransition = {
   initial: { opacity: 0, y: 24 },
@@ -60,7 +61,7 @@ function App() {
     if (typeof window === "undefined") return null;
     const params = new URLSearchParams(window.location.search);
     const name = params.get("view");
-    if (name === "cases" || name === "services" || name === "about") {
+    if (name === "cases" || name === "services" || name === "about" || name === "skills") {
       return { name, caseId: params.get("case") };
     }
     return null;
@@ -282,6 +283,12 @@ function App() {
               {view?.name === "about" && (
                 <Motion.div key="about" {...viewTransition}>
                   <AboutView onClose={closeView} />
+                </Motion.div>
+              )}
+
+              {view?.name === "skills" && (
+                <Motion.div key="skills" {...viewTransition}>
+                  <SkillsEvidenceView onClose={closeView} />
                 </Motion.div>
               )}
             </AnimatePresence>

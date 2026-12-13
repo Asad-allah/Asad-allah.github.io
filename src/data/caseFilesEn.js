@@ -118,9 +118,9 @@ export const caseFilesEn = [
     statusTone: "yellow",
     title: "Bayvero — US Car Repair & Oil Change SaaS",
     summary:
-      "A DaaS product for managing car maintenance and oil change shops in the United States. I received it at the analysis stage, and I am taking it through implementation and testing.",
+      "A DaaS product for managing car maintenance and oil change shops in the United States. I received it at the analysis stage, and I am taking it through functional specifications, development and testing.",
     highlight: "26 → 14 clicks · 90% part-match accuracy",
-    tags: ["Business Analyst", "QA", "DaaS", "Motor Data Provider", "United States"],
+    tags: ["Business Analyst", "Development", "QA", "DaaS", "Motor Data Provider", "United States"],
     transform: { before: "26 clicks and a flow that did not match real life", after: "14 clicks, 90% part-match accuracy" },
     diagram: "clicks",
     sections: [
@@ -138,9 +138,9 @@ export const caseFilesEn = [
       },
       {
         label: "My Role",
-        heading: "Business Analyst & QA",
+        heading: "Analysis, functional specifications, QA and development",
         blocks: [
-          { p: "I discussed and analyzed the work with the business owner. I analyzed the programmers' MVP and the interfaces that expressed the owner's need, extracted the flow, features, rules, and data providers, built story mapping and a new storyboard, defined use cases and stories, ran UAT and **reverse UAT**, and I am now doing the internal testing and QA." },
+          { p: "I discussed and analyzed the work with the business owner. I analyzed the programmers' MVP and the interfaces that expressed the owner's need, extracted the flow, features, rules, and data providers, built story mapping and a new storyboard, defined use cases and stories, ran UAT and **reverse UAT**, and I am now doing the internal testing and QA. I built the product on top of that analysis as well, with Claude Code and Antigravity." },
         ],
       },
       {
@@ -164,7 +164,7 @@ export const caseFilesEn = [
           { p: "I made a video covering every condition Motor required, and we secured the **contract for real data from Motor**." },
           { p: "I handled the diversity of shops **without breaking Motor's conditions**." },
           { p: "I analyzed other programs to reach the most suitable solutions, despite having no prior experience in this field." },
-          { p: "My main tools on this project were Claude Code and Antigravity. The tech stack itself does not matter here — the work was analysis, not the stack." },
+          { p: "I built the product on that analysis with Claude Code and Antigravity: the analysis decided what the system does, the build made it real." },
         ],
       },
       {
@@ -520,6 +520,41 @@ export const caseFilesEn = [
         label: "Impact & Metrics",
         heading: "A first release, contributed",
         blocks: [{ p: "Contribution to the **first release** of a working investigation platform." }],
+      },
+    ],
+  },
+  {
+    id: "education",
+    no: "11",
+    status: "In development",
+    statusTone: "yellow",
+    title: "A Syrian education platform — in development",
+    summary:
+      "An education platform for the Syrian market, still being built. My part: analysis, functional design and testing.",
+    highlight: "Analysis, functional design, testing",
+    tags: ["Business Analyst", "Functional Design", "QA", "Education", "Syria"],
+    transform: { before: "An idea for a Syrian education platform", after: "A functional design, and a build tested against it" },
+    sections: [
+      {
+        label: "Problem & Goal",
+        heading: "An education platform for the Syrian market, from the ground up",
+        blocks: [
+          { p: "The platform is being built for the Syrian market and is not live yet. I am on it as the analyst: the functional design comes first, and the build is tested against that design." },
+        ],
+      },
+      {
+        label: "My Role",
+        heading: "Business analysis, functional design and testing",
+        blocks: [
+          { p: "I set out what the platform has to do, turn it into a functional design the developers can build from, and test the result against it." },
+        ],
+      },
+      {
+        label: "Status",
+        heading: "In development",
+        blocks: [
+          { p: "Still in development. The problem, the scope and what changed will be written here once the first release is out." },
+        ],
       },
     ],
   },

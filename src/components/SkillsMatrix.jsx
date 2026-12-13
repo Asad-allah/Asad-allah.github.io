@@ -4,7 +4,7 @@ import enDict from "@/i18n/en";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
-const skillCategories = [
+export const skillCategories = [
     {
         id: "product",
         title: "Product Ownership & Business Analysis",

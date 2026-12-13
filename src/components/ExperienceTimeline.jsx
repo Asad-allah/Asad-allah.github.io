@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useT } from "@/i18n/Localized";
 
 // Corrected Order: Newest to Oldest in source, reversed for display
-const experiences = [
+export const experiences = [
     {
         period: "2026 — Present",
         role: "Software Sales Specialist",
@@ -17,16 +17,16 @@ const experiences = [
         details: "Member of the first release team of NeonRadar, an open-source investigation tool built on Neo4j."
     },
     {
-        period: "Oct 2025 — Present",
-        role: "Full Stack AI Engineer & Architect",
-        company: "Independent Consultant",
-        details: "End-to-end development of AI-powered SaaS platforms and Mobile Apps (Flutter). Specializing in Agentic Workflows, scalable system architecture, and custom RAG solutions."
+        period: "2025 — Present",
+        role: "Freelance Business Analyst, QA & Developer",
+        company: "Independent | Remote",
+        details: "Analysis, functional design, testing and development across several client projects, small and large. Bayvero, a US auto repair platform: business analysis, functional specifications, QA and development. A Syrian education platform in development: analysis, functional design and testing. Backup POS: Flutter point of sale, from analysis through build. Branding and marketing work for client products."
     },
     {
         period: "2025 — Oct 2025",
-        role: "Marketing & AI Business Analyst",
+        role: "Business Analyst",
         company: "Cogent Softech",
-        details: "Business Analyst and QA on DIVPOS, a restaurant management system, now KarazPOS (karazpos.com). Redefining automation. 800% social growth via n8n workflows. Agentic RAG implementation."
+        details: "Business Analyst and QA on DIVPOS, a restaurant management system, now KarazPOS (karazpos.com). Worked inside one centralised documentation model for all of the company's software projects, then analysed what was left, easy access to that documentation, and defined how the internal system should run on AI: a RAG system over the documentation, agentic coding with shared context, and an automated workflow for social media."
     },
     {
         period: "2024 — 2025",
