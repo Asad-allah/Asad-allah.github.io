@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useT } from "@/i18n/Localized";
 
 // Corrected Order: Newest to Oldest in source, reversed for display
-export const experiences = [
+const experiences = [
     {
         period: "2026 — Present",
         role: "Software Sales Specialist",
